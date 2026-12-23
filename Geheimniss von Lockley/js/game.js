@@ -1039,7 +1039,8 @@
     const foot = $('modal-foot'); foot.innerHTML = '';
     const toTitle = document.createElement('button'); toTitle.type = 'button'; toTitle.className = 'px-btn ghost small'; toTitle.textContent = 'Zum Titel'; toTitle.addEventListener('click', () => { saveGame(); closeModal(); showTitle(); });
     const close = document.createElement('button'); close.type = 'button'; close.className = 'px-btn small'; close.textContent = 'Schließen'; close.addEventListener('click', closeModal);
-    foot.append(toTitle, close);
+    const ver = document.createElement('span'); ver.className = 'menu-version'; ver.textContent = 'Version ' + (window.NB_VERSION ? 'v' + window.NB_VERSION : '?');
+    foot.append(ver, toTitle, close);
   }
   function onMenuAction(act, data) {
     const idx = parseInt(data.idx, 10);

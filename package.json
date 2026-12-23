@@ -1,0 +1,60 @@
+{
+  "name": "geheimnis-von-lockley",
+  "productName": "Geheimnis von Lockley",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Geheimnis von Lockley – düsteres Pixel-Monster-Rollenspiel als Windows-App, Android-App und PWA.",
+  "author": "Paul Beinersdorf",
+  "license": "UNLICENSED",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "node \"Geheimniss von Lockley/server.js\"",
+    "version:sync": "node scripts/sync-version.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "electron:start": "node scripts/build-web.mjs && electron .",
+    "test:electron": "node scripts/build-web.mjs && node scripts/electron-smoke.mjs",
+    "dist:win": "node scripts/build-web.mjs && electron-builder --win --x64",
+    "android:add": "node scripts/build-web.mjs && cap add android",
+    "android:sync": "node scripts/build-web.mjs && cap sync android",
+    "check:version": "node scripts/check-version.mjs"
+  },
+  "build": {
+    "appId": "de.lockley.geheimnis",
+    "productName": "Geheimnis von Lockley",
+    "copyright": "© Paul Beinersdorf",
+    "asar": true,
+    "compression": "normal",
+    "npmRebuild": false,
+    "directories": {
+      "output": "release/windows",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "dist-web/**/*",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Geheimnis-von-Lockley-${version}-win-portable.exe"
+    }
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -16,9 +16,15 @@ tools/pixellab_out/
 # Dependencies / build output
 node_modules/
 dist/
-build/
+dist-web/
+release/
+build/*
+!build/icon.ico
+!build/icon*.png
 out/
 *.log
+*.apk
+*.aab
 
 # System / editor
 .DS_Store

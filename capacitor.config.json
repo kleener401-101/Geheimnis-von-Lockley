@@ -1,0 +1,11 @@
+{
+  "appId": "de.lockley.geheimnis",
+  "appName": "Geheimnis von Lockley",
+  "webDir": "dist-web",
+  "android": {
+    "backgroundColor": "#07050c"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
