@@ -20,20 +20,23 @@ Das Skript pusht nur, wenn du es startest. Es laeuft nichts automatisch.
 
 ## Einmalige Einrichtung (falls noch nicht geschehen)
 
-Das Repository ist lokal fertig eingerichtet. Fuer GitHub fehlt nur noch die Verbindung:
+Das Repository ist lokal fertig eingerichtet. Die Remote `origin` zeigt auf:
+<https://github.com/kleener401-101/Geheimnis-von-Lockley>
+
+Es fehlt nur noch die Anmeldung bei GitHub:
 
 **Weg A – mit GitHub CLI**
 
 1. GitHub CLI installieren: <https://cli.github.com/>
 2. In einem Terminal anmelden: `gh auth login` (Browser-Anmeldung, kein Passwort im Chat)
-3. Im Projektordner: `gh repo create vibecoding --private --source . --remote origin --push`
+3. Im Projektordner: `git push -u origin main`
 
 **Weg B – ohne GitHub CLI**
 
-1. Auf <https://github.com/new> ein Repository anlegen (Name z. B. `vibecoding`, bitte **Private** waehlen).
-2. Im Projektordner die Remote-Adresse setzen:
-   `git remote add origin https://github.com/<DEIN-NAME>/vibecoding.git`
-3. `push.bat` doppelklicken. Beim ersten Mal fragt Git nach der GitHub-Anmeldung.
+1. Git Credential Manager ist bei Git fuer Windows dabei. Beim ersten `push.bat` oeffnet sich ein Anmeldefenster fuer GitHub. Dort im Browser anmelden.
+2. Alternativ GitHub Desktop installieren, mit dem GitHub-Konto anmelden und den Ordner als Repository hinzufuegen.
+
+Wichtig: Das GitHub-Repository muss **leer** sein (keine README, keine Lizenz auf GitHub angelegt). Sonst muss der Stand zuerst zusammengefuehrt werden.
 
 ## Git-Identitaet
 
