@@ -1,0 +1,9 @@
+{
+  "name": "nebelband",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nebelband – Die Rissjäger von Dämmeraue: ein 2D-Pixel-Monster-Rollenspiel für den Browser.",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

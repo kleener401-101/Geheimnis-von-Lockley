@@ -1,0 +1,9 @@
+# Gebaute Fassung fürs Hosting (wird aus index.html, js/, styles/ und assets/ erstellt)
+dist/
+
+# Freebuff-intern: heruntergeladene Anhänge und Protokolle
+.cloud-attachments/
+*.log
+
+# Abhängigkeiten
+node_modules/

@@ -1,0 +1,1360 @@
+/* Geheimnis von Lockley – Spielsteuerung: Welt, Dialoge, Geschichten, Menü, Speichern */
+(function () {
+  'use strict';
+  const NB = window.NB, D = NB.Data, Art = NB.Art, World = NB.World, Battle = NB.Battle;
+  const $ = (id) => document.getElementById(id);
+  const SAVE_KEY = 'nebelband.save.v1';
+  const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  const STARTERS = ['seeschlange', 'zerberus', 'uchchaihshravas'];
+  const HEROES = [
+    { id: 'male', name: 'Jäger', tag: 'Männlich', desc: 'Ein Jäger im langen schwarzen Mantel und breitkrempigen Hut. Die Umhängetasche trägt seine Vorräte, das Schwert auf dem Rücken ist immer griffbereit.' },
+    { id: 'female', name: 'Jägerin', tag: 'Weiblich', desc: 'Eine Jägerin mit langem blonden Haar, hellem Mantel und einem Rapier an der Seite. Elegant, wachsam und schnell auf den Beinen.' }
+  ];
+  const HEALERS = { nebelhain: 'Quellhüterin Lia', kiefernklamm: 'Quellhüterin Iona', moorfurt: 'Quellhüterin Mareike', graugrat: 'Quellhüterin Senna', blackwater: 'Quellhüterin Maris', thornbury: 'Quellhüterin Briar', ashford: 'Quellhüterin Hedda', toadwick: 'Quellhüterin Nixe' };
+  const BAR_DIV = { hp: 40, atk: 14, spa: 14, def: 14, spd: 16 };
+
+  let state = null, uiMode = 'title';
+  let menuKind = null, menuTab = 'team', shopTown = null, lastFocus = null, debugLevel = 20;
+  let dlg = null, dialogActive = false, modalOpen = false;
+  let toastTimer = 0, starterAnim = 0, charAnim = 0, menuAnim = 0;
+  let starterPick = null, charPick = null, introIndex = 0, endingIdx = 0;
+  // walkDist = zurückgelegte Strecke seit dem Losgehen (logische Pixel); daran hängt der Laufzyklus des Hauptcharakters.
+  let P = { x: 0, y: 0, tx: 0, ty: 0, px: 0, py: 0, dir: 'up', frame: 0, moving: false, fromX: 0, fromY: 0, t0: 0, dur: 150, walkDist: 0, walkStart: 0 };
+
+  /* ---------- Standardzustand & Speichern ---------- */
+  function defaultState() {
+    return {
+      version: 1, stage: 0, starter: null, character: 'male', played: 0,
+      flags: { starterChosen: false, elderTalked: false, ilseTalked: false, splitter_wald: false, splitter_moor: false, splitter_gipfel: false, osttorOpen: false, nebelschleierOpen: false, bossDefeated: false, uginDefeated: false, dragon_regenbogen: false, dragon_rotdrache: false, dragon_sternstaub: false, endingSeen: false, startersGift: false },
+      gold: 60, items: { heiltrank: 2, fangglas: 2 }, party: [], box: [], active: 0, nextUid: 1,
+      quests: {}, defeatedTrainers: {}, shopBought: {}, lastTown: 'nebelhain', visited: {}, area: 'nebelhain',
+      player: { x: 15, y: 19, dir: 'up' }, steps: 0
+    };
+  }
+  function normalizeMonster(m) {
+    if (!m || !D.SPECIES[m.species]) return null;
+    const level = Math.max(1, Math.min(30, Math.floor(m.level || 1)));
+    const o = { uid: Math.floor(m.uid || 0), species: m.species, level, xp: Math.max(0, Math.floor(m.xp || 0)), moves: [], hp: 0, status: null };
+    const base = Battle.unlockedMoves(o.species, level);
+    o.moves = base.slice(-4);
+    const max = Battle.stats(o).hp;
+    o.hp = Math.max(0, Math.min(max, m.hp == null ? max : Math.floor(m.hp)));
+    return o;
+  }
+  function makeMonster(species, level) {
+    const m = { uid: state.nextUid++, species, level, xp: 0, moves: Battle.unlockedMoves(species, level), hp: 0, status: null };
+    m.hp = Battle.stats(m).hp;
+    return m;
+  }
+  function addMonster(m) {
+    if (state.party.length < 4) { state.party.push(m); if (state.active == null || state.active < 0 || state.active >= state.party.length) state.active = state.party.length - 1; return 'party'; }
+    state.box.push(m); return 'box';
+  }
+  function healParty() { for (const m of state.party) { m.hp = Battle.stats(m).hp; m.status = null; } }
+  function addItem(id, n) { state.items[id] = Math.max(0, (state.items[id] || 0) + n); if (!state.items[id]) delete state.items[id]; }
+  function itemCount(id) { return state.items[id] || 0; }
+  function missingSplitters() { const f = state.flags; return ['wald', 'moor', 'gipfel'].filter((k) => !f['splitter_' + k]); }
+  function mainQuestDesc() {
+    const stage = D.MAIN[state.stage] || D.MAIN[0];
+    let desc = stage.desc;
+    if (state.stage === 3 && state.flags.ilseTalked) desc = 'Besiege Gipfelwächterin Sigrun im Bündnisduell in Greyfell.';
+    if (state.stage === 4) {
+      const n = 3 - missingSplitters().length;
+      if (state.flags.nebelschleierOpen) desc = 'Der Nebelschleier ist offen. Steig hinauf auf das Dach von Schloss Duskcrown und stelle dich Tiamat!';
+      else desc = (n < 3 ? 'Sammle die fehlenden Rissplitter (' + n + '/3). ' : '') + 'Öffne den Nebelschleier vor dem Nordtor von Greyfell, steig durch Schloss Duskcrown bis aufs Dach und stelle dich Tiamat.';
+    }
+    return desc;
+  }
+  function syncMainStage() {
+    if (!state) return 0;
+    const f = state.flags; let st;
+    if (!f.starterChosen) st = 0;
+    else if (!f.elderTalked) st = 0;
+    else if (f.bossDefeated) st = 5;
+    else if (f.nebelschleierOpen) st = 4;
+    else if (!f.splitter_wald) st = 1;
+    else if (!f.splitter_moor) st = 2;
+    else if (!f.splitter_gipfel) st = 3;
+    else st = 4;
+    state.stage = st;
+    return st;
+  }
+  function biomeForTown(townId) { return { nebelhain: 'wiese', kiefernklamm: 'wald', moorfurt: 'moor', graugrat: 'schnee', blackwater: 'kueste', thornbury: 'heide', ashford: 'asche', toadwick: 'pilz' }[townId] || 'wiese'; }
+
+  function saveGame() {
+    if (!state || !state.flags.starterChosen) return;
+    try { state.player = { x: P.x, y: P.y, dir: P.dir }; state.savedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* Speicher voll oder gesperrt */ }
+  }
+  function readSaveRaw() {
+    try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; const s = JSON.parse(raw); if (!s || s.version !== 1 || !s.flags || !s.flags.starterChosen || !Array.isArray(s.party) || !s.party.some((m) => m && D.SPECIES[m.species])) return null; return s; } catch (e) { return null; }
+  }
+  function hasSave() { return !!readSaveRaw(); }
+  function loadGame() {
+    const s = readSaveRaw(); if (!s) return false;
+    const d = defaultState();
+    const st = Object.assign({}, d, s);
+    if (st.character !== 'female') st.character = 'male'; // alte Spielstände ohne Charakter laufen als Jäger weiter
+    st.flags = Object.assign({}, d.flags, s.flags || {});
+    if (st.flags.hydraDefeated) { st.flags.uginDefeated = true; delete st.flags.hydraDefeated; }
+    st.items = Object.assign({}, s.items || {});
+    if (st.items.grosser_trank) { st.items.grosser_heiltrank = (st.items.grosser_heiltrank || 0) + st.items.grosser_trank; delete st.items.grosser_trank; }
+    for (const k of Object.keys(st.items)) if (st.items[k] !== 0 && !D.ITEMS[k]) delete st.items[k];
+    st.quests = s.quests || {}; st.defeatedTrainers = s.defeatedTrainers || {}; st.shopBought = s.shopBought || {}; st.visited = s.visited || {};
+    let uid = Math.max(1, Math.floor(s.nextUid || 1));
+    const fix = (arr) => (Array.isArray(arr) ? arr : []).map(normalizeMonster).filter(Boolean).map((m) => { if (!m.uid || m.uid >= 1e9) m.uid = uid++; return m; });
+    st.party = fix(s.party); st.box = fix(s.box || []);
+    if (!st.party.length) { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* egal */ } return false; }
+    st.nextUid = Math.max(uid, ...st.party.concat(st.box).map((m) => m.uid + 1), 1);
+    st.active = Math.max(0, Math.min(st.party.length - 1, Math.floor(s.active || 0)));
+    if (!D.TOWNS[st.lastTown]) st.lastTown = 'nebelhain';
+    st.area = World.hasArea(s.area) ? s.area : 'nebelhain';
+    state = st;
+    return true;
+  }
+
+  /* ---------- Musik ---------- */
+  // Musik aus dem Musik-ZIP, nach Dateinamen zugeordnet: Hauptmenü → Titel, Vorgeschichte, Monstersuche und Abspann,
+  // Kampfmusik → alle Kämpfe, Routen Musik → Routen und Schloss Duskcrown, anfangsstadt Musik → Städte.
+  // Geladen und nahtlos in Schleife gespielt über die Web Audio API (AudioBufferSourceNode mit loop = true).
+  const MUSIC_TRACKS = {
+    menu: 'assets/audio/music/hauptmenue.wav',
+    town: 'assets/audio/music/anfangsstadt.wav',
+    route: 'assets/audio/music/routen.wav',
+    battle: 'assets/audio/music/kampf.wav'
+  };
+  const MUSIC_VOLUME = 0.4; // Lautstärke bei Regler 100 %
+  const MUSIC_SETTINGS_KEY = 'nebelband.music.v1';
+  const musicBuffers = {}, musicLoading = {}, musicPos = {};
+  let musicVol = 100, musicMuted = false;
+  let audioCtx = null, musicGain = null, musicWant = null, musicTrack = null;
+  let musicSource = null, musicStartedAt = 0, musicStartOffset = 0, musicToken = 0;
+  function musicTrackForArea(areaId) { return D.TOWNS[areaId] ? 'town' : 'route'; }
+  function musicGainValue() { return musicMuted ? 0 : MUSIC_VOLUME * (musicVol / 100); }
+  function applyMusicVolume() { if (musicGain) musicGain.gain.value = musicGainValue(); }
+  function loadMusicSettings() {
+    try {
+      const o = JSON.parse(localStorage.getItem(MUSIC_SETTINGS_KEY) || 'null');
+      if (o && typeof o === 'object') {
+        const v = parseInt(o.vol, 10);
+        if (!isNaN(v)) musicVol = Math.max(0, Math.min(100, Math.round(v / 5) * 5));
+        musicMuted = !!o.muted;
+      }
+    } catch (e) { /* egal */ }
+  }
+  function saveMusicSettings() {
+    try { localStorage.setItem(MUSIC_SETTINGS_KEY, JSON.stringify({ vol: musicVol, muted: musicMuted })); } catch (e) { /* egal */ }
+  }
+  function setMusicVolume(v) {
+    const n = parseInt(v, 10);
+    musicVol = isNaN(n) ? 100 : Math.max(0, Math.min(100, Math.round(n / 5) * 5));
+    if (musicMuted && musicVol > 0) musicMuted = false; // Regler bewegen schaltet den Ton wieder ein
+    saveMusicSettings(); applyMusicVolume(); updateMusicUI();
+  }
+  function setMusicMuted(m) {
+    musicMuted = !!m;
+    if (!musicMuted && musicVol <= 0) musicVol = 30; // Einschalten bei 0 % soll hörbar sein
+    saveMusicSettings(); applyMusicVolume(); updateMusicUI();
+  }
+  function updateMusicUI() {
+    ['title', 'menu'].forEach((p) => {
+      const r = $('music-vol-' + p), btn = $('music-mute-' + p), pct = $('music-pct-' + p);
+      if (r) { r.value = String(musicVol); r.setAttribute('aria-valuetext', musicMuted ? 'Stumm (Regler ' + musicVol + ' %)' : musicVol + ' %'); }
+      if (pct) pct.textContent = musicMuted ? 'Stumm' : musicVol + ' %';
+      if (btn) btn.setAttribute('aria-pressed', musicMuted ? 'true' : 'false');
+      const box = r && r.closest('.music-bar, .music-panel');
+      if (box) box.classList.toggle('is-muted', musicMuted);
+    });
+  }
+  function wireMusicControls(prefix) {
+    const r = $('music-vol-' + prefix), btn = $('music-mute-' + prefix);
+    if (r && !r.dataset.bound) { r.dataset.bound = '1'; r.addEventListener('input', () => setMusicVolume(r.value)); }
+    if (btn && !btn.dataset.bound) { btn.dataset.bound = '1'; btn.addEventListener('click', () => setMusicMuted(!musicMuted)); }
+  }
+  function ensureAudioCtx() {
+    if (audioCtx) return audioCtx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      audioCtx = new AC();
+      musicGain = audioCtx.createGain(); musicGain.gain.value = musicGainValue(); musicGain.connect(audioCtx.destination);
+    } catch (e) { audioCtx = null; }
+    return audioCtx;
+  }
+  function loadMusicBuffer(track) {
+    if (musicBuffers[track]) return Promise.resolve(musicBuffers[track]);
+    if (musicLoading[track]) return musicLoading[track];
+    const p = fetch(MUSIC_TRACKS[track])
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+      .then((data) => new Promise((resolve, reject) => {
+        const ctx = ensureAudioCtx(); if (!ctx) return reject(new Error('kein AudioContext'));
+        ctx.decodeAudioData(data, (buf) => resolve(buf), () => reject(new Error('decode')));
+      }))
+      .then((buf) => { musicBuffers[track] = buf; return buf; })
+      .catch(() => null)
+      .then((buf) => { if (musicLoading[track] === p) delete musicLoading[track]; return buf; });
+    musicLoading[track] = p;
+    return p;
+  }
+  function stopMusicTrack() {
+    if (!musicTrack) return;
+    const buf = musicBuffers[musicTrack];
+    if (musicSource && audioCtx && buf) musicPos[musicTrack] = (musicStartOffset + (audioCtx.currentTime - musicStartedAt)) % buf.duration;
+    if (musicSource) { try { musicSource.stop(); } catch (e) { /* egal */ } try { musicSource.disconnect(); } catch (e) { /* egal */ } }
+    musicSource = null; musicTrack = null;
+  }
+  function tryStartMusic() {
+    const track = musicWant, buf = track && musicBuffers[track], ctx = ensureAudioCtx();
+    if (!track || !buf || !ctx || musicTrack === track) return;
+    if (ctx.state !== 'running') { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); if (ctx.state !== 'running') return; }
+    if (musicTrack) stopMusicTrack();
+    const src = ctx.createBufferSource();
+    src.buffer = buf; src.loop = true; src.connect(musicGain);
+    const offset = Math.max(0, Math.min(buf.duration - 0.02, musicPos[track] || 0));
+    try { src.start(0, offset); } catch (e) { try { src.start(); } catch (e2) { return; } }
+    musicSource = src; musicTrack = track; musicStartedAt = ctx.currentTime; musicStartOffset = offset;
+  }
+  function playMusic(track, restart) {
+    if (!MUSIC_TRACKS[track]) return;
+    if (musicWant === track && !restart) {
+      if (musicBuffers[track] || musicLoading[track]) { tryStartMusic(); return; }
+    } else {
+      const prev = musicWant || musicTrack;
+      if (musicTrack) stopMusicTrack();
+      // Nur die aktuelle und die zuletzt gewünschte Spur dekodiert behalten, damit der Speicher nicht voll läuft.
+      for (const k of Object.keys(musicBuffers)) if (k !== track && k !== prev) delete musicBuffers[k];
+    }
+    if (restart) musicPos[track] = 0;
+    musicWant = track;
+    const token = ++musicToken;
+    loadMusicBuffer(track).then((buf) => { if (buf && token === musicToken && musicWant === track) tryStartMusic(); });
+    tryStartMusic();
+  }
+  // Kampf-Alarm beim Aufeinandertreffen: kurze aufsteigende Tonfolge mit Rausch-Schwung, die in einen gehaltenen Akkord mündet.
+  // Läuft über den Musik-Bus und folgt damit Lautstärke und Stumm-Schaltung.
+  function playEncounterSting() {
+    const ctx = ensureAudioCtx(), out = musicGain;
+    if (!ctx || !out) return;
+    if (ctx.state === 'suspended') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* egal */ } }
+    try {
+      const t0 = ctx.currentTime + 0.04;
+      const bus = ctx.createGain(); bus.gain.value = 0.9; bus.connect(out);
+      // Rausch-Schwung: steigt von dumpf zu hell, wie ein kurzes Aufblitzen
+      const nLen = Math.floor(ctx.sampleRate * 0.3), nb = ctx.createBuffer(1, nLen, ctx.sampleRate), nd = nb.getChannelData(0);
+      for (let i = 0; i < nLen; i++) { const k = i / nLen; nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 1.6); }
+      const noise = ctx.createBufferSource(); noise.buffer = nb;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
+      bp.frequency.setValueAtTime(500, t0); bp.frequency.exponentialRampToValueAtTime(5200, t0 + 0.28);
+      const ng = ctx.createGain(); ng.gain.setValueAtTime(0.0001, t0); ng.gain.exponentialRampToValueAtTime(0.5, t0 + 0.05); ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.32);
+      noise.connect(bp); bp.connect(ng); ng.connect(bus); noise.start(t0); noise.stop(t0 + 0.34);
+      // Tonfolge G4 – C5 – E5 – G5, dann ein gehaltener Schlussakkord (C6 führt, G5 und C5 stützen)
+      const notes = [
+        [0.00, 0.075, 392.00, 'square', 0.16, 0],
+        [0.075, 0.075, 523.25, 'square', 0.16, 0],
+        [0.15, 0.075, 659.25, 'square', 0.17, 0],
+        [0.225, 0.085, 783.99, 'square', 0.18, 0],
+        [0.32, 0.46, 1046.50, 'square', 0.14, 14],
+        [0.32, 0.46, 783.99, 'triangle', 0.2, 0],
+        [0.32, 0.46, 523.25, 'triangle', 0.22, 0]
+      ];
+      for (const [at, dur, freq, type, vol, vib] of notes) {
+        const s = t0 + at, e = s + dur;
+        const osc = ctx.createOscillator(); osc.type = type; osc.frequency.value = freq;
+        if (vib) {
+          const lfo = ctx.createOscillator(); lfo.frequency.value = vib;
+          const lg = ctx.createGain(); lg.gain.value = 9; lfo.connect(lg); lg.connect(osc.frequency);
+          lfo.start(s); lfo.stop(e + 0.02);
+        }
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, s);
+        g.gain.exponentialRampToValueAtTime(vol, s + 0.012);
+        g.gain.setValueAtTime(vol, Math.max(s + 0.014, e - 0.045));
+        g.gain.exponentialRampToValueAtTime(0.0001, e);
+        osc.connect(g); g.connect(bus);
+        osc.start(s); osc.stop(e + 0.02);
+      }
+      setTimeout(() => { try { bus.disconnect(); } catch (e) { /* egal */ } }, 1400);
+    } catch (e) { /* ohne Jingle weiter */ }
+  }
+  // Browser starten Ton erst nach einer Eingabe: beim ersten Klick oder Tastendruck die Musik starten.
+  function unlockMusic() {
+    const ctx = ensureAudioCtx(); if (!ctx) return;
+    if (ctx.state !== 'running') { const p = ctx.resume(); if (p && p.then) p.then(() => tryStartMusic()).catch(() => {}); }
+    else tryStartMusic();
+    if (NB.Cries && NB.Cries.preload) { try { NB.Cries.preload(); } catch (e) { /* Schreie laden im Hintergrund */ } }
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, unlockMusic, { passive: true }));
+
+  /* ---------- Toast ---------- */
+  function toast(text, ms) {
+    const el = $('toast'); if (!el) return;
+    el.textContent = text; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2800);
+  }
+
+  /* ---------- Bildschirme ---------- */
+  function showScreen(name) {
+    ['title', 'intro', 'character', 'starter', 'world', 'battle', 'ending'].forEach((id) => { const el = $(id + '-screen'); if (el) el.classList.toggle('on', id === name); });
+    document.body.dataset.screen = name;
+  }
+
+  /* ---------- Dialoge ---------- */
+  function dialog(lines, opts) {
+    opts = opts || {};
+    let arr = Array.isArray(lines) ? lines.slice() : (lines ? [lines] : []);
+    arr = arr.filter((x) => x != null);
+    if (!arr.length) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      dlg = { lines: arr, i: 0, resolve, name: opts.name || '', choices: opts.choices || null };
+      dialogActive = true; dirStack.length = 0;
+      $('dialog-layer').classList.remove('hidden');
+      showDialogLine();
+    });
+  }
+  function showDialogLine() {
+    if (!dlg) return;
+    const line = dlg.lines[dlg.i], last = dlg.i >= dlg.lines.length - 1;
+    let name = dlg.name, text = line;
+    if (typeof line === 'object') { name = line.name || dlg.name; text = line.text; }
+    $('dialog-name').textContent = name || '';
+    $('dialog-text').textContent = text || '';
+    const ch = $('dialog-choices'); ch.innerHTML = '';
+    if (last && dlg.choices) {
+      $('dialog-next').style.visibility = 'hidden';
+      dlg.choices.forEach((c) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'px-btn small' + (c.ghost ? ' ghost' : ''); b.textContent = c.label;
+        b.addEventListener('click', (ev) => { ev.stopPropagation(); closeDialog(c.value); });
+        ch.appendChild(b);
+      });
+    } else { $('dialog-next').style.visibility = 'visible'; }
+  }
+  function advanceDialog() {
+    if (!dlg) return;
+    const last = dlg.i >= dlg.lines.length - 1;
+    if (last) { if (dlg.choices) return; closeDialog(true); return; }
+    dlg.i++; showDialogLine();
+  }
+  function closeDialog(value) {
+    if (!dlg) return;
+    const d = dlg; dlg = null; dialogActive = false; $('dialog-layer').classList.add('hidden'); $('dialog-choices').innerHTML = '';
+    d.resolve(value);
+  }
+  function closeDialogSilent() { if (dlg) { const d = dlg; dlg = null; dialogActive = false; $('dialog-layer').classList.add('hidden'); $('dialog-choices').innerHTML = ''; } }
+
+  /* ---------- Modal-Grundgerüst ---------- */
+  function openModalDom(kind) {
+    if (!modalOpen) lastFocus = document.activeElement;
+    menuKind = kind; modalOpen = true; dirStack.length = 0;
+    const layer = $('modal-layer'); layer.classList.remove('hidden');
+    $('modal-card').className = 'modal-card' + (kind === 'confirm' ? ' confirm-card' : '');
+    $('modal-close').onclick = closeModal;
+  }
+  function closeModal() {
+    if (!modalOpen) return;
+    modalOpen = false; menuKind = null; shopTown = null;
+    stopMenuAnim();
+    $('modal-layer').classList.add('hidden');
+    $('modal-tabs').innerHTML = ''; $('modal-body').innerHTML = ''; $('modal-foot').innerHTML = ''; $('modal-title').textContent = '';
+    if (lastFocus && document.contains(lastFocus) && typeof lastFocus.focus === 'function') { try { lastFocus.focus(); } catch (e) { /* egal */ } }
+    lastFocus = null;
+  }
+  function focusFirstInModal() { setTimeout(() => { if (modalOpen) { const el = $('modal-close'); if (el) el.focus(); } }, 0); }
+  function trapFocus(e) {
+    const layer = $('modal-layer');
+    const f = Array.from(layer.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((el) => el.getClientRects().length > 0);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1], act = document.activeElement;
+    if (e.shiftKey) { if (act === first || !layer.contains(act)) { e.preventDefault(); last.focus(); } }
+    else if (act === last) { e.preventDefault(); first.focus(); }
+  }
+  function openConfirm(title, text, okLabel, onOk, cancelLabel) {
+    openModalDom('confirm');
+    $('modal-title').textContent = title; $('modal-tabs').innerHTML = ''; $('modal-body').innerHTML = ''; $('modal-foot').innerHTML = '';
+    const p = document.createElement('p'); p.textContent = text; $('modal-body').appendChild(p);
+    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'px-btn ghost small'; cancel.textContent = cancelLabel || 'Abbrechen'; cancel.addEventListener('click', closeModal);
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'px-btn small'; ok.textContent = okLabel || 'OK'; ok.addEventListener('click', () => { closeModal(); if (onOk) onOk(); });
+    $('modal-foot').append(cancel, ok);
+    setTimeout(() => { if (modalOpen) ok.focus(); }, 0);
+  }
+
+  /* ---------- Bildanimationen für Startmonster-Karten ---------- */
+  // Wechselt das Bild nur, wenn sich das Animationsbild ändert (2 Bilder bei gezeichneten Arten, 9 bei den Bild-Arten wie Seeschlange, Zerberus und Uchchaihshravas).
+  function animImg(el, id, t, off) {
+    if (!el) return;
+    const f = Art.animIndex(id, t, off);
+    if (el.dataset.fr !== String(f)) { el.dataset.fr = f; el.src = Art.speciesURL(id, f); }
+  }
+  // Ruheanimation in Menüs (Team, Box, Shop): spielt die Idle-Bilder der Monster ab, nicht die Rotation.
+  function stopMenuAnim() { if (menuAnim) clearInterval(menuAnim); menuAnim = 0; }
+  function startMenuAnim() {
+    stopMenuAnim();
+    const imgs = Array.from(document.querySelectorAll('#modal-body img[data-anim-species]'));
+    if (!imgs.length) return;
+    const t0 = performance.now();
+    imgs.forEach((img) => { img.dataset.fr = ''; animImg(img, img.dataset.animSpecies, 0, 0); });
+    menuAnim = setInterval(() => { const t = performance.now() - t0; imgs.forEach((img) => animImg(img, img.dataset.animSpecies, t, 0)); }, 70);
+  }
+  function showTitle() {
+    stopCharAnim();
+    closeModal(); closeDialogSilent();
+    uiMode = 'title'; showScreen('title');
+    playMusic('menu');
+    const cont = $('btn-continue'); cont.disabled = !hasSave();
+  }
+  function startNewGame() {
+    state = defaultState(); introIndex = 0; uiMode = 'intro'; showScreen('intro'); renderIntro();
+  }
+  function renderIntro() {
+    const s = D.STORY.intro[introIndex];
+    $('intro-step').textContent = 'Vorgeschichte · ' + (introIndex + 1) + ' / ' + D.STORY.intro.length;
+    $('intro-head').textContent = s.head; $('intro-text').textContent = s.text;
+    $('btn-intro-next').textContent = introIndex >= D.STORY.intro.length - 1 ? 'Zum Hauptcharakter ▸' : 'Weiter ▸';
+  }
+  function nextIntro() { if (introIndex < D.STORY.intro.length - 1) { introIndex++; renderIntro(); } else showCharacterSelect(); }
+  /* ---------- Hauptcharakter-Wahl ---------- */
+  function showCharacterSelect() {
+    uiMode = 'character'; charPick = null; stopStarterAnim(); showScreen('character'); buildCharCards(); updateCharUI(); startCharAnim();
+    const first = document.querySelector('.char-card'); if (first) first.focus({ preventScroll: true });
+  }
+  function buildCharCards() {
+    const wrap = $('char-cards'); wrap.innerHTML = '';
+    HEROES.forEach((h) => {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'char-card'; btn.dataset.id = h.id; btn.setAttribute('role', 'radio'); btn.setAttribute('aria-checked', 'false');
+      btn.innerHTML = '<span class="frame-c tl" aria-hidden="true"></span><span class="frame-c tr" aria-hidden="true"></span><span class="frame-c bl" aria-hidden="true"></span><span class="frame-c br" aria-hidden="true"></span>' +
+        '<span class="char-stage"><canvas class="char-preview" width="' + Art.HERO_W + '" height="' + Art.HERO_H + '" aria-hidden="true"></canvas></span>' +
+        '<span class="char-info"><span class="char-name">' + h.name + ' <em class="char-tag">' + h.tag + '</em></span><span class="char-desc">' + h.desc + '</span>' +
+        '<span class="char-dirs" aria-hidden="true">' + ['south', 'east', 'north', 'west'].map((d) => '<img src="assets/images/characters/' + h.id + '/idle-' + d + '.png" alt="">').join('') + '</span></span>';
+      btn.addEventListener('click', () => { charPick = h.id; updateCharUI(); });
+      // Pfeiltasten wechseln wie bei einer Radiogruppe zwischen den Charakteren und waehlen dabei aus
+      btn.addEventListener('keydown', (e) => {
+        const cards = Array.from(wrap.querySelectorAll('.char-card'));
+        let i = cards.indexOf(btn);
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') i = (i - 1 + cards.length) % cards.length;
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') i = (i + 1) % cards.length;
+        else if (e.key === 'Home') i = 0; else if (e.key === 'End') i = cards.length - 1; else return;
+        e.preventDefault();
+        const next = cards[i]; next.focus(); charPick = next.dataset.id; updateCharUI();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+  function updateCharUI() {
+    document.querySelectorAll('.char-card').forEach((c, i) => {
+      const on = c.dataset.id === charPick; c.classList.toggle('selected', on); c.setAttribute('aria-checked', on ? 'true' : 'false');
+      c.tabIndex = on || (!charPick && i === 0) ? 0 : -1; // nur ein Tab-Stopp fuer die ganze Gruppe
+    });
+    const btn = $('btn-char-next'); btn.disabled = !charPick;
+    const h = HEROES.find((x) => x.id === charPick);
+    $('char-hint').textContent = h ? h.name + ' gewählt – weiter zur Monsterwahl.' : 'Wähle deinen Hauptcharakter aus.';
+  }
+  function startCharAnim() {
+    stopCharAnim();
+    const cards = Array.from(document.querySelectorAll('.char-card'));
+    if (!cards.length) return;
+    const t0 = performance.now();
+    const draw = () => {
+      const tm = performance.now() - t0;
+      cards.forEach((card) => {
+        const cv = card.querySelector('.char-preview'); if (!cv) return;
+        const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
+        Art.drawHeroTo(x, card.dataset.id, 'south', tm * 0.082, 0, 0, cv.width, cv.height); // Vorschau: 7 Streckenpixel je 85 ms
+      });
+    };
+    draw();
+    charAnim = setInterval(draw, 85);
+  }
+  function stopCharAnim() { if (charAnim) clearInterval(charAnim); charAnim = 0; }
+  function chooseCharacterNext() {
+    if (!charPick) return;
+    state.character = charPick;
+    showStarterSelect();
+  }
+  function showStarterSelect() {
+    stopCharAnim();
+    uiMode = 'starter'; starterPick = null; showScreen('starter'); buildStarterCards(); updateStarterUI(); startStarterAnim();
+  }
+  function buildStarterCards() {
+    const wrap = $('starter-cards'); wrap.innerHTML = '';
+    STARTERS.forEach((id) => {
+      const sp = D.SPECIES[id], ty = D.TYPES[sp.type];
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'starter-card'; btn.dataset.id = id; btn.setAttribute('role', 'radio'); btn.setAttribute('aria-checked', 'false');
+      btn.innerHTML = '<span class="frame-c tl" aria-hidden="true"></span><span class="frame-c tr" aria-hidden="true"></span><span class="frame-c bl" aria-hidden="true"></span><span class="frame-c br" aria-hidden="true"></span>' +
+        '<div class="sc-top"><img class="sc-sprite" data-species="' + id + '" src="' + Art.speciesURL(id, 0) + '" alt="' + sp.name + '"><div class="sc-title"><div class="sc-name">' + sp.name + '</div><span class="type-chip" style="background:' + ty.color + '">' + ty.name + '</span></div></div>' +
+        '<p class="sc-lore">' + sp.lore + '</p>' +
+        '<div class="sc-stats">' + D.STAT_KEYS.map((k) => '<div class="sc-stat"><span>' + D.STAT_NAMES[k] + '</span><div class="scbar"><i style="width:' + Math.max(8, Math.min(100, Math.round(sp.base[k] / BAR_DIV[k] * 100))) + '%"></i></div><b>' + sp.base[k] + '</b></div>').join('') + '</div>' +
+        '<div class="sc-lv1">Attributpunkte auf Level 1 · Gesamt ' + sp.baseTotal + ' · Start auf Level 3</div>' +
+        '<div class="sc-moves">' + Battle.unlockedMoves(id, 3).map((m) => '<span>' + D.MOVES[m].name + '</span>').join('') + '</div>';
+      btn.addEventListener('click', () => { starterPick = id; updateStarterUI(); });
+      wrap.appendChild(btn);
+    });
+  }
+  function updateStarterUI() {
+    document.querySelectorAll('.starter-card').forEach((c) => { const on = c.dataset.id === starterPick; c.classList.toggle('selected', on); c.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    const btn = $('btn-starter-start'); btn.disabled = !starterPick;
+    if (starterPick) { const sp = D.SPECIES[starterPick]; btn.textContent = 'Mit ' + sp.name + ' beginnen'; $('starter-hint').textContent = sp.name + ' · ' + D.TYPES[sp.type].name + ' · Start auf Level 3'; }
+    else { btn.textContent = 'Abenteuer beginnen'; $('starter-hint').textContent = 'Wähle ein Monster aus.'; }
+  }
+  function startStarterAnim() {
+    stopStarterAnim();
+    const imgs = Array.from(document.querySelectorAll('.starter-card .sc-sprite')), t0 = performance.now();
+    imgs.forEach((img) => { img.dataset.fr = ''; animImg(img, img.dataset.species, 0, 0); });
+    starterAnim = setInterval(() => { const t = performance.now() - t0; imgs.forEach((img) => animImg(img, img.dataset.species, t, 0)); }, 70);
+  }
+  function stopStarterAnim() { if (starterAnim) clearInterval(starterAnim); starterAnim = 0; }
+  function chooseStarter(id) {
+    stopStarterAnim(); closeModal();
+    const hero = state && state.character === 'female' ? 'female' : 'male';
+    state = defaultState(); state.character = hero; state.flags.starterChosen = true; state.starter = id;
+    const m = makeMonster(id, 3); state.party = [m]; state.active = 0;
+    const sp0 = World.townSpawn('nebelhain'); state.area = sp0.area; state.player = { x: sp0.x, y: sp0.y, dir: sp0.dir };
+    syncMainStage(); enterWorld();
+    const sp = D.SPECIES[id];
+    dialog([sp.name + ' mustert dich mit kalten Augen. Dann senkt es den Kopf und folgt dir. Gemeinsam verlasst ihr den Wächterstein.', 'Älteste Rhea wartet auf dem Platz von Ravenshollow an der Nebelquelle. Folge dem Weg nach Norden und sprich sie an.'], { name: 'Ravenshollow' });
+  }
+
+  /* ---------- Welt-Laufzeit ---------- */
+  let grassSteps = 0, encCooldown = 0, runHeld = false, dirStack = [];
+  let worldCanvas = null, wctx = null, warping = false;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function setPlayerTile(x, y, dir) {
+    P.x = x; P.y = y; P.tx = x; P.ty = y; P.px = x * 16; P.py = y * 16; P.dir = dir || P.dir || 'up'; P.frame = 0; P.moving = false; P.walkDist = 0; P.walkStart = 0;
+    if (state) state.player = { x, y, dir: P.dir };
+  }
+  function enterWorld() {
+    syncMainStage();
+    World.setArea(World.hasArea(state.area) ? state.area : 'nebelhain');
+    let areaId = World.areaId, pos = state.player;
+    if (!pos || !World.inBounds(pos.x, pos.y) || World.blocked(pos.x, pos.y, state)) {
+      const sp = World.townSpawn(D.TOWNS[state.lastTown] ? state.lastTown : 'nebelhain');
+      areaId = sp.area; pos = sp; World.setArea(areaId);
+    }
+    state.area = areaId;
+    setPlayerTile(pos.x, pos.y, pos.dir || 'up');
+    closeDialogSilent(); closeModal();
+    uiMode = 'world'; showScreen('world'); warping = false; grassSteps = 0; encCooldown = 2; dirStack.length = 0;
+    playMusic(musicTrackForArea(state.area));
+    updateHud(); saveGame();
+  }
+  function pressDir(dir) { if (Battle.isActive()) return; if (dirStack[dirStack.length - 1] !== dir) { const i = dirStack.indexOf(dir); if (i >= 0) dirStack.splice(i, 1); dirStack.push(dir); } }
+  function releaseDir(dir) { const i = dirStack.indexOf(dir); if (i >= 0) dirStack.splice(i, 1); }
+  function inputDir() { return dirStack.length ? dirStack[dirStack.length - 1] : null; }
+
+  function tryStep(dir) {
+    P.dir = dir; if (state) state.player.dir = dir;
+    const d = DIRS[dir], nx = P.x + d[0], ny = P.y + d[1];
+    // Blockierter Schritt: Laufphase zurücksetzen, damit der nächste Schritt wieder bei Bild 0 beginnt.
+    if (World.blocked(nx, ny, state)) { P.walkDist = 0; P.walkStart = 0; return false; }
+    P.fromX = P.px; P.fromY = P.py; P.tx = nx; P.ty = ny; P.t0 = performance.now(); P.dur = runHeld ? 100 : 150; P.moving = true;
+    P.walkStart = P.walkDist; // nahtlos weiterzählen, wenn direkt der nächste Schritt folgt
+    return true;
+  }
+  function onStepComplete() {
+    state.steps++;
+    const ex = World.exitAt(P.x, P.y);
+    if (ex) { startWarp(ex); return; }
+    const tw = World.townAt(P.x, P.y);
+    if (tw) {
+      if (!state.visited[tw.id]) { state.visited[tw.id] = true; toast('Willkommen in ' + tw.name + '!'); }
+      if (state.lastTown !== tw.id) { state.lastTown = tw.id; encCooldown = Math.max(encCooldown, 2); }
+    }
+    updateHud();
+    if (encCooldown > 0) { encCooldown--; grassSteps = 0; checkSight(); return; }
+    const z = World.encounterAt(P.x, P.y, state);
+    if (!z) { grassSteps = 0; checkSight(); return; }
+    grassSteps++;
+    if (Math.random() < 0.12 || grassSteps >= 9) { grassSteps = 0; encCooldown = 3; startWild(z); return; }
+    checkSight();
+    if (state.steps % 12 === 0) saveGame();
+  }
+  // Gebietswechsel: kurze Schwarzblende, neues Gebiet laden, an der Gegenseite auftauchen
+  async function startWarp(ex) {
+    if (warping) return;
+    warping = true; dirStack.length = 0; P.moving = false; P.frame = 0; P.walkDist = 0;
+    const fade = $('fade'); if (fade) fade.classList.add('on');
+    await wait(300);
+    World.setArea(ex.area);
+    state.area = ex.area;
+    playMusic(musicTrackForArea(ex.area));
+    setPlayerTile(ex.x, ex.y, ex.dir);
+    grassSteps = 0; encCooldown = Math.max(encCooldown, 1);
+    updateHud(); saveGame();
+    await wait(160);
+    if (fade) fade.classList.remove('on');
+    await wait(300);
+    warping = false;
+  }
+  function startWild(zoneId) {
+    if (Battle.isActive()) return;
+    const zone = D.ZONES[zoneId]; if (!zone) return;
+    const total = zone.encounters.reduce((s, e) => s + e.weight, 0); let r = Math.random() * total, pick = zone.encounters[zone.encounters.length - 1];
+    for (const e of zone.encounters) { r -= e.weight; if (r <= 0) { pick = e; break; } }
+    const lv = zone.levels[0] + Math.floor(Math.random() * (zone.levels[1] - zone.levels[0] + 1));
+    if (!state.party[state.active] || state.party[state.active].hp <= 0) { const i = state.party.findIndex((m) => m.hp > 0); if (i >= 0) state.active = i; }
+    dirStack.length = 0; // Während Alarmton und Blitz steht die Spielfigur still
+    Battle.start({ kind: 'wild', enemyTeam: [{ species: pick.species, level: lv }], biome: zone.biome, zone: zoneId });
+  }
+  function worldLoop(ts) {
+    requestAnimationFrame(worldLoop);
+    if (!state) return;
+    if (uiMode === 'world' && !dialogActive && !modalOpen && !warping) {
+      if (P.moving) {
+        const p = Math.min(1, (performance.now() - P.t0) / P.dur);
+        P.px = P.fromX + (P.tx * 16 - P.fromX) * p; P.py = P.fromY + (P.ty * 16 - P.fromY) * p; P.frame = p < 0.5 ? 1 : 2;
+        // Laufphase aus der zurückgelegten Strecke: jeder Schritt beginnt bei Bild 0 und läuft mit der Bewegung weiter.
+        P.walkDist = P.walkStart + Math.abs(P.px - P.fromX) + Math.abs(P.py - P.fromY);
+        if (p >= 1) {
+          P.moving = false; P.x = P.tx; P.y = P.ty; P.px = P.x * 16; P.py = P.y * 16; P.frame = 0; P.walkDist = P.walkStart + 16;
+          onStepComplete();
+          if (uiMode === 'world' && !dialogActive && !modalOpen && !warping) { const d = inputDir(); if (d) tryStep(d); else P.walkDist = 0; }
+        }
+      } else {
+        const d = inputDir(); if (d) tryStep(d); else { P.frame = 0; P.walkDist = 0; P.walkStart = 0; }
+      }
+    } else if (P.moving) {
+      P.moving = false; P.x = P.tx; P.y = P.ty; P.px = P.x * 16; P.py = P.y * 16; P.frame = 0; P.walkDist = 0;
+    }
+    if (uiMode === 'world' && wctx) World.draw(wctx, ts, P, state);
+  }
+
+  function updateHud() {
+    if (!state) return;
+    $('hud-loc').textContent = World.locationName(P.x, P.y);
+    $('hud-gold').textContent = state.gold + ' G';
+    const split = $('hud-splitters'); split.innerHTML = '';
+    [['wald', 'Waldrissplitter'], ['moor', 'Moorrissplitter'], ['gipfel', 'Gipfelrissplitter']].forEach(([k, label]) => {
+      const img = document.createElement('img'); img.src = Art.itemURL('splitter_' + k); img.alt = label; img.title = label + (state.flags['splitter_' + k] ? ' (gefunden)' : ' (fehlt noch)');
+      if (state.flags['splitter_' + k]) img.classList.add('owned'); split.appendChild(img);
+    });
+    const stage = D.MAIN[state.stage] || D.MAIN[0];
+    $('hud-quest-title').textContent = stage.title;
+    $('hud-quest-desc').textContent = mainQuestDesc();
+    const party = $('hud-party'); party.innerHTML = '';
+    state.party.forEach((m, i) => {
+      const s = D.SPECIES[m.species], st = Battle.stats(m), p = Math.max(0, Math.min(1, m.hp / st.hp));
+      const div = document.createElement('div'); div.className = 'mini' + (i === state.active ? ' active' : ''); div.title = s.name + ' · Lv ' + m.level + ' · ' + m.hp + '/' + st.hp;
+      const col = p > 0.5 ? '#5de06a' : p > 0.25 ? '#ffd95e' : '#ff5d5d';
+      div.innerHTML = '<img src="' + Art.speciesURL(m.species, 0) + '" alt="' + s.name + '"><div class="mini-info"><span class="mini-lv">Lv ' + m.level + '</span><div class="mini-hp"><i style="width:' + Math.round(p * 100) + '%;background:' + col + '"></i></div></div>';
+      party.appendChild(div);
+    });
+  }
+
+  /* ---------- Interaktion ---------- */
+  function interact() {
+    if (uiMode !== 'world' || dialogActive || modalOpen || P.moving || warping || Battle.isActive()) return;
+    const d = DIRS[P.dir], fx = P.x + d[0], fy = P.y + d[1];
+    const npc = World.npcAt(fx, fy); if (npc) { Promise.resolve(handleNpc(npc)).catch((e) => console.error(e)); return; }
+    const sign = World.signAt(fx, fy); if (sign) { dialog([sign.text], { name: 'Schild' }); return; }
+    if (World.areaId === 'nebelhain' && !state.flags.osttorOpen && World.OSTTOR_TILES.some(([gx, gy]) => gx === fx && gy === fy)) { Promise.resolve(handleOsttor()).catch((e) => console.error(e)); return; }
+    if (World.areaId === 'graugrat' && !state.flags.nebelschleierOpen && World.GATE_TILES.some(([gx, gy]) => gx === fx && gy === fy)) { Promise.resolve(handleGate()).catch((e) => console.error(e)); return; }
+    if (World.areaId === 'schloss_dach' && !state.flags.bossDefeated && World.TIAMAT_BLOCK.some(([tx, ty]) => tx === fx && ty === fy)) { Promise.resolve(handleBoss()).catch((e) => console.error(e)); return; }
+    const dr = World.dragonInTown(World.areaId);
+    if (dr && !state.flags[dr.flag] && dr.block.some(([dx, dy]) => dx === fx && dy === fy)) { Promise.resolve(handleDragon(dr.key)).catch((e) => console.error(e)); return; }
+    if (World.areaId === 'nebelhain' && !state.flags.uginDefeated && fx === World.UGIN_POS.x && fy === World.UGIN_POS.y) { Promise.resolve(handleUgin()).catch((e) => console.error(e)); return; }
+  }
+
+  async function handleNpc(npc) {
+    const def = npc.def;
+    if (def.role === 'elder') return handleElder(npc);
+    if (def.role === 'professor') return handleIlse(npc);
+    if (def.role === 'healer') return handleHealer(npc);
+    if (def.role === 'merchant') return openShop(def.town);
+    if (def.role === 'guardian') return handleGuardian(npc);
+    if (def.role === 'trainer') return handleTrainer(npc);
+    if (def.role === 'quest') return handleQuest(npc);
+    if (def.role === 'lore') return dialog(def.lines, { name: def.name });
+  }
+
+  async function handleElder(npc) {
+    const def = npc.def;
+    if (!state.flags.elderTalked) {
+      await dialog(D.STORY.elderIntro, { name: def.name });
+      state.flags.elderTalked = true; state.gold += 150; addItem('fangglas', 3); syncMainStage(); saveGame(); updateHud();
+      toast('+150 Gold · +3 Fanggläser');
+      await dialog(['Der erste Rissplitter wartet in Pinecliff im Norden. Folge dem Whisper Trail nach Norden durch den Flüsterwald.', 'Schwäche wilde Monster, bevor du sie fängst. Und sprich ruhig mit den Leuten – viele haben Aufgaben für dich.'], { name: def.name });
+      return;
+    }
+    if (state.flags.bossDefeated && !state.flags.startersGift) {
+      state.flags.startersGift = true;
+      const owned = {}; state.party.concat(state.box).forEach((m) => { owned[m.species] = true; });
+      const ids = STARTERS.filter((id) => id !== state.starter && !owned[id]);
+      if (!ids.length) { saveGame(); await dialog(['Lockley atmet auf. Du hast getan, was niemand sonst wagen konnte.'], { name: def.name }); return; }
+      const names = [];
+      for (const id of ids) { const m = makeMonster(id, 5); addMonster(m); names.push(D.SPECIES[id].name + ' (Lv 5)'); }
+      saveGame(); updateHud();
+      await dialog(['Der Wächterstein ist wieder still. Die anderen Wesen, die dich damals ansahen, haben auf dich gewartet.'], { name: def.name });
+      toast(names.join(' und ') + ' schließen sich dir an!', 3600);
+      updateHud();
+      await dialog([names.join(' und ') + ' reisen ab jetzt mit dir – im Team oder in der Nebelbox. Kümmere dich gut um sie.'], { name: def.name });
+      return;
+    }
+    let lines = (def.idle || []).slice();
+    if (!state.flags.bossDefeated) {
+      const missing = missingSplitters();
+      if (missing.length === 0 && !state.flags.nebelschleierOpen) lines = ['Du hast alle drei Rissplitter! Der Nebelschleier vor dem Nordtor von Greyfell weicht nur dem, der sie vereint.', 'Dahinter liegt Schloss Duskcrown. Steig Etage um Etage hinauf, Hüter. Tiamat spürt dich bereits.']; 
+      else if (state.flags.nebelschleierOpen) lines = ['Der Weg ins Schloss Duskcrown ist offen. Steig hinauf aufs Dach und stelle dich Tiamat – und ruh dich vorher an der Nebelquelle aus.'];
+      else { const hints = { wald: 'Pinecliff liegt im Norden. Der Whisper Trail führt dich hin. Waldhüterin Frey hütet den Waldrissplitter.', moor: 'Mireford liegt im Osten – doch das Osttor von Ravenshollow öffnet sich nur dem Träger des Waldrissplitters. Nimm von Pinecliff den Glowcap Pass nach Toadwick und reise über Ashford, Thornbury und Blackwater zurück nach Ravenshollow. Dann führt dich der Mire Causeway nach Mireford zu Hafenmeisterin Runa.', gipfel: 'Greyfell liegt im Norden von Mireford. Der Moor Ridge Way führt dich hinauf. Gelehrte Ilse und Gipfelwächterin Sigrun erwarten dich.' }; lines = [hints[missing[0]]]; }
+    } else lines = ['Lockley atmet auf. Du hast getan, was niemand sonst wagen konnte.'];
+    await dialog(lines, { name: def.name });
+  }
+
+  async function handleIlse(npc) {
+    const def = npc.def;
+    if (!state.flags.ilseTalked) {
+      await dialog(D.STORY.ilseReveal, { name: def.name });
+      state.flags.ilseTalked = true; state.gold += 100; addItem('edelfangglas', 2); syncMainStage(); saveGame(); updateHud();
+      toast('+100 Gold · +2 Edelfanggläser');
+      await dialog(['Nimm das für deine Reise. Und grüße Sigrun von mir – sie hört auf Stärke, nicht auf Titel.'], { name: def.name });
+      return;
+    }
+    let line = (def.idle || ['Schloss Duskcrown liegt im Norden von Greyfell.'])[0];
+    if (missingSplitters().includes('gipfel')) line = 'Sigrun erwartet dich auf dem Platz vor der Quelle. Besiege sie im Bündnisduell, dann erhältst du den Gipfelrissplitter.';
+    else if (!state.flags.nebelschleierOpen) line = 'Du hast alle Splitter? Dann öffne den Nebelschleier vor dem Nordtor von Greyfell. Und nimm genug Tränke mit.';
+    else if (!state.flags.bossDefeated) line = 'Tiamat wartet auf dem Dach von Schloss Duskcrown. Ihre fünf Köpfe sind verwundbar – aber ihr Hunger ist gewaltig. Viel Glück, Hüter.';
+    await dialog([line], { name: def.name });
+  }
+
+  async function handleHealer(npc) {
+    const def = npc.def;
+    await dialog([def.welcome], { name: def.name });
+    const before = state.party.reduce((s, m) => s + m.hp, 0), maxBefore = state.party.reduce((s, m) => s + Battle.stats(m).hp, 0);
+    healParty();
+    saveGame(); updateHud();
+    if (before < maxBefore) { toast('Dein Team wurde vollständig geheilt!'); await dialog(['Die Quelle erfüllt deine Monster mit neuer Kraft. Sie sind wieder vollständig geheilt!'], { name: def.name }); }
+    else await dialog(['Deine Monster sind bereits vollkommen gesund.'], { name: def.name });
+  }
+
+  // Blickfeld von Spähern auf Felsvorsprüngen: Wer die Sichtlinie kreuzt, wird sofort zum Kampf gefordert.
+  const SIGHT_BLOCK = new Set(['TREE', 'SNOW_TREE', 'CLIFF', 'BUILDING', 'WATER', 'ICE', 'ROCK'].map((k) => NB.Art.T[k]));
+  let sightLock = false;
+  async function checkSight() {
+    if (sightLock || !state || dialogActive || modalOpen || warping || Battle.isActive()) return;
+    for (const npc of World.getNpcs()) {
+      const def = npc.def;
+      if (!def || def.role !== 'trainer' || !def.area || !def.sight || state.defeatedTrainers[npc.id]) continue;
+      const d = DIRS[def.facing || 'down'], fx = d[0], fy = d[1];
+      const dx = P.x - npc.x, dy = P.y - npc.y;
+      const dist = dx * fx + dy * fy; // Entfernung in Blickrichtung
+      if (dist < 1 || dist > def.sight) continue;
+      if (dx * -fy + dy * fx !== 0) continue; // Spieler steht nicht auf der Blickachse
+      let clear = true;
+      for (let k = 1; k < dist; k++) {
+        const tx = npc.x + fx * k, ty = npc.y + fy * k;
+        if (SIGHT_BLOCK.has(World.tileAt(tx, ty)) || World.npcAt(tx, ty)) { clear = false; break; }
+      }
+      if (!clear) continue;
+      sightLock = true;
+      await handleTrainer(npc);
+      sightLock = false;
+      return;
+    }
+  }
+
+  async function handleTrainer(npc) {
+    const def = npc.def;
+    if (state.defeatedTrainers[npc.id]) { await dialog(def.after || ['Du hast mich schon besiegt!'], { name: def.name }); return; }
+    await dialog(def.pre || ['Lass uns kämpfen!'], { name: def.name });
+    await Battle.start({ kind: 'trainer', enemyTeam: def.team, trainerName: def.name, trainerId: npc.id, biome: def.biome || biomeForTown(def.town) });
+  }
+
+  async function handleGuardian(npc) {
+    const def = npc.def;
+    if (state.flags[def.flag]) { await dialog(def.after || ['Der Splitter gehört dir.'], { name: def.name }); return; }
+    if (def.needFlag && !state.flags[def.needFlag]) { await dialog(def.needText || ['Nicht jetzt.'], { name: def.name }); return; }
+    await dialog(def.pre || ['Beweise dich!'], { name: def.name });
+    await Battle.start({ kind: 'guardian', enemyTeam: def.team, trainerName: def.name, guardianId: npc.id, biome: biomeForTown(def.town) });
+  }
+
+  async function handleQuest(npc) {
+    const def = npc.def, q = D.QUESTS[def.quest]; if (!q) { await dialog(['Schöne Grüße.'], { name: def.name }); return; }
+    const entry = state.quests[q.id];
+    if (!entry) {
+      const ans = await dialog(q.offer, { name: def.name, choices: [{ label: 'Annehmen', value: 'yes' }, { label: 'Später', value: 'no', ghost: true }] });
+      if (ans === 'yes') {
+        state.quests[q.id] = { state: 'active', progress: 0 }; saveGame(); updateHud();
+        toast('Auftrag angenommen: ' + q.title + ' (0/' + q.count + ')', 3000);
+        await dialog(['Danke! Viel Glück da draußen.'], { name: def.name });
+      } else await dialog(['Komm wieder, wenn du Zeit hast.'], { name: def.name });
+      return;
+    }
+    if (entry.state === 'done') { await dialog(q.done, { name: def.name }); return; }
+    if (entry.progress < q.count) { await dialog([q.progress[0], 'Dein Fortschritt: ' + entry.progress + ' von ' + q.count + '.'], { name: def.name }); return; }
+    await dialog(q.ready, { name: def.name });
+    entry.state = 'done';
+    const rw = q.reward || {}; let extra = '';
+    if (rw.gold) state.gold += rw.gold;
+    if (rw.items) for (const id of Object.keys(rw.items)) addItem(id, rw.items[id]);
+    if (rw.monster) { const m = makeMonster(rw.monster.species, rw.monster.level); const where = addMonster(m); extra = D.SPECIES[m.species].name + ' (Lv ' + m.level + ') ist jetzt ' + (where === 'party' ? 'in deinem Team' : 'in deiner Nebelbox') + '!'; }
+    saveGame(); updateHud();
+    toast('Auftrag erfüllt: ' + q.title + '!' + (rw.gold ? ' +' + rw.gold + ' Gold' : '') + (rw.items ? ' +Items' : '') + (rw.monster ? ' +' + D.SPECIES[rw.monster.species].name : ''), 3600);
+    if (extra) await dialog([extra], { name: def.name });
+  }
+
+  // Osttor von Ravenshollow: öffnet sich nur dem Träger des Waldrissplitters (Frey in Pinecliff) und führt zum Mire Causeway.
+  async function handleOsttor() {
+    if (state.flags.osttorOpen) return;
+    if (!state.flags.splitter_wald) {
+      await dialog(['Ein wallender Nebelschleier versperrt das Osttor von Ravenshollow. Der Weg über den Mire Causeway nach Mireford bleibt verschlossen.', 'In den steinernen Torpfeilern leuchtet eine leere Mulde. Sie verlangt den Waldrissplitter – und der wartet in Pinecliff. Folge dem Whisper Trail nach Norden und stelle dich Waldhüterin Frey.'], { name: 'Osttor' });
+      return;
+    }
+    await dialog(['Der Waldrissplitter in deiner Tasche erwacht und leuchtet grün. Die Mulde im Torstein nimmt sein Licht auf.', 'Der Nebelschleier teilt sich wie eine Gardine im Wind. Das Osttor von Ravenshollow steht offen – der Mire Causeway führt nach Mireford.'], { name: 'Osttor' });
+    state.flags.osttorOpen = true; saveGame(); updateHud();
+    toast('Das Osttor von Ravenshollow ist offen! Der Mire Causeway führt nach Mireford.', 3600);
+    encCooldown = 1;
+  }
+
+  async function handleGate() {
+    const missing = missingSplitters();
+    if (missing.length) {
+      const names = { wald: 'Waldrissplitter', moor: 'Moorrissplitter', gipfel: 'Gipfelrissplitter' };
+      await dialog(['Ein wallender Schleier aus Nebel versperrt das Nordtor von Greyfell. Drei Mulden leuchten schwach im Stein. Dahinter ragen die Türme von Schloss Duskcrown auf.', 'Du trägst ' + (3 - missing.length) + ' von 3 Rissplittern. Es fehlt: ' + missing.map((k) => names[k]).join(', ') + '.'], { name: 'Nebelschleier' });
+      return;
+    }
+    await dialog(D.STORY.riftOpen, { name: 'Nebelschleier' });
+    state.flags.nebelschleierOpen = true; syncMainStage(); saveGame(); updateHud();
+    toast('Der Nebelschleier ist gefallen! Das Nordtor von Greyfell steht offen – Schloss Duskcrown erwartet dich.', 3600);
+    encCooldown = 1;
+  }
+
+  async function handleBoss() {
+    if (state.flags.bossDefeated) return;
+    if (!state.flags.nebelschleierOpen) { await dialog(['Fünf gewaltige Schatten ragen aus dem Dachfirst. Der Nebel verwehrt dir den Blick.'], { name: 'Tiamat' }); return; }
+    await dialog(D.STORY.bossIntro, { name: 'Tiamat' });
+    await Battle.start({ kind: 'boss', boss: true, enemyTeam: [{ species: 'tiamat', level: 15 }], trainerName: 'Tiamat', biome: 'schloss' });
+  }
+
+  // Geheime Drachen: Der Regenbogendrache (Blackwater), der Rotdrache Erzunterweltler (Ashford) und der Sternstaub-Drache (Toadwick).
+  async function handleDragon(key) {
+    const dr = World.DRAGONS[key]; if (!dr || state.flags[dr.flag]) return;
+    const intro = {
+      regenbogen: ['Hinter dem Leuchtturm von Blackwater, wo die Klippe steil ins Meer fällt, schimmert die Luft wie ein Regenbogen nach dem Sturm.', 'Ein Drache mit Schuppen wie Nordlicht hebt den Kopf. Der Regenbogendrache hat dich längst gesehen – und er lächelt.'],
+      rotdrache: ['Im Glutschlund südwestlich von Ashford, neben dem Lavastrom, steigen Funken auf, obwohl dort kein Feuer brennt.', 'Aus der Schlacke reißt sich der Rotdrache Erzunterweltler empor. Sein Atem lässt die Luft flirren.'],
+      sternstaub: ['Im Leuchtenden Hain südlich der Myzelhalle von Toadwick tanzen glühende Sporen durch die Luft.', 'Zwischen den Riesenpilzen schwebt der Sternstaub-Drache. Jeder Flügelschlag regnet Licht.']
+    }[key];
+    if (!intro) return;
+    const ans = await dialog(intro, { name: dr.name, choices: [{ label: 'Kämpfen', value: 'yes' }, { label: 'Zurückweichen', value: 'no', ghost: true }] });
+    if (ans !== 'yes') { await dialog(['Du weichst zurück. Der Drache senkt den Kopf – noch ist er nicht bereit für dich.'], { name: dr.name }); return; }
+    await dialog([dr.name + ' ist ein uralter Drache. Ohne ein starkes Team und viele Vorräte hast du keine Chance.'], { name: 'Warnung' });
+    await Battle.start({ kind: 'boss', boss: true, bossFlag: dr.flag, enemyTeam: [{ species: dr.species, level: dr.level }], trainerName: dr.name, biome: biomeForTown(dr.town) });
+  }
+
+  async function handleUgin() {
+    if (state.flags.uginDefeated) return;
+    const ans = await dialog([
+      'Nordöstlich des Kathedralplatzes von Ravenshollow, zwischen uralten Bäumen, klafft ein Schacht im Boden, über den niemand in der Stadt spricht. Aus der Tiefe steigt ein fernes Donnern.',
+      'Ein gewaltiger blauer Drache schiebt sich aus dem Dunkel. Ugin, das Auge des Sturms, ist uralt, hungrig – und jetzt hellwach.'
+    ], { name: 'Verborgener Schacht', choices: [{ label: 'Kämpfen', value: 'yes' }, { label: 'Zurückweichen', value: 'no', ghost: true }] });
+    if (ans !== 'yes') { await dialog(['Du weichst zurück. Aus dem Schacht dringt ein tiefes Grollen, dann wird es still.'], { name: 'Verborgener Schacht' }); return; }
+    await dialog(['Ugin ist weit stärker als alles, was du bisher getroffen hast. Ohne ein starkes Team und viele Vorräte hast du keine Chance.'], { name: 'Warnung' });
+    await Battle.start({ kind: 'boss', boss: true, bossFlag: 'uginDefeated', enemyTeam: [{ species: 'ugin', level: 26 }], trainerName: 'Ugin', biome: 'wiese' });
+  }
+
+  /* ---------- Laden ---------- */
+  function openShop(townId) {
+    if (uiMode !== 'world' || dialogActive || !D.SHOPS[townId]) return;
+    shopTown = townId; openModalDom('shop'); renderShop(); focusFirstInModal();
+  }
+  function renderShop() {
+    const shop = D.SHOPS[shopTown], tw = D.TOWNS[shopTown]; if (!shop) return;
+    $('modal-title').textContent = shop.keeper + ' · ' + tw.name; $('modal-tabs').innerHTML = '';
+    let h = '<p class="shop-greet">' + shop.greeting + '</p><div class="shop-grid"><div class="shop-sec"><h3>Items</h3>';
+    for (const id of shop.items) { const it = D.ITEMS[id], can = state.gold >= it.price; h += '<div class="shop-row"><img src="' + Art.itemURL(id) + '" alt=""><div class="shop-info"><b>' + it.name + '</b><span>' + it.desc + '</span></div><span class="price">' + it.price + ' G</span><button type="button" class="px-btn tiny" data-buy-item="' + id + '" ' + (can ? '' : 'disabled') + '>Kaufen</button></div>'; }
+    h += '</div><div class="shop-sec"><h3>Monster</h3>';
+    shop.monsters.forEach((off, idx) => {
+      const sp = D.SPECIES[off.species], key = shopTown + ':' + off.species, bought = !!state.shopBought[key], can = !bought && state.gold >= off.price, ty = D.TYPES[sp.type];
+      h += '<div class="shop-row"><img class="mon-sprite" data-anim-species="' + off.species + '" src="' + Art.speciesURL(off.species, 0) + '" alt=""><div class="shop-info"><b>' + sp.name + ' <span class="type-chip" style="background:' + ty.color + '">' + ty.name + '</span></b><span>Lv ' + off.level + ' · Basiswerte: ' + sp.base.hp + ' Leben / ' + sp.base.atk + ' Ang / ' + sp.base.spa + ' Spez / ' + sp.base.def + ' Ver / ' + sp.base.spd + ' Init</span></div><span class="price">' + off.price + ' G</span><button type="button" class="px-btn tiny" data-buy-mon="' + idx + '" ' + (can ? '' : 'disabled') + '>' + (bought ? 'Gekauft' : 'Kaufen') + '</button></div>';
+    });
+    h += '<p class="shop-note">Jedes Monster-Angebot gibt es pro Stadt nur einmal. Ist dein Team voll (4), landet ein neues Monster in der Nebelbox.</p></div></div>';
+    const body = $('modal-body'); body.innerHTML = h; body.scrollTop = 0;
+    startMenuAnim();
+    body.querySelectorAll('[data-buy-item]').forEach((b) => b.addEventListener('click', () => buyItem(b.dataset.buyItem)));
+    body.querySelectorAll('[data-buy-mon]').forEach((b) => b.addEventListener('click', () => buyMonster(parseInt(b.dataset.buyMon, 10))));
+    const foot = $('modal-foot'); foot.innerHTML = '';
+    const gold = document.createElement('span'); gold.className = 'shop-gold'; gold.style.margin = '0'; gold.textContent = 'Dein Gold: ' + state.gold + ' G';
+    const close = document.createElement('button'); close.type = 'button'; close.className = 'px-btn small'; close.textContent = 'Fertig'; close.addEventListener('click', closeModal);
+    foot.append(gold, close);
+    updateHud();
+  }
+  function buyItem(id) {
+    const it = D.ITEMS[id]; if (!it || state.gold < it.price) { toast('Nicht genug Gold.'); return; }
+    state.gold -= it.price; addItem(id, 1); saveGame(); renderShop(); toast(it.name + ' gekauft.');
+  }
+  function buyMonster(idx) {
+    const shop = D.SHOPS[shopTown], off = shop && shop.monsters[idx]; if (!off) return;
+    const key = shopTown + ':' + off.species; if (state.shopBought[key]) return;
+    if (state.gold < off.price) { toast('Nicht genug Gold.'); return; }
+    state.gold -= off.price; state.shopBought[key] = true;
+    const m = makeMonster(off.species, off.level), where = addMonster(m);
+    saveGame(); updateHud(); renderShop();
+    toast(D.SPECIES[m.species].name + ' (Lv ' + m.level + ') gekauft – jetzt ' + (where === 'party' ? 'in deinem Team' : 'in der Nebelbox') + '.', 3200);
+  }
+
+  /* ---------- Kampf-Ende ---------- */
+  async function onBattleEnd(res) {
+    if (!state) return;
+    const opts = res.opts || {};
+    if (res.outcome === 'caught' && res.caught) {
+      const m = makeMonster(res.caught.species, res.caught.level), where = addMonster(m);
+      toast(D.SPECIES[m.species].name + ' (Lv ' + m.level + ') wurde gefangen und ist jetzt ' + (where === 'party' ? 'in deinem Team' : 'in der Nebelbox') + '!', 3400);
+      updateHud(); saveGame(); return;
+    }
+    if (res.outcome === 'ran') { updateHud(); saveGame(); return; }
+    if (res.outcome === 'lose') {
+      const lost = Math.floor(state.gold * 0.10); state.gold -= lost; healParty();
+      const tid = state.lastTown || 'nebelhain', tw = D.TOWNS[tid], sp = World.townSpawn(tid);
+      World.setArea(sp.area); state.area = sp.area;
+      playMusic(musicTrackForArea(state.area));
+      setPlayerTile(sp.x, sp.y, sp.dir); encCooldown = 3; grassSteps = 0; updateHud(); saveGame();
+      await dialog(['Deine Monster sind erschöpft. Du wachst in ' + tw.name + ' an der Nebelquelle auf.', HEALERS[tid] + ' hat dein Team vollständig geheilt.' + (lost > 0 ? ' Du hast ' + lost + ' Gold verloren.' : '')], { name: tw.name });
+      const foeDef = res.kind === 'trainer' ? D.NPCS[opts.trainerId] : res.kind === 'guardian' ? D.NPCS[opts.guardianId] : null;
+      if (foeDef && Array.isArray(foeDef.lose) && foeDef.lose.length) await dialog(foeDef.lose, { name: foeDef.name });
+      return;
+    }
+    if (res.outcome === 'win') {
+      if (res.kind === 'wild' && res.defeated && res.defeated.length) {
+        const msgs = [];
+        for (const qid of Object.keys(state.quests)) {
+          const qs = state.quests[qid], q = D.QUESTS[qid]; if (!qs || qs.state !== 'active' || !q) continue;
+          const add = res.defeated.filter((d) => d.wild && d.species === q.species).length; if (!add) continue;
+          const before = qs.progress; qs.progress = Math.min(q.count, qs.progress + add);
+          if (qs.progress !== before) msgs.push(q.title + ': ' + qs.progress + '/' + q.count + (qs.progress >= q.count ? ' – geschafft! Kehre zu ' + D.NPCS[q.giver].name + ' zurück.' : ''));
+        }
+        if (msgs.length) toast(msgs.join(' · '), 3800);
+      }
+      if (res.kind === 'trainer') {
+        const def = D.NPCS[opts.trainerId];
+        if (def && !state.defeatedTrainers[opts.trainerId]) {
+          state.defeatedTrainers[opts.trainerId] = true; if (def.rewardGold) state.gold += def.rewardGold;
+          updateHud(); saveGame(); toast('Sieg über ' + def.name + '! +' + def.rewardGold + ' Gold', 3200);
+          await dialog(def.win || [], { name: def.name });
+        }
+        updateHud(); saveGame(); return;
+      }
+      if (res.kind === 'guardian') {
+        const def = D.NPCS[opts.guardianId];
+        if (def && !state.flags[def.flag]) {
+          state.flags[def.flag] = true; if (def.rewardGold) state.gold += def.rewardGold;
+          syncMainStage(); updateHud(); saveGame();
+          toast(def.splitterName + ' erhalten! +' + def.rewardGold + ' Gold', 3600);
+          await dialog(def.win || [], { name: def.name });
+          updateHud(); saveGame();
+        }
+        return;
+      }
+      if (res.kind === 'boss') {
+        if (opts.bossFlag && opts.bossFlag.indexOf('dragon_') === 0) {
+          const dr = World.DRAGONS[opts.bossFlag.slice(7)];
+          if (dr) {
+            state.gold += dr.gold; syncMainStage(); updateHud(); saveGame();
+            toast(dr.name + ' ist besiegt! +' + dr.gold + ' Gold', 3600);
+            await dialog([{ regenbogen: 'Der Regenbogendrache neigt sein Haupt und löst sich in tausend Farben auf. Zurück bleibt eine Schuppe, die wie Nordlicht schimmert.', rotdrache: 'Der Rotdrache sinkt zurück in die Schlacke. Die Glut im Glutschlund erlischt – und mit ihr sein Grollen.', sternstaub: 'Der Sternstaub-Drache wirbelt ein letztes Mal durch den Hain. Dann regnet er als feines Licht auf die Pilze herab.' }[dr.key], 'In deiner Tasche liegt sein alter Schatz: ' + dr.gold + ' Gold.'], { name: dr.name });
+            updateHud(); saveGame(); return;
+          }
+        }
+        if (opts.bossFlag === 'uginDefeated') {
+          state.gold += 800;
+          syncMainStage(); updateHud(); saveGame();
+          toast('Ugin ist besiegt! +800 Gold', 3600);
+          await dialog(['Ugin sinkt zurück in den Schacht. Ein letztes Donnern, dann Stille.', 'Die Stadt wird nie erfahren, was unter ihren Füßen lag. In deiner Tasche klimpert der alte Schatz des Drachen: 800 Gold.'], { name: 'Ugin' });
+          updateHud(); saveGame(); return;
+        }
+        syncMainStage(); updateHud(); saveGame();
+        await dialog(D.STORY.bossDefeat, { name: 'Tiamat' });
+        showEnding(); return;
+      }
+      updateHud(); saveGame(); return;
+    }
+  }
+
+  /* ---------- Abspann ---------- */
+  function endingSlides() {
+    const s = D.STORY;
+    return [{ title: s.endingTitle, text: 'Der Herzriss ist geschlossen.' }].concat(s.ending.map((t) => ({ title: '', text: t })), [{ title: 'Was bleibt', text: s.endingThanks }]);
+  }
+  function showEnding() { uiMode = 'ending'; endingIdx = 0; showScreen('ending'); playMusic('menu'); renderEnding(); }
+  function renderEnding() {
+    const slides = endingSlides(), s = slides[endingIdx];
+    $('ending-step').textContent = 'Abspann · ' + (endingIdx + 1) + ' / ' + slides.length;
+    $('ending-title').textContent = s.title || ''; $('ending-title').style.display = s.title ? '' : 'none';
+    $('ending-text').textContent = s.text;
+    $('ending-dots').innerHTML = slides.map((_, i) => '<i class="' + (i === endingIdx ? 'on' : '') + '"></i>').join('');
+    $('ending-next').textContent = endingIdx >= slides.length - 1 ? 'Zurück in Lockley ▸' : 'Weiter ▸';
+  }
+  function endingNext() {
+    const slides = endingSlides();
+    if (endingIdx < slides.length - 1) { endingIdx++; renderEnding(); return; }
+    state.flags.endingSeen = true; syncMainStage(); saveGame();
+    uiMode = 'world'; showScreen('world'); setPlayerTile(P.x, P.y, P.dir); encCooldown = 3; grassSteps = 0; updateHud();
+    playMusic(musicTrackForArea(state.area));
+    toast('Lockley ist gerettet – dein Abenteuer geht weiter!', 3600);
+  }
+
+  /* ---------- Menü-Modal ---------- */
+  const MENU_TABS = [['team', 'Team'], ['bag', 'Beutel'], ['quests', 'Aufträge'], ['map', 'Karte'], ['help', 'Anleitung'], ['music', 'Musik'], ['debug', 'Debug']];
+  function openMenu(tab) {
+    if (uiMode !== 'world' || dialogActive || modalOpen || warping || Battle.isActive()) return;
+    menuTab = tab || 'team'; openModalDom('menu'); renderMenu(); focusFirstInModal();
+  }
+  function renderMenu() {
+    if (!modalOpen || menuKind !== 'menu' || !state) return;
+    const isMap = menuTab === 'map';
+    $('modal-title').textContent = isMap ? 'Weltkarte von Lockley' : menuTab === 'debug' ? 'Geheimnis von Lockley · Debug-Modus' : 'Geheimnis von Lockley · Menü';
+    $('modal-card').className = 'modal-card' + (isMap ? ' map-mode' : '');
+    const tabs = $('modal-tabs'); tabs.innerHTML = '';
+    MENU_TABS.forEach(([id, label]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'modal-tab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === menuTab ? 'true' : 'false'); b.dataset.tab = id; b.textContent = label;
+      b.addEventListener('click', () => { menuTab = id; renderMenu(); });
+      tabs.appendChild(b);
+    });
+    const body = $('modal-body');
+    body.innerHTML = renderTab(menuTab); body.scrollTop = 0;
+    startMenuAnim();
+    // Aktionen verdrahten
+    body.querySelectorAll('[data-act]').forEach((el) => el.addEventListener('click', () => onMenuAction(el.dataset.act, el.dataset)));
+    const dl = $('debug-level');
+    if (dl) dl.addEventListener('change', () => { debugLevelValue(); });
+    if (menuTab === 'music') { wireMusicControls('menu'); updateMusicUI(); }
+    if (isMap) { const mc = $('map-canvas'); if (mc) World.drawWorldMap(mc, state); }
+    const foot = $('modal-foot'); foot.innerHTML = '';
+    const toTitle = document.createElement('button'); toTitle.type = 'button'; toTitle.className = 'px-btn ghost small'; toTitle.textContent = 'Zum Titel'; toTitle.addEventListener('click', () => { saveGame(); closeModal(); showTitle(); });
+    const close = document.createElement('button'); close.type = 'button'; close.className = 'px-btn small'; close.textContent = 'Schließen'; close.addEventListener('click', closeModal);
+    foot.append(toTitle, close);
+  }
+  function onMenuAction(act, data) {
+    const idx = parseInt(data.idx, 10);
+    if (act === 'lead') { if (state.party[idx]) { state.active = idx; saveGame(); updateHud(); renderMenu(); } }
+    else if (act === 'tobox') {
+      if (state.party.length <= 1 || !state.party[idx]) return;
+      const m = state.party.splice(idx, 1)[0]; state.box.push(m);
+      if (state.active >= state.party.length || state.active === idx) { let a = state.party.findIndex((x) => x.hp > 0); if (a < 0) a = 0; state.active = a; } else if (state.active > idx) state.active--;
+      saveGame(); updateHud(); renderMenu(); toast(D.SPECIES[m.species].name + ' wurde in die Nebelbox gelegt.');
+    }
+    else if (act === 'toteam') {
+      if (state.party.length >= 4 || !state.box[idx]) return;
+      const m = state.box.splice(idx, 1)[0]; state.party.push(m); if (state.active == null || state.active >= state.party.length) state.active = 0;
+      saveGame(); updateHud(); renderMenu(); toast(D.SPECIES[m.species].name + ' ist jetzt in deinem Team.');
+    }
+    else if (act === 'useitem') { useFieldItem(data.item); }
+    else if (act === 'debug-items') {
+      for (const id of Object.keys(D.ITEMS)) state.items[id] = (state.items[id] || 0) + 10;
+      saveGame(); updateHud(); renderMenu(); toast('Alle Items erhalten (je 10).', 2600);
+      const b = $('modal-body').querySelector('[data-act="debug-items"]'); if (b) b.focus();
+    }
+    else if (act === 'debug-give') {
+      const sp = D.SPECIES[data.species]; if (!sp) return;
+      const level = debugLevelValue();
+      const m = makeMonster(data.species, level), where = addMonster(m);
+      saveGame(); updateHud(); renderMenu();
+      toast(sp.name + ' (Lv ' + level + ') erhalten – jetzt ' + (where === 'party' ? 'in deinem Team' : 'in der Nebelbox') + '.', 2800);
+      const b = $('modal-body').querySelector('[data-act="debug-give"][data-species="' + data.species + '"]'); if (b) b.focus();
+    }
+  }
+  function useFieldItem(id) {
+    const it = D.ITEMS[id]; if (!it || it.kind !== 'heal' || itemCount(id) <= 0) return;
+    let best = -1, bestRatio = 2;
+    state.party.forEach((m, i) => { const st = Battle.stats(m); if (m.hp < st.hp) { const ratio = m.hp / st.hp; if (ratio < bestRatio) { bestRatio = ratio; best = i; } } });
+    if (best < 0) { toast('Alle Monster sind gesund.'); return; }
+    const m = state.party[best], st = Battle.stats(m), heal = Math.min(it.value, st.hp - m.hp);
+    m.hp += heal; addItem(id, -1); saveGame(); updateHud(); renderMenu();
+    toast(D.SPECIES[m.species].name + ' +' + heal + ' Leben (' + it.name + ').', 2400);
+  }
+  function renderTab(tab) {
+    if (tab === 'team') return teamHTML();
+    if (tab === 'bag') return bagHTML();
+    if (tab === 'quests') return questsHTML();
+    if (tab === 'map') return mapHTML();
+    if (tab === 'music') return musicHTML();
+    if (tab === 'debug') return debugHTML();
+    return helpHTML();
+  }
+  function musicHTML() {
+    // Werte, Texte und aria-Zustände setzt updateMusicUI(), damit Titel- und Menü-Regler nie auseinanderlaufen.
+    return '<h3 class="sec-title music-title">Musik <span class="sec-note">Hauptmenü, Städte, Routen &amp; Kämpfe</span></h3>' +
+      '<p class="music-help">Mit dem Regler stellst du die Lautstärke der Musik ein. Mit „Stumm“ schaltest du die Musik ganz aus. Deine Einstellung bleibt gespeichert.</p>' +
+      '<div class="music-panel" role="group" aria-label="Musikeinstellungen">' +
+      '<div class="music-row"><label class="music-name" for="music-vol-menu">Lautstärke</label><input id="music-vol-menu" class="music-range" type="range" min="0" max="100" step="5" aria-label="Musiklautstärke"><span class="music-pct" id="music-pct-menu"></span></div>' +
+      '<div class="music-row"><span class="music-name" id="music-mute-label">Stummschaltung</span><button type="button" id="music-mute-menu" class="px-btn small ghost music-mute" aria-pressed="false" aria-label="Musik stumm" aria-describedby="music-mute-label">Stumm</button></div>' +
+      '</div>';
+  }
+  function debugLevelValue() {
+    const sel = $('debug-level');
+    debugLevel = Math.max(1, Math.min(30, parseInt((sel && sel.value) || debugLevel, 10) || debugLevel));
+    return debugLevel;
+  }
+  function debugHTML() {
+    let h = '<h3 class="sec-title">Items <span class="sec-note">Debug-Modus · Nur zum Testen · Änderungen werden gespeichert</span></h3>' +
+      '<p class="debug-note">Hier bekommst du alle Items und kannst jedes Monster mit wählbarem Level in dein Team oder in die Nebelbox holen.</p>';
+    h += '<div class="debug-bar"><button type="button" class="px-btn tiny" data-act="debug-items">Alle Items geben (+10)</button><span class="muted-text">Items im Spiel: ' + Object.keys(D.ITEMS).length + '</span></div>';
+    h += '<div class="shop-sec">';
+    Object.keys(D.ITEMS).forEach((id) => {
+      const it = D.ITEMS[id];
+      h += '<div class="shop-row"><img src="' + Art.itemURL(id) + '" alt=""><div class="shop-info"><b>' + it.name + '</b><span>' + it.desc + '</span></div><span class="item-count">×' + (state.items[id] || 0) + '</span></div>';
+    });
+    h += '</div><h3 class="sec-title">Alle Monster <span class="sec-note">' + Object.keys(D.SPECIES).length + ' Arten · Ruheanimation</span></h3>' +
+      '<div class="debug-bar"><label for="debug-level">Level:</label><select id="debug-level" class="debug-level">' + [1, 5, 10, 15, 20, 25, 30].map((lv) => '<option value="' + lv + '"' + (lv === debugLevel ? ' selected' : '') + '>Lv ' + lv + '</option>').join('') + '</select></div>';
+    const owned = {}; state.party.concat(state.box).forEach((m) => { owned[m.species] = (owned[m.species] || 0) + 1; });
+    h += '<div class="box-grid debug-mons">';
+    Object.keys(D.SPECIES).forEach((id) => {
+      const sp = D.SPECIES[id], ty = D.TYPES[sp.type];
+      h += '<div class="box-card"><img data-anim-species="' + id + '" src="' + Art.speciesURL(id, 0) + '" alt=""><div><b>' + sp.name + '</b><span>' + ty.name + ' · Basiswert ' + sp.baseTotal + ' · im Besitz ' + (owned[id] || 0) + '</span></div><button type="button" class="px-btn tiny" data-act="debug-give" data-species="' + id + '" aria-label="' + sp.name + ' geben">Geben</button></div>';
+    });
+    h += '</div>';
+    return h;
+  }
+  function teamHTML() {
+    const cur = state.party[state.active] || state.party[0];
+    let h = '<h3 class="sec-title">Dein Team <span class="sec-note">' + state.party.length + ' / 4 · Anführer: ' + (cur ? D.SPECIES[cur.species].name : '–') + '</span></h3><div class="team-grid">';
+    state.party.forEach((m, i) => {
+      const sp = D.SPECIES[m.species], st = Battle.stats(m), p = Math.max(0, Math.min(1, m.hp / st.hp)), ty = D.TYPES[sp.type];
+      const col = p > 0.5 ? '#5de06a' : p > 0.25 ? '#ffd95e' : '#ff5d5d';
+      const sprite = '<img class="mon-sprite" data-anim-species="' + m.species + '" src="' + Art.speciesURL(m.species, 0) + '" alt="" title="' + sp.name + ' – Ruheanimation">';
+      h += '<div class="mon-card' + (i === state.active ? ' is-active' : '') + '"><div class="mon-head">' + sprite + '<div style="flex:1;min-width:0"><div class="mon-name">' + sp.name + (m.hp <= 0 ? ' <span style="color:#ff8f8f;font-size:12px">besiegt</span>' : '') + '</div><div class="mon-meta">Lv ' + m.level + ' <span class="type-chip" style="background:' + ty.color + '">' + ty.name + '</span>' + (i === state.active ? '<span class="pill">Anführer</span>' : '') + '</div><div class="bar"><i style="width:' + Math.round(p * 100) + '%;background:' + col + '"></i></div><div class="mon-hp">' + m.hp + ' / ' + st.hp + ' Leben</div></div></div>' +
+        '<div class="stat-grid">' + D.STAT_KEYS.map((k) => '<div class="stat"><span>' + D.STAT_NAMES[k] + '</span><b>' + st[k] + '</b></div>').join('') + '</div>' +
+        '<div class="move-list">' + m.moves.map((id) => { const mv = D.MOVES[id]; return '<span class="move-chip" style="border-color:' + D.TYPES[mv.type].color + '">' + mv.name + '<em>' + D.TYPES[mv.type].name + '</em></span>'; }).join('') + '</div>' +
+        '<div class="mon-actions">' + (i !== state.active && m.hp > 0 ? '<button type="button" class="px-btn tiny" data-act="lead" data-idx="' + i + '">Als Anführer</button>' : '') + (state.party.length > 1 ? '<button type="button" class="px-btn tiny ghost" data-act="tobox" data-idx="' + i + '">In Nebelbox</button>' : '') + '</div></div>';
+    });
+    h += '</div><h3 class="sec-title">Nebelbox <span class="sec-note">' + state.box.length + ' Monster · Team voll? Tausche Monster aus.</span></h3>';
+    if (!state.box.length) h += '<p class="muted-text">Die Nebelbox ist leer. Gefangene und gekaufte Monster landen hier, wenn dein Team voll ist (max. 4).</p>';
+    else {
+      h += '<div class="box-grid">';
+      state.box.forEach((m, i) => {
+        const sp = D.SPECIES[m.species], st = Battle.stats(m);
+        h += '<div class="box-card"><img data-anim-species="' + m.species + '" src="' + Art.speciesURL(m.species, 0) + '" alt=""><div><b>' + sp.name + '</b><span>Lv ' + m.level + ' · ' + m.hp + '/' + st.hp + ' Leben · ' + D.TYPES[sp.type].name + '</span></div><button type="button" class="px-btn tiny" data-act="toteam" data-idx="' + i + '" ' + (state.party.length >= 4 ? 'disabled title="Dein Team ist voll (max. 4). Lege zuerst ein Monster in die Box."' : '') + '>Ins Team</button></div>';
+      });
+      h += '</div>';
+    }
+    return h;
+  }
+  function bagHTML() {
+    const ids = Object.keys(state.items).filter((id) => state.items[id] > 0 && D.ITEMS[id]);
+    let h = '<h3 class="sec-title">Beutel <span class="sec-note">' + state.gold + ' Gold</span></h3>';
+    if (!ids.length) return h + '<p class="muted-text">Dein Beutel ist leer. Händler in den Städten verkaufen Tränke, Fanggläser und mehr.</p>';
+    ids.forEach((id) => {
+      const it = D.ITEMS[id]; const field = it.kind === 'heal';
+      h += '<div class="item-row"><img src="' + Art.itemURL(id) + '" alt=""><div class="item-info"><b>' + it.name + '</b><span>' + it.desc + '</span></div><span class="item-count">×' + state.items[id] + '</span>' + (field ? '<button type="button" class="px-btn tiny" data-act="useitem" data-item="' + id + '">Benutzen</button>' : '<span class="pill">Nur im Kampf</span>') + '</div>';
+    });
+    h += '<p class="muted-text">Heiltränke wirken hier auf das Monster mit den wenigsten Leben. Im Kampf kosten Items einen Zug.</p>';
+    return h;
+  }
+  function questsHTML() {
+    const stage = D.MAIN[state.stage] || D.MAIN[0];
+    let h = '<div class="quest-card main"><div class="q-kicker">Hauptquest · ' + (state.stage + 1) + ' / 6</div><b>' + stage.title + '</b><p>' + mainQuestDesc() + '</p><div class="splitter-row">' +
+      [['wald', 'Waldrissplitter'], ['moor', 'Moorrissplitter'], ['gipfel', 'Gipfelrissplitter']].map(([k, label]) => '<span class="sp' + (state.flags['splitter_' + k] ? '' : ' locked') + '"><img src="' + Art.itemURL('splitter_' + k) + '" alt="">' + label + '</span>').join('') + '</div></div>';
+    h += '<h3 class="sec-title">Aufträge in Lockley <span class="sec-note">' + Object.keys(state.quests).length + ' / ' + Object.keys(D.QUESTS).length + ' angenommen</span></h3>';
+    for (const qid of Object.keys(D.QUESTS)) {
+      const q = D.QUESTS[qid], giver = D.NPCS[q.giver], tw = D.TOWNS[q.town], e = state.quests[qid];
+      if (!e) h += '<div class="quest-card locked"><div class="q-kicker">Auftrag · ' + giver.name + ' in ' + tw.name + '</div><b>' + q.title + '</b><span>Noch nicht angenommen. Sprich ' + giver.name + ' an.</span></div>';
+      else if (e.state === 'done') h += '<div class="quest-card done"><div class="q-kicker">Erledigt ✓</div><b>' + q.title + '</b><span>' + giver.name + ' · ' + tw.name + ' – Belohnung erhalten.</span></div>';
+      else {
+        const ready = e.progress >= q.count;
+        h += '<div class="quest-card active' + (ready ? ' ready' : '') + '"><div class="q-kicker">Auftrag · ' + giver.name + ' in ' + tw.name + '</div><b>' + q.title + '</b><p>' + q.desc + '</p><div class="bar quest"><i style="width:' + Math.min(100, Math.round(e.progress / q.count * 100)) + '%"></i></div><span>' + e.progress + ' / ' + q.count + (ready ? ' · Bereit zur Abgabe bei ' + giver.name + '!' : ' besiegt') + '</span></div>';
+      }
+    }
+    return h;
+  }
+  const WM_ICON = {
+    town: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11 5H10v6H7V8H5v3H2V5H1z"/></svg>',
+    route: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2l5 4-5 4 2-4zM5.5 2l5 4-5 4 2-4z"/></svg>',
+    castle: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4h2V2h2v2h2V2h2v2h2v7H8V8H4v3z"/></svg>'
+  };
+  function mapHTML() {
+    const meta = World.wmMeta();
+    const here = meta.areas.find((a) => a.id === meta.current) || meta.areas[0];
+    const meL = ((here.x + P.px / 16 + 0.5) / meta.W * 100).toFixed(2), meT = ((here.y + P.py / 16 + 0.5) / meta.H * 100).toFixed(2);
+    const box = 'left:' + (here.x / meta.W * 100).toFixed(3) + '%;top:' + (here.y / meta.H * 100).toFixed(3) + '%;width:' + (here.w / meta.W * 100).toFixed(3) + '%;height:' + (here.h / meta.H * 100).toFixed(3) + '%';
+    let h = '<div class="worldmap-layout"><div class="worldmap-stage"><div class="worldmap-fit">';
+    h += '<div class="worldmap-frame" style="aspect-ratio:' + meta.W + ' / ' + meta.H + '">';
+    h += '<canvas id="map-canvas" class="wm-canvas" width="' + (meta.W * meta.S) + '" height="' + (meta.H * meta.S) + '" aria-label="Weltkarte von Lockley mit deinem Standort"></canvas>';
+    h += '<div class="wm-overlay" aria-hidden="true"><div class="wm-area" style="' + box + '"></div>';
+    meta.areas.forEach((a) => {
+      // Routen tragen ihr Schild in der Mitte ihres Streifens, Städte und das Schloss am unteren Rand – so überlagern sich die Schilder nicht.
+      const lx = ((a.x + a.w / 2) / meta.W * 100).toFixed(2), ly = ((a.kind === 'route' ? a.y + a.h / 2 : a.y + a.h) / meta.H * 100).toFixed(2);
+      h += '<div class="wm-label wm-' + a.kind + (a.id === meta.current ? ' is-current' : '') + '" style="left:clamp(4.5em, ' + lx + '%, calc(100% - 4.5em));top:clamp(1.3em, ' + ly + '%, calc(100% - 1.3em))"><i class="wm-ico">' + WM_ICON[a.kind] + '</i><b>' + a.name + '</b></div>';
+    });
+    h += '<div class="wm-me" style="left:' + meL + '%;top:' + meT + '%"><i class="wm-ping"></i><i class="wm-ping p2"></i><i class="wm-dot"></i><span class="wm-tag">Du</span></div></div>';
+    h += '</div></div>';
+    h += '<div class="wm-legend" aria-label="Legende">' +
+      '<span><i class="lg-me"></i>Du</span>' +
+      '<span><i class="lg-exit"></i>Ausgang</span>' +
+      '<span><i class="lg-spring"></i>Nebelquelle</span>' +
+      (state.flags.uginDefeated ? '<span><i class="lg-ugin"></i>Ugin</span>' : '') +
+      '<span><i class="lg-castle"></i>Schloss &amp; Tiamat</span>' +
+      '<span><i class="lg-gate"></i>Nebelschleier</span></div>';
+    h += '</div><aside class="worldmap-side">';
+    h += '<div class="wm-here"><div class="q-kicker">Dein Standort</div><div class="wm-here-name">' + here.name + '</div><div class="wm-here-kind">' + here.kindLabel + ' · ' + here.sub + '</div><div class="wm-here-exits">' + (World.exitsText ? World.exitsText() : '') + '</div></div>';
+    h += '<h4 class="wm-h">Lockley <span>' + meta.areas.length + ' Gebiete</span></h4><ul class="wm-list">';
+    meta.areas.forEach((a) => {
+      const cur = a.id === meta.current;
+      h += '<li class="' + (cur ? 'is-current' : '') + '"><i class="wm-biome" style="background:' + a.biomeColor + '"></i><div><b>' + a.name + '</b><span>' + a.kindLabel + ' · ' + a.sub + '</span></div>' + (cur ? '<em>Du</em>' : '') + '</li>';
+    });
+    h += '</ul></aside></div>';
+    return h;
+  }
+  function helpHTML() {
+    return '<div class="help-grid">' +
+      '<div class="help-card"><h3>Steuerung</h3><ul><li><kbd>W A S D</kbd> oder <kbd>Pfeiltasten</kbd>: Laufen (auf Touch: Steuerkreuz)</li><li><kbd>E</kbd> / <kbd>Leertaste</kbd> / <kbd>Enter</kbd>: Reden, Schilder lesen, Dialoge weiterblättern, bestätigen</li><li><kbd>Q</kbd> / <kbd>Esc</kbd>: Menü (Team, Beutel, Aufträge, Karte, Anleitung) · <kbd>M</kbd>: Karte</li><li><kbd>Shift</kbd> halten: schneller laufen · Im Kampf: <kbd>1</kbd>–<kbd>4</kbd> für Befehle, <kbd>Esc</kbd> zurück</li><li><kbd>F</kbd>: Vollbild an- und ausschalten – auf Handys und Tablets über die Vollbild-Taste oben rechts (wenn der Browser es unterstützt)</li></ul></div>' +
+      '<div class="help-card"><h3>Monster &amp; Kampf</h3><ul><li>Dein Team enthält bis zu 4 Monster. Jedes Monster hat die Attribute Leben, Angriff, Spezialangriff, Verteidigung und Geschwindigkeit und bis zu 4 Attacken.</li><li>Attacken haben einen von 11 Typen. Feuer schlägt z. B. Pflanze und Eis, Wasser schlägt Feuer und Stein, Pflanze schlägt Wasser und Stein, Licht schlägt Schatten. Sehr effektive Treffer richten 1,5-fachen Schaden an.</li><li>Statuswerte wie Brand, Gift und Schlaf schwächen Monster. Attacken mit Statuswirkung können Werte senken oder erhöhen (maximal ±2 Stufen).</li><li>Nach dem Sieg erhalten alle lebenden Teammitglieder Erfahrung. Bei einem Levelaufstieg steigen die Attribute und neue Attacken werden gelernt.</li><li>Jedes Monster stößt beim Kampfbeginn seinen eigenen Schrei aus – echte, lokal gespeicherte Tier- und Monsteraufnahmen, zuerst der Gegner, dann dein eigenes Monster.</li></ul></div>' +
+      '<div class="help-card"><h3>Fangen, Team &amp; Items</h3><ul><li>Nur wilde Monster kannst du mit Fanggläsern fangen. Je weniger Leben das Monster hat und mit Statusveränderung, desto höher die Chance. Edelfanggläser sind stärker.</li><li>Ein volles Team (4) schickt neue Monster in die Nebelbox. Im Menü unter Team kannst du Monster austauschen und den Anführer wählen.</li><li>Kleine Heiltränke, Große Heiltränke und Nebelkraut wirken im Kampf (kosten einen Zug) und im Beutel außerhalb des Kampfes. Wutkraut und Schutzstein stärken im Kampf. Die Item-Knöpfe im Kampf zeigen das Bild des Gegenstands.</li></ul></div>' +
+      '<div class="help-card"><h3>Städte, Quests &amp; Speichern</h3><ul><li>Lockley ist eine fiktive Grafschaft im Norden Englands. Jede der acht Städte hat ihre eigene Landschaft (Wiesen, Wald, Moor, Schnee, Küste, Heide, Asche, Pilz), eine kostenlose Nebelquelle (Heilung), Händler mit eigenem Angebot, Trainer und Leute mit Aufgaben.</li><li>Die Musik stellst du im Titelbildschirm unten links oder im Menü unter <b>Musik</b> leiser. Mit „Stumm“ schaltest du sie ganz aus.</li><li>Lockley besteht aus acht Städten und acht gewundenen Routen. An Ausgängen, Treppen und Toren wechselst du mit einer kurzen Schwarzblende in das nächste Gebiet.</li><li>Der Weg zum Schloss führt einmal rund durch die ganze Grafschaft: von Ravenshollow über den Whisper Trail nach Pinecliff, durch den Glowcap Pass nach Toadwick und weiter über Ashford, Thornbury und Blackwater zurück nach Ravenshollow. Erst der Waldrissplitter öffnet dort das Osttor zum Mire Causeway nach Mireford, dann geht es hinauf nach Greyfell und hinter dem Nebelschleier ins Schloss.</li><li>Schloss Duskcrown liegt hinter dem Nebelschleier am Nordtor von Greyfell. In seinen Hallen lauern auf jeder Etage Monster auf jedem freien Boden – ganz ohne Gras. Treppen führen Etage um Etage hinauf bis aufs Dach, wo Tiamat wartet.</li><li>Drei geheime Drachen verstecken sich: der Regenbogendrache bei Blackwater, der Rotdrache Erzunterweltler bei Ashford und der Sternstaub-Drache bei Toadwick. Sie sind weit stärker als wilde Monster.</li><li>Die Karte (<kbd>M</kbd>) zeigt die gesamte Lockley in HD: alle acht Städte, acht Routen und Schloss Duskcrown (alle Etagen als ein Schloss). Dein Standort ist gold umrandet und mit „Du“ markiert.</li><li>Aufträge belohnen dich mit Gold, Items oder seltenen, starken Monstern. Der Fortschritt zählt besiegte wilde Monster der gesuchten Art.</li><li>Im hohen Gras (hohe Wiesen, Schilf, Schneegras, Dünengras, Heidekraut, Aschengras, Leuchtpilze) lauern wilde Monster – auch in den Gassen, Höfen und Gärten der Städte. Jede Stadt hat ein eigenes, großes Layout mit mehreren Monstergebieten. Auf den Routen stehen Späher auf Felsvorsprüngen: Kreuzt du ihr Blickfeld, fordern sie dich zum Kampf.</li><li>Das Spiel speichert automatisch im Browser. Über „Zum Titel“ und „Weiter“ setzt du dein Abenteuer fort.</li><li>Besiegst du alle Monster, wachst du in der letzten Stadt auf, wirst geheilt und verlierst 10 % deines Goldes.</li><li>Im Menü unter <b>Debug</b> bekommst du alle Items und jedes Monster zum Testen.</li></ul></div></div>';
+  }
+  function openHelp() {
+    if (uiMode === 'world' && (dialogActive || modalOpen)) return;
+    openModalDom('help');
+    $('modal-title').textContent = 'Anleitung'; $('modal-tabs').innerHTML = ''; $('modal-body').innerHTML = helpHTML(); $('modal-body').scrollTop = 0;
+    const foot = $('modal-foot'); foot.innerHTML = '';
+    const close = document.createElement('button'); close.type = 'button'; close.className = 'px-btn small'; close.textContent = 'Verstanden'; close.addEventListener('click', closeModal); foot.appendChild(close);
+    focusFirstInModal();
+  }
+
+  /* ---------- Vollbild-Modus ---------- */
+  function fsOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function fsSupported() {
+    const el = document.documentElement; if (!el) return false;
+    const canReq = !!(el.requestFullscreen || el.webkitRequestFullscreen);
+    const blocked = document.fullscreenEnabled === false || document.webkitFullscreenEnabled === false;
+    return canReq && !blocked;
+  }
+  function toggleFullscreen() {
+    if (!fsSupported()) return;
+    try {
+      if (fsOn()) { const ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex) { const p = ex.call(document); if (p && p.catch) p.catch(() => {}); } }
+      else {
+        const el = document.documentElement;
+        let p;
+        if (el.requestFullscreen) p = el.requestFullscreen({ navigationUI: 'hide' }); else p = el.webkitRequestFullscreen();
+        if (p && p.catch) p.catch(() => { try { const p2 = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen(); if (p2 && p2.catch) p2.catch(() => {}); } catch (e2) { /* egal */ } });
+      }
+    } catch (e) { /* Browser ohne Vollbild */ }
+  }
+  function syncFullscreenUi() {
+    const on = fsOn();
+    document.querySelectorAll('[data-fullscreen]').forEach((b) => {
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const lbl = b.querySelector('.fs-label'); if (lbl) lbl.textContent = on ? 'Vollbild beenden' : 'Vollbild';
+      if (b.id === 'btn-fs') b.setAttribute('aria-label', on ? 'Vollbild beenden' : 'Vollbild');
+      b.title = on ? 'Vollbild beenden (F)' : 'Vollbild (F)';
+    });
+    document.body.classList.toggle('is-fullscreen', on);
+  }
+  function initFullscreen() {
+    const ok = fsSupported();
+    document.querySelectorAll('[data-fullscreen]').forEach((b) => { if (!ok) { b.hidden = true; return; } b.addEventListener('click', toggleFullscreen); });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, () => { syncFullscreenUi(); requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))); }));
+    syncFullscreenUi();
+  }
+
+  /* ---------- Eingabe ---------- */
+  const KEYMAP = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' };
+  function onKeyDown(e) {
+    if (e.key === 'Shift') runHeld = true;
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) { if (fsSupported()) { e.preventDefault(); toggleFullscreen(); } return; }
+    if (modalOpen) {
+      if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+      if (e.key === 'Tab') { trapFocus(e); return; }
+      return;
+    }
+    if (uiMode === 'battle') return; // Der Kampf hat einen eigenen Tastenlistener
+    if (dialogActive) {
+      if (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E') {
+        if (e.repeat) { e.preventDefault(); return; }
+        const ae = document.activeElement;
+        if (ae && ae.tagName === 'BUTTON' && $('dialog-choices').contains(ae)) return;
+        e.preventDefault(); advanceDialog();
+      }
+      return;
+    }
+    if (uiMode === 'world') {
+      if (e.repeat) { if (KEYMAP[e.key] || e.key === ' ' || e.key === 'Enter') e.preventDefault(); return; }
+      const dir = KEYMAP[e.key];
+      if (dir) { e.preventDefault(); pressDir(dir); return; }
+      if (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E') { e.preventDefault(); interact(); return; }
+      if (e.key === 'Escape' || e.key === 'q' || e.key === 'Q') { e.preventDefault(); openMenu('team'); return; }
+      if (e.key === 'm' || e.key === 'M') { e.preventDefault(); openMenu('map'); return; }
+    } else if (uiMode === 'intro') {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) nextIntro(); }
+    } else if (uiMode === 'ending') {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'e' || e.key === 'E') { e.preventDefault(); if (!e.repeat) endingNext(); }
+    }
+  }
+  function onKeyUp(e) {
+    if (e.key === 'Shift') runHeld = false;
+    const dir = KEYMAP[e.key]; if (dir) releaseDir(dir);
+  }
+  function bindTouch() {
+    const releaseBtn = (btn) => { btn.classList.remove('held'); releaseDir(btn.dataset.dir); };
+    document.querySelectorAll('.dp').forEach((btn) => {
+      const dir = btn.dataset.dir;
+      const down = (e) => { e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch (err) { /* egal */ } btn.classList.add('held'); pressDir(dir); };
+      const up = (e) => { e.preventDefault(); releaseBtn(btn); };
+      btn.addEventListener('pointerdown', down);
+      btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up); btn.addEventListener('lostpointercapture', up);
+      btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
+    $('touch-a').addEventListener('click', () => {
+      if (uiMode === 'battle' || modalOpen) return;
+      if (dialogActive) { advanceDialog(); return; }
+      if (uiMode === 'world') interact(); else if (uiMode === 'ending') endingNext(); else if (uiMode === 'intro') nextIntro();
+    });
+    $('touch-b').addEventListener('click', () => { if (uiMode === 'world' && !dialogActive && !modalOpen) openMenu('team'); });
+    // Sicherheitsnetz: Richtung immer loslassen, wenn der Finger irgendwo hochgeht (z. B. wenn das Steuerkreuz waehrend eines Dialogs ausgeblendet wird)
+    const releaseHeld = () => document.querySelectorAll('.dp.held').forEach(releaseBtn);
+    window.addEventListener('pointerup', releaseHeld);
+    window.addEventListener('pointercancel', releaseHeld);
+    window.addEventListener('blur', releaseHeld);
+  }
+  function bindEvents() {
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', () => { dirStack.length = 0; runHeld = false; });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { dirStack.length = 0; if (state && uiMode === 'world') saveGame(); } });
+    window.addEventListener('beforeunload', () => { if (state && state.flags.starterChosen && uiMode !== 'battle') saveGame(); });
+    $('btn-new').addEventListener('click', () => {
+      if (hasSave()) openConfirm('Neues Abenteuer', 'Ein Spielstand ist vorhanden. Wenn du neu beginnst, wird er überschrieben.', 'Neu beginnen', () => startNewGame(), 'Abbrechen');
+      else startNewGame();
+    });
+    $('btn-continue').addEventListener('click', () => { if (loadGame()) enterWorld(); });
+    $('btn-howto').addEventListener('click', () => openHelp());
+    initFullscreen();
+    wireMusicControls('title');
+    $('btn-intro-next').addEventListener('click', () => nextIntro());
+    $('btn-intro-skip').addEventListener('click', () => showCharacterSelect());
+    $('btn-char-next').addEventListener('click', () => chooseCharacterNext());
+    $('btn-starter-start').addEventListener('click', () => { if (starterPick) chooseStarter(starterPick); });
+    $('ending-next').addEventListener('click', () => endingNext());
+    $('btn-menu').addEventListener('click', () => openMenu('team'));
+    $('btn-map').addEventListener('click', () => openMenu('map'));
+    $('dialog-box').addEventListener('click', () => advanceDialog());
+    $('modal-layer').addEventListener('click', (e) => { if (e.target === $('modal-layer')) closeModal(); });
+    bindTouch();
+  }
+
+  /* ---------- Kampf-Schnittstelle ---------- */
+  NB.Game = {
+    get state() { return state; },
+    makeMonster, addMonster, save: saveGame,
+    // Gemeinsamer Audio-Kontext für die Monsterschreie (js/cries.js); folgt Lautstärke und Stumm-Schaltung der Musik.
+    sound: { ctx: ensureAudioCtx, out: () => musicGain, encounter: playEncounterSting },
+    enterBattle() {
+      uiMode = 'battle'; dirStack.length = 0; closeDialogSilent(); closeModal(); showScreen('battle');
+      playMusic('battle', true);
+    },
+    leaveBattle() {
+      uiMode = 'world'; showScreen('world'); P.moving = false; P.x = P.tx; P.y = P.ty; P.px = P.x * 16; P.py = P.y * 16; P.frame = 0; P.walkDist = 0; P.walkStart = 0;
+      sightLock = false; encCooldown = 3; grassSteps = 0; updateHud();
+      if (state) playMusic(musicTrackForArea(state.area));
+    },
+    onBattleEnd: onBattleEnd
+  };
+
+  /* ---------- Start ---------- */
+  function init() {
+    World.build();
+    worldCanvas = $('world-canvas'); wctx = worldCanvas.getContext('2d'); wctx.imageSmoothingEnabled = false;
+    const drawBg = (id, kind) => { const c = $(id); if (!c) return; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(Art.backdrop(kind), 0, 0, c.width, c.height); };
+    drawBg('title-canvas', 'title'); drawBg('intro-canvas', 'title'); drawBg('character-canvas', 'title'); drawBg('starter-canvas', 'title'); drawBg('ending-canvas', 'ending');
+    bindEvents();
+    requestAnimationFrame(worldLoop);
+    loadMusicSettings(); updateMusicUI();
+    showTitle();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

@@ -1,0 +1,14 @@
+Monsterschreie in assets/audio/cries/
+=====================================
+Alle Aufnahmen stammen aus frei nutzbaren Quellen (CC0 / Public Domain) und liegen lokal im Spiel:
+- spritepilot.com (Sound-Effekte: Kreaturen, Magie, Explosionen, CC0)
+- OpenGameArt.org (CC0):
+  · "80 CC0 creature SFX" von rubberduck
+  · "Monster Sound Effects Pack" von Ogrebane (LPC)
+  · "Monster snarls" von Darsycho
+  · "16 Monster Growls" von StarNinjas
+  · "Ghost Moans" von qubodup
+
+Die Dateien sind je Monsterart zu Schichten zusammengestellt und werden im Spiel über die Web Audio API
+in Tonhöhe und Tempo variiert, verzerrt, gefiltert und mit Hall sowie Tiefbass-Grollen unterlegt
+(Baupläne in js/cries.js, Tabelle CRY).
