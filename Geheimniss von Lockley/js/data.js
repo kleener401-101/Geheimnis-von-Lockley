@@ -140,6 +140,9 @@
   mv('seelenfrass', 'Seelenfraß', 'schatten', 'spec', 62, 100, 'Verschlingt ein Stück Lebenskraft und heilt den Anwender.', { effect: { drain: 0.5 } });
   mv('schattenkrone', 'Schattenkrone', 'schatten', 'status', 0, 100, 'Die Krone sammelt finstere Kraft. Heilt 30 % der maximalen Leben.', { effect: { heal: 0.3 } });
 
+  // Basisangriff, wenn ein Monster kein Mana mehr für Spezialattacken hat
+  mv('notstoss', 'Notstoß', 'typ', 'phys', 30, 100, 'Ein verzweifelter Hieb, wenn das Mana nicht reicht.', { basic: true });
+
   NB.Data = { TYPES, TYPE_CHART, STAT_KEYS, STAT_NAMES, STAT_SHORT, MOVES: M, SPECIES: {}, ITEMS: {}, SHOPS: {}, QUESTS: {}, MAIN: [], NPCS: {}, ZONES: {}, TOWNS: {}, SIGNS: [], STORY: {} };
 
   /* ===== SPECIES ===== */
@@ -149,17 +152,17 @@
     S[id] = { id, nr, name, type, rarity, habitat, lore, base, growth, learnset: learnset.map(([lvl, move]) => ({ lvl, move })), baseTotal: total };
   }
 
-  sp('seeschlange', 1, 'Seeschlange', 'wasser', 'start', 'Wächterstein bei Ravenshollow',
+  sp('seeschlange', 1, 'Seeschlange', 'wasser', 'rare', 'Salzige Küste und Hafen von Blackwater',
     'Eine finstere Wasserschlange aus einem Meer, das auf keiner Karte steht. Tang und Algen überwuchern ihren Rücken wie eine Krone, und zwischen ihren Zähnen hängt Salz. Sie mustert alles mit gelben Augen und öffnet ihr Maul erst, wenn es ernst wird.',
     { hp: 27, atk: 9, spa: 12, def: 7, spd: 9 }, { hp: 5, atk: 2, spa: 2, def: 1, spd: 2 },
     [[1, 'wasserstrahl'], [1, 'giftzahn'], [4, 'nebelhuelle'], [8, 'gischtsturm']]);
 
-  sp('zerberus', 2, 'Zerberus', 'feuer', 'start', 'Wächterstein bei Ravenshollow, Greyfell und Dach von Schloss Duskcrown',
+  sp('zerberus', 2, 'Zerberus', 'feuer', 'rare', 'Aschegrund, Greyfell-Pässe und Dach von Schloss Duskcrown',
     'Ein Höllenhund mit zwei Köpfen, schweren Ketten um beiden Hälsen und einer Rute aus brennendem Feuer. Die Ketten klirren, wenn er durch die Schlucht streift, und seine Zähne sind schwarz vom Ruß. Beide Köpfe beißen zu, und keiner von ihnen kennt Gnade.',
     { hp: 30, atk: 13, spa: 8, def: 8, spd: 10 }, { hp: 5, atk: 2, spa: 2, def: 1, spd: 2 },
     [[1, 'schweifhieb'], [1, 'glutfunke'], [4, 'schattenbiss'], [6, 'flammenwirbel'], [9, 'feuersturm']]);
 
-  sp('uchchaihshravas', 3, 'Uchchaihshravas', 'licht', 'start', 'Wächterstein bei Ravenshollow',
+  sp('uchchaihshravas', 3, 'Uchchaihshravas', 'licht', 'rare', 'Greyfell-Pässe und Frostgrat',
     'Ein siebenköpfiges Schimmelross mit blutroter Mähne, goldenen Kronen und einem Prachtgeschirr aus Edelsteinen. Jeder Kopf wiehert in einer anderen Stimme, und zusammen klingen sie wie ein Glockenspiel. Wer sich ihm nähert, spürt warmes Licht – und wer es reizt, sieht einen Pfeiler aus Sonnenglanz auf sich zukommen.',
     { hp: 28, atk: 10, spa: 12, def: 7, spd: 10 }, { hp: 5, atk: 2, spa: 2, def: 1, spd: 2 },
     [[1, 'runenhieb'], [1, 'lichtblitz'], [4, 'segen'], [7, 'sturmflug'], [11, 'sonnenlanze']]);
@@ -278,8 +281,8 @@
   const IT = NB.Data.ITEMS;
   IT.heiltrank = { id: 'heiltrank', name: 'Kleiner Heiltrank', price: 28, kind: 'heal', value: 35, battle: true, field: true, desc: 'Heilt 35 Leben eines Monsters.' };
   IT.grosser_heiltrank = { id: 'grosser_heiltrank', name: 'Großer Heiltrank', price: 64, kind: 'heal', value: 85, battle: true, field: true, desc: 'Heilt 85 Leben eines Monsters.' };
-  IT.fangglas = { id: 'fangglas', name: 'Fangglas', price: 22, kind: 'catch', value: 1.0, battle: true, field: false, desc: 'Fängt ein geschwächtes wildes Monster. Je weniger Leben es hat, desto besser.' };
-  IT.edelfangglas = { id: 'edelfangglas', name: 'Edelfangglas', price: 48, kind: 'catch', value: 1.55, battle: true, field: false, desc: 'Ein feineres Glas mit stärkerem Bann. Deutlich bessere Fangchance.' };
+  IT.manaflasche = { id: 'manaflasche', name: 'Kleine Manaflasche', price: 22, kind: 'mana', value: 20, battle: true, field: true, desc: 'Füllt 20 Mana eines Monsters auf. Wirkt im Kampf und im Beutel.' };
+  IT.grosse_manaflasche = { id: 'grosse_manaflasche', name: 'Große Manaflasche', price: 48, kind: 'mana', value: 55, battle: true, field: true, desc: 'Füllt 55 Mana eines Monsters auf. Wirkt im Kampf und im Beutel.' };
   IT.wutkraut = { id: 'wutkraut', name: 'Wutkraut', price: 30, kind: 'buff', stat: 'atk', stages: 1, battle: true, field: false, desc: 'Kräutermischung für dein Monster: Angriff +1 im Kampf.' };
   IT.schutzstein = { id: 'schutzstein', name: 'Schutzstein', price: 30, kind: 'buff', stat: 'def', stages: 1, battle: true, field: false, desc: 'Warmer Stein für dein Monster: Verteidigung +1 im Kampf.' };
   IT.nebelkraut = { id: 'nebelkraut', name: 'Nebelkraut', price: 40, kind: 'heal', value: 20, battle: true, field: true, desc: 'Heilt 20 Leben und vertreibt Schlaf aus den Gliedern.' };
@@ -287,8 +290,8 @@
   NB.Data.SHOPS = {
     nebelhain: {
       keeper: 'Krämerin Wilma',
-      greeting: 'Willkommen in meiner Krambude! Frische kleine Heiltränke, leere Fanggläser und zwei hungrige kleine Kerle suchen ein Zuhause.',
-      items: ['heiltrank', 'fangglas', 'nebelkraut'],
+      greeting: 'Willkommen in meiner Krambude! Frische kleine Heiltränke, Manaflaschen und zwei hungrige kleine Kerle suchen ein Zuhause.',
+      items: ['heiltrank', 'manaflasche', 'nebelkraut'],
       monsters: [
         { species: 'eule', level: 5, price: 110 },
         { species: 'ninetails', level: 5, price: 130 }
@@ -297,7 +300,7 @@
     kiefernklamm: {
       keeper: 'Apotheker Bert',
       greeting: 'Waldkräuter, große Heiltränke und ein paar Nachtfalter, die aus meinem Schuppen flattern. Alles legal, fast alles wirksam.',
-      items: ['heiltrank', 'grosser_heiltrank', 'fangglas', 'wutkraut'],
+      items: ['heiltrank', 'grosser_heiltrank', 'manaflasche', 'wutkraut'],
       monsters: [
         { species: 'waldbaer', level: 6, price: 190 },
         { species: 'werwolf', level: 7, price: 240 },
@@ -306,8 +309,8 @@
     },
     moorfurt: {
       keeper: 'Moorhändlerin Ines',
-      greeting: 'Aus dem Moor kommt nichts Gutes – außer meiner Ware. Große Heiltränke, edle Fanggläser und Wesen, die das Dunkel lieben.',
-      items: ['grosser_heiltrank', 'fangglas', 'edelfangglas', 'schutzstein', 'nebelkraut'],
+      greeting: 'Aus dem Moor kommt nichts Gutes – außer meiner Ware. Große Heiltränke, große Manaflaschen und Wesen, die das Dunkel lieben.',
+      items: ['grosser_heiltrank', 'manaflasche', 'grosse_manaflasche', 'schutzstein', 'nebelkraut'],
       monsters: [
         { species: 'reaper', level: 12, price: 430 },
         { species: 'skelettdrache', level: 12, price: 500 },
@@ -316,21 +319,23 @@
     },
     graugrat: {
       keeper: 'Gipfelhändler Karl',
-      greeting: 'Auf dem Gipfel zählt nur, was hält. Große Heiltränke, Edelgläser und hungrige Bergbewohner – greif zu, solange du noch alle Finger hast.',
-      items: ['grosser_heiltrank', 'edelfangglas', 'wutkraut', 'schutzstein'],
+      greeting: 'Auf dem Gipfel zählt nur, was hält. Große Heiltränke, große Manaflaschen und hungrige Bergbewohner – greif zu, solange du noch alle Finger hast.',
+      items: ['grosser_heiltrank', 'grosse_manaflasche', 'wutkraut', 'schutzstein'],
       monsters: [
         { species: 'archangel', level: 13, price: 620 },
         { species: 'odin', level: 13, price: 580 },
+        { species: 'uchchaihshravas', level: 13, price: 640 },
         { species: 'skelettdrache', level: 13, price: 540 }
       ]
     },
     blackwater: {
       keeper: 'Hafenkrämer Piet',
-      greeting: 'Salzwasser in der Luft und Fanggläser im Regal! Bei mir findest du alles für die Küste – und ein paar Kater, die schon zu viele Fische geklaut haben.',
-      items: ['heiltrank', 'grosser_heiltrank', 'fangglas', 'edelfangglas', 'nebelkraut'],
+      greeting: 'Salzwasser in der Luft und Manaflaschen im Regal! Bei mir findest du alles für die Küste – und ein paar Kater, die schon zu viele Fische geklaut haben.',
+      items: ['heiltrank', 'grosser_heiltrank', 'manaflasche', 'grosse_manaflasche', 'nebelkraut'],
       monsters: [
         { species: 'sirfluffy', level: 11, price: 280 },
         { species: 'eule', level: 10, price: 240 },
+        { species: 'seeschlange', level: 11, price: 420 },
         { species: 'werwolf', level: 11, price: 380 }
       ]
     },
@@ -346,8 +351,8 @@
     },
     ashford: {
       keeper: 'Ofenmeister Hagen',
-      greeting: 'Alles, was durch die Esse kommt, wird hart wie Erz. Große Heiltränke, Edelgläser und Kreaturen, die das Feuer nicht fürchten.',
-      items: ['grosser_heiltrank', 'grosser_heiltrank', 'edelfangglas', 'wutkraut', 'schutzstein'],
+      greeting: 'Alles, was durch die Esse kommt, wird hart wie Erz. Große Heiltränke, große Manaflaschen und Kreaturen, die das Feuer nicht fürchten.',
+      items: ['grosser_heiltrank', 'grosser_heiltrank', 'grosse_manaflasche', 'wutkraut', 'schutzstein'],
       monsters: [
         { species: 'chimare', level: 12, price: 480 },
         { species: 'zerberus', level: 12, price: 430 },
@@ -357,7 +362,7 @@
     toadwick: {
       keeper: 'Pilzhändlerin Fenna',
       greeting: 'Leuchtende Sporen, schimmernde Tränke und ein Grinsen, das nicht von mir kommt. Die Pilze hier sind zahm – meistens.',
-      items: ['grosser_heiltrank', 'edelfangglas', 'nebelkraut', 'wutkraut', 'schutzstein'],
+      items: ['grosser_heiltrank', 'grosse_manaflasche', 'nebelkraut', 'wutkraut', 'schutzstein'],
       monsters: [
         { species: 'ghostofnature', level: 10, price: 450 },
         { species: 'jester', level: 10, price: 430 },
@@ -402,11 +407,11 @@
       id: 'q_pilze', giver: 'sporenkundige_lumi', town: 'toadwick', title: 'Flüsternde Sporen',
       desc: 'Sporenkundige Lumi fürchtet, dass Ghost of Nature die Leuchtpilze krank macht. Besiege 3 Ghost of Nature im Pilzwald.',
       species: 'ghostofnature', count: 3,
-      offer: ['Die Leuchtpilze flackern, und nachts flüstern Geister zwischen den Stämmen. Schuld sind die Ghost of Nature, die die Sporen aufwirbeln!', 'Besiege drei von ihnen im Sporenbruch oder auf dem Sporeway. Ich schenke dir 220 Gold und zwei Edelfanggläser.'],
+      offer: ['Die Leuchtpilze flackern, und nachts flüstern Geister zwischen den Stämmen. Schuld sind die Ghost of Nature, die die Sporen aufwirbeln!', 'Besiege drei von ihnen im Sporenbruch oder auf dem Sporeway. Ich schenke dir 220 Gold und zwei Große Manaflaschen.'],
       progress: ['Die Ghost of Nature schweben im hohen Pilzgras rund um Toadwick und auf dem Sporeway. Horch auf das Flüstern!'],
-      ready: ['Hörst du? Die Pilze summen wieder ihr altes Lied.', 'Hier sind 220 Gold und zwei Edelfanggläser. Mögen deine Träume klar bleiben.'],
+      ready: ['Hörst du? Die Pilze summen wieder ihr altes Lied.', 'Hier sind 220 Gold und zwei Große Manaflaschen. Mögen deine Träume klar bleiben.'],
       done: ['Die Leuchtpilze strahlen wieder wie kleine Monde. Du bist immer willkommen in Toadwick.'],
-      reward: { gold: 220, items: { edelfangglas: 2 } }
+      reward: { gold: 220, items: { grosse_manaflasche: 2 } }
     },
     q_beet: {
       id: 'q_beet', giver: 'bauer_benno', town: 'nebelhain', title: 'Wurzeln im Beet',
@@ -422,11 +427,11 @@
       id: 'q_kraehen', giver: 'waescherin_martha', town: 'nebelhain', title: 'Die roten Diebe',
       desc: 'Waschfrau Martha wird von Ninetails belagert. Besiege 3 wilde Ninetails auf den Wiesen.',
       species: 'ninetails', count: 3,
-      offer: ['Diese roten Füchse! Sie klauen meine Wäscheklammern und Wäscheleinen und starren mich dabei frech an!', 'Besiege drei von ihnen draußen auf den Wiesen. Zur Belohnung gibt es 90 Gold und drei Fanggläser.'],
+      offer: ['Diese roten Füchse! Sie klauen meine Wäscheklammern und Wäscheleinen und starren mich dabei frech an!', 'Besiege drei von ihnen draußen auf den Wiesen. Zur Belohnung gibt es 90 Gold und drei Kleine Manaflaschen.'],
       progress: ['Die Ninetails streichen immer noch um meine Leine. Schau auf den Wiesen nach ihnen!'],
-      ready: ['Endlich! Meine Wäsche ist wieder sicher.', 'Nimm das: 90 Gold und drei Fanggläser. Viel Glück da draußen!'],
+      ready: ['Endlich! Meine Wäsche ist wieder sicher.', 'Nimm das: 90 Gold und drei Kleine Manaflaschen. Viel Glück da draußen!'],
       done: ['Ich habe mir eine Vogelscheuche gebaut. Nur für den Fall.'],
-      reward: { gold: 90, items: { fangglas: 3 } }
+      reward: { gold: 90, items: { manaflasche: 3 } }
     },
     q_schrat: {
       id: 'q_schrat', giver: 'kraeuterfrau_ida', town: 'kiefernklamm', title: 'Das Gift im Bach',
@@ -442,11 +447,11 @@
       id: 'q_irrlichter', giver: 'fischer_jan', town: 'moorfurt', title: 'Die Schnitter im Schilf',
       desc: 'Fischer Jan kann nachts nicht schlafen, weil Reaper über das Moor ziehen. Besiege 3 wilde Reaper im Irrlicht-Moor.',
       species: 'reaper', count: 3,
-      offer: ['Jede Nacht gleiten schwarze Schnitter über das Wasser und treiben meine Kähne in die Irre.', 'Besiege drei von ihnen im hohen Schilf des Moors. Dafür gebe ich dir 140 Gold und zwei Edelfanggläser.'],
+      offer: ['Jede Nacht gleiten schwarze Schnitter über das Wasser und treiben meine Kähne in die Irre.', 'Besiege drei von ihnen im hohen Schilf des Moors. Dafür gebe ich dir 140 Gold und zwei Große Manaflaschen.'],
       progress: ['Die Reaper gleiten im hohen Schilf zwischen Mireford und Ravenshollow umher.'],
-      ready: ['Heute Nacht ist es still am Wasser. Wunderbar!', 'Hier sind 140 Gold und zwei Edelfanggläser, wie versprochen.'],
+      ready: ['Heute Nacht ist es still am Wasser. Wunderbar!', 'Hier sind 140 Gold und zwei Große Manaflaschen, wie versprochen.'],
       done: ['Ein paar Reaper sind noch da, aber sie halten Abstand. Perfekt.'],
-      reward: { gold: 140, items: { edelfangglas: 2 } }
+      reward: { gold: 140, items: { grosse_manaflasche: 2 } }
     },
     q_frost: {
       id: 'q_frost', giver: 'bergsteiger_ole', town: 'graugrat', title: 'Spuren im Schnee',
@@ -476,7 +481,7 @@
     { title: 'Der Splitter des Moors', desc: 'Reise von Pinecliff über den Glowcap Pass, Toadwick, Ashford, Thornbury und Blackwater zurück nach Ravenshollow. Der Waldrissplitter öffnet dort das Osttor nach Mireford – besiege Hafenmeisterin Runa im Bündnisduell.' },
     { title: 'Der Splitter des Gipfels', desc: 'Reise über den Moor Ridge Way von Mireford nach Greyfell im Norden. Sprich mit Gelehrter Ilse und besiege Gipfelwächterin Sigrun im Bündnisduell.' },
     { title: 'Der Herr von Schloss Duskcrown', desc: 'Öffne den Nebelschleier vor Schloss Duskcrown im Norden von Greyfell und stelle dich Tiamat auf dem Dach.' },
-    { title: 'Lockley atmet auf', desc: 'Der Herzriss ist geschlossen. Erkunde die Welt, sammle Monster und hilf den Menschen.' }
+    { title: 'Lockley atmet auf', desc: 'Der Herzriss ist geschlossen. Erkunde die Welt, stelle dein Team neu zusammen und hilf den Menschen.' }
   ];
 
   /* ===== ZONES & TOWNS ===== */
@@ -494,14 +499,14 @@
     ] },
     schnee: { id: 'schnee', name: 'Frostgrat', biome: 'schnee', levels: [6, 9], encounters: [
       { species: 'werwolf', weight: 26 }, { species: 'reaper', weight: 22 }, { species: 'skelettdrache', weight: 20 },
-      { species: 'eule', weight: 14 }, { species: 'waldbaer', weight: 10 }, { species: 'troll', weight: 8 }
+      { species: 'eule', weight: 14 }, { species: 'waldbaer', weight: 10 }, { species: 'uchchaihshravas', weight: 6 }, { species: 'troll', weight: 8 }
     ] },
     grat: { id: 'grat', name: 'Greyfell-Pässe', biome: 'grat', levels: [8, 10], encounters: [
       { species: 'skelettdrache', weight: 22 }, { species: 'odin', weight: 20 }, { species: 'reaper', weight: 16 },
-      { species: 'archangel', weight: 14 }, { species: 'zerberus', weight: 14 }, { species: 'troll', weight: 8 }, { species: 'kinglessknight', weight: 6 }
+      { species: 'archangel', weight: 14 }, { species: 'zerberus', weight: 14 }, { species: 'uchchaihshravas', weight: 10 }, { species: 'troll', weight: 8 }, { species: 'kinglessknight', weight: 6 }
     ] },
     kueste: { id: 'kueste', name: 'Salzige Küste', biome: 'kueste', levels: [3, 5], encounters: [
-      { species: 'eule', weight: 30 }, { species: 'sirfluffy', weight: 28 }, { species: 'ninetails', weight: 22 }, { species: 'giftspinne', weight: 14 }, { species: 'werwolf', weight: 6 }
+      { species: 'eule', weight: 30 }, { species: 'sirfluffy', weight: 28 }, { species: 'ninetails', weight: 22 }, { species: 'giftspinne', weight: 14 }, { species: 'seeschlange', weight: 8 }, { species: 'werwolf', weight: 6 }
     ] },
     heide: { id: 'heide', name: 'Heideflur', biome: 'heide', levels: [4, 7], encounters: [
       { species: 'sirfluffy', weight: 24 }, { species: 'ninetails', weight: 20 }, { species: 'eule', weight: 18 },
@@ -559,7 +564,7 @@
   npc('healer_lia', { name: 'Quellhüterin Lia', role: 'healer', town: 'nebelhain', spot: 'healer', look: 'healer', facing: 'right',
     welcome: 'Die Nebelquelle heilt alle Wunden. Lass deine Gefährten ins Wasser treten – es kostet dich nichts.' });
   npc('merchant_wilma', { name: 'Krämerin Wilma', role: 'merchant', town: 'nebelhain', spot: 'merchant', look: 'merchant', facing: 'left',
-    welcome: 'Krambude Wilma – Tränke, Gläser und junge Monster.' });
+    welcome: 'Krambude Wilma – Tränke, Manaflaschen und junge Monster.' });
   npc('bauer_benno', { name: 'Bauer Benno', role: 'quest', town: 'nebelhain', spot: 'quest1', look: 'farmer', facing: 'left', quest: 'q_beet', idle: ['Meine Möhren! Aber solange du da bist, fühle ich mich gleich sicherer.'] });
   npc('waescherin_martha', { name: 'Waschfrau Martha', role: 'quest', town: 'nebelhain', spot: 'quest2', look: 'washer', facing: 'right', quest: 'q_kraehen', idle: ['Frische Wäsche, keine Diebe. So soll es sein.'] });
   npc('dichter_olmo', { name: 'Dichter Olmo', role: 'lore', town: 'nebelhain', spot: 'lore1', look: 'poet', facing: 'right',
@@ -607,7 +612,7 @@
   npc('healer_maris', { name: 'Quellhüterin Maris', role: 'healer', town: 'blackwater', spot: 'healer', look: 'healer', facing: 'right',
     welcome: 'Die Salzquelle wäscht selbst die dickste Teerjacke sauber. Bring deine Gefährten ins Wasser, sie werden wie neu.' });
   npc('merchant_piet', { name: 'Hafenkrämer Piet', role: 'merchant', town: 'blackwater', spot: 'merchant', look: 'fisher', facing: 'left',
-    welcome: 'Hafenkram Piet – Fanggläser, Tränke und ein paar nasse Gesellen.' });
+    welcome: 'Hafenkram Piet – Manaflaschen, Tränke und ein paar nasse Gesellen.' });
   npc('leuchtturmwart_bram', { name: 'Leuchtturmwärter Bram', role: 'quest', town: 'blackwater', spot: 'quest1', look: 'traveler', facing: 'left', quest: 'q_katzen', idle: ['Der Leuchtturm dreht seine Runde. Die Kater sind weg. Alles in Ordnung an der Küste.'] });
   npc('seefahrerin_alva', { name: 'Seefahrerin Alva', role: 'lore', town: 'blackwater', spot: 'lore1', look: 'fisher', facing: 'right',
     lines: ['Hinter dem Leuchtturm liegt eine Klippe, an der kein Boot anlegen kann. Die alten Seeleute sagen, dort schlafe ein Drache mit Schuppen wie Nordlicht.', 'Wer ihn weckt, soll Regenbögen sehen, bevor die Welt schwarz wird. Ich habe ihn nie gesehen – und das ist auch besser so.'] });
@@ -849,14 +854,14 @@
     intro: [
       { head: 'Lockley unter ewiger Nacht', text: 'Lockley ist eine abgelegene Grafschaft im Norden Englands – eine fiktive Region aus Nebel, gotischen Kathedralen, Kopfsteinpflaster und schmiedeeisernen Toren. Seit hundert Jahren geht über ihr die Sonne nicht mehr auf. Als das Licht damals erlosch, legte sich ein Schleier aus Nebel über das Land. Die Alten sagen: Er ist das Band, das unsere Städte vor den Rissen zwischen den Welten schützt. Sie sagen auch, dass das Band dünner wird.' },
       { head: 'Die Nacht des Kometen', text: 'In der Nacht des Kometen zerreißt der Himmel über dem Wächterstein bei Ravenshollow. Fremde Welten stürzen herab – und mit ihnen Wesen, die niemand in England je gesehen hat. Manche kommen nicht allein.' },
-      { head: 'Drei Funken', text: 'Zwischen den Trümmern hocken drei ausgehungerte Kreaturen aus fremden Welten. Sie weichen nicht zurück, als du dich näherst, sondern mustern dich mit kalten Augen. Als deine Hand die ihre berührt, spürst du es: Das Nebelband hat gewählt.' },
+      { head: 'Der Funke des Nebelbands', text: 'Zwischen den Trümmern des Wächtersteins glimmt ein Splitter aus blauem Licht. Als deine Hand ihn berührt, spürst du es: Das Nebelband hat gewählt. Die Wesen aus den fremden Welten weichen dir nicht zurück – sie wittern den Funken in deinem Herzen.' },
       { head: 'Deine Reise beginnt', text: 'Älteste Rhea in den Gassen von Ravenshollow kennt die Legende. Drei Rissplitter sollen den Nebelschleier vor Schloss Duskcrown im Norden öffnen. Doch etwas – oder jemand – zieht die Welten mit Gewalt zusammen, und es hat Hunger.' }
     ],
     elderIntro: [
       'Bei den alten Göttern! Du hast es wirklich gefunden – das Erwählen des Nebelbands! In ganz Lockley hat niemand mehr daran geglaubt.',
       'Die Risse werden größer. Etwas zieht die Welten gewaltsam zusammen. Im Norden, in Schloss Duskcrown, schlägt das Herz der Risse. Die Legende nennt seinen Herrn Tiamat – einen Drachen mit fünf Köpfen, der Welten verschlingt.',
       'Nur wer die drei Rissplitter trägt, kann den Nebelschleier vor dem Schloss öffnen. Waldhüterin Frey in Pinecliff hütet den ersten. Hafenmeisterin Runa in Mireford den zweiten. Und auf dem Gipfel bei Greyfell liegt der dritte.',
-      'Nimm diese Fanggläser und etwas Gold. Schwäche wilde Monster, bevor du sie fängst. Und halte deine Gefährten nah – sie sind mehr als Monster. Sie sind der Anfang eines neuen Bandes.'
+      'Nimm dieses Gold und diese Manaflaschen. In Krämerin Wilmas Krambude findest du junge Monster – hol dir einen Gefährten, bevor du in die Wildnis hinausziehst. Und halte ihn nah – er ist mehr als ein Monster. Er ist der Anfang eines neuen Bandes.'
     ],
     ilseReveal: [
       'Ah, du bist die neue Hoffnung des Nebelbands. Ich habe die Zeichen gedeutet: Der Komet war kein Zufall. Er war ein Schlüssel.',
@@ -885,6 +890,6 @@
       'Die Monster aus den fremden Welten sind geblieben. Sie nisten in den Wäldern, spielen im Moor und tanzen auf dem Gipfel. Vielleicht waren sie nie Fremde – nur Reisende, die einen neuen Ort zum Ankommen brauchten.',
       'Die Menschen werden später sagen, ein junger Hüter mit einem Funken im Herzen habe die Grafschaft Lockley gerettet. Du wirst lächeln und dich an das erste Wesen erinnern, das dir vertraut hat.'
     ],
-    endingThanks: 'Lockley atmet auf. Dein Abenteuer geht weiter – erkunde die Grafschaft, sammle Monster und finde die letzten Geheimnisse.'
+    endingThanks: 'Lockley atmet auf. Dein Abenteuer geht weiter – erkunde die Grafschaft, stelle dein Team neu zusammen und finde die letzten Geheimnisse.'
   };
 })();
