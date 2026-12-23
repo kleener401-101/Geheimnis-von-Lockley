@@ -189,6 +189,7 @@ function runSmokeTest(win) {
           await sleep(100);
         }
         out.version = window.NB_VERSION || null;
+        out.versionLabel = window.NB_VERSION_LABEL || null;
         out.titleVersion = (document.querySelector('.title-version') || {}).textContent || null;
         out.title = document.title;
         out.screen = (document.querySelector('.screen.on') || {}).id || null;
@@ -220,7 +221,7 @@ function runSmokeTest(win) {
       clearTimeout(timer);
       result.version = info.version;
       result.checks = info;
-      const versionOk = !!info.version && info.titleVersion.trim() === 'Version v' + info.version;
+      const versionOk = !!info.version && info.titleVersion.trim() === 'Version ' + (info.versionLabel || ('v' + info.version));
       result.ok = info.protocol === 'lockley:'
         && info.assetsReady && info.hasGame
         && info.screen === 'title-screen'

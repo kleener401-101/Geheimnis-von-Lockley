@@ -5,28 +5,26 @@
   const $ = (id) => document.getElementById(id);
   const SAVE_KEY = 'nebelband.save.v1';
   const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-  const STARTERS = ['seeschlange', 'zerberus', 'uchchaihshravas'];
   const HEROES = [
     { id: 'male', name: 'Jäger', tag: 'Männlich', desc: 'Ein Jäger im langen schwarzen Mantel und breitkrempigen Hut. Die Umhängetasche trägt seine Vorräte, das Schwert auf dem Rücken ist immer griffbereit.' },
     { id: 'female', name: 'Jägerin', tag: 'Weiblich', desc: 'Eine Jägerin mit langem blonden Haar, hellem Mantel und einem Rapier an der Seite. Elegant, wachsam und schnell auf den Beinen.' }
   ];
   const HEALERS = { nebelhain: 'Quellhüterin Lia', kiefernklamm: 'Quellhüterin Iona', moorfurt: 'Quellhüterin Mareike', graugrat: 'Quellhüterin Senna', blackwater: 'Quellhüterin Maris', thornbury: 'Quellhüterin Briar', ashford: 'Quellhüterin Hedda', toadwick: 'Quellhüterin Nixe' };
-  const BAR_DIV = { hp: 40, atk: 14, spa: 14, def: 14, spd: 16 };
 
   let state = null, uiMode = 'title';
   let menuKind = null, menuTab = 'team', shopTown = null, lastFocus = null, debugLevel = 20;
   let dlg = null, dialogActive = false, modalOpen = false;
-  let toastTimer = 0, starterAnim = 0, charAnim = 0, menuAnim = 0;
-  let starterPick = null, charPick = null, introIndex = 0, endingIdx = 0;
+  let toastTimer = 0, charAnim = 0, menuAnim = 0;
+  let charPick = null, introIndex = 0, endingIdx = 0;
   // walkDist = zurückgelegte Strecke seit dem Losgehen (logische Pixel); daran hängt der Laufzyklus des Hauptcharakters.
   let P = { x: 0, y: 0, tx: 0, ty: 0, px: 0, py: 0, dir: 'up', frame: 0, moving: false, fromX: 0, fromY: 0, t0: 0, dur: 150, walkDist: 0, walkStart: 0 };
 
   /* ---------- Standardzustand & Speichern ---------- */
   function defaultState() {
     return {
-      version: 1, stage: 0, starter: null, character: 'male', played: 0,
-      flags: { starterChosen: false, elderTalked: false, ilseTalked: false, splitter_wald: false, splitter_moor: false, splitter_gipfel: false, osttorOpen: false, nebelschleierOpen: false, bossDefeated: false, uginDefeated: false, dragon_regenbogen: false, dragon_rotdrache: false, dragon_sternstaub: false, endingSeen: false, startersGift: false },
-      gold: 60, items: { heiltrank: 2, fangglas: 2 }, party: [], box: [], active: 0, nextUid: 1,
+      version: 1, stage: 0, character: 'male', played: 0,
+      flags: { heroChosen: false, elderTalked: false, ilseTalked: false, splitter_wald: false, splitter_moor: false, splitter_gipfel: false, osttorOpen: false, nebelschleierOpen: false, bossDefeated: false, uginDefeated: false, dragon_regenbogen: false, dragon_rotdrache: false, dragon_sternstaub: false, endingSeen: false },
+      gold: 60, items: { heiltrank: 2, manaflasche: 2 }, party: [], box: [], active: 0, nextUid: 1,
       quests: {}, defeatedTrainers: {}, shopBought: {}, lastTown: 'nebelhain', visited: {}, area: 'nebelhain',
       player: { x: 15, y: 19, dir: 'up' }, steps: 0
     };
@@ -39,18 +37,22 @@
     o.moves = base.slice(-4);
     const max = Battle.stats(o).hp;
     o.hp = Math.max(0, Math.min(max, m.hp == null ? max : Math.floor(m.hp)));
+    const maxMana = Battle.maxMana(o);
+    o.mana = Math.max(0, Math.min(maxMana, m.mana == null ? maxMana : Math.floor(m.mana)));
     return o;
   }
   function makeMonster(species, level) {
-    const m = { uid: state.nextUid++, species, level, xp: 0, moves: Battle.unlockedMoves(species, level), hp: 0, status: null };
+    const m = { uid: state.nextUid++, species, level, xp: 0, moves: Battle.unlockedMoves(species, level), hp: 0, mana: 0, status: null };
     m.hp = Battle.stats(m).hp;
+    m.mana = Battle.maxMana(m);
     return m;
   }
   function addMonster(m) {
     if (state.party.length < 4) { state.party.push(m); if (state.active == null || state.active < 0 || state.active >= state.party.length) state.active = state.party.length - 1; return 'party'; }
     state.box.push(m); return 'box';
   }
-  function healParty() { for (const m of state.party) { m.hp = Battle.stats(m).hp; m.status = null; } }
+  function healParty() { for (const m of state.party) { m.hp = Battle.stats(m).hp; m.mana = Battle.maxMana(m); m.status = null; } }
+  function hasFighter() { return !!(state && state.party.some((m) => m && D.SPECIES[m.species] && m.hp > 0)); }
   function addItem(id, n) { state.items[id] = Math.max(0, (state.items[id] || 0) + n); if (!state.items[id]) delete state.items[id]; }
   function itemCount(id) { return state.items[id] || 0; }
   function missingSplitters() { const f = state.flags; return ['wald', 'moor', 'gipfel'].filter((k) => !f['splitter_' + k]); }
@@ -68,7 +70,7 @@
   function syncMainStage() {
     if (!state) return 0;
     const f = state.flags; let st;
-    if (!f.starterChosen) st = 0;
+    if (!f.heroChosen) st = 0;
     else if (!f.elderTalked) st = 0;
     else if (f.bossDefeated) st = 5;
     else if (f.nebelschleierOpen) st = 4;
@@ -82,11 +84,11 @@
   function biomeForTown(townId) { return { nebelhain: 'wiese', kiefernklamm: 'wald', moorfurt: 'moor', graugrat: 'schnee', blackwater: 'kueste', thornbury: 'heide', ashford: 'asche', toadwick: 'pilz' }[townId] || 'wiese'; }
 
   function saveGame() {
-    if (!state || !state.flags.starterChosen) return;
+    if (!state || !state.flags.heroChosen) return;
     try { state.player = { x: P.x, y: P.y, dir: P.dir }; state.savedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* Speicher voll oder gesperrt */ }
   }
   function readSaveRaw() {
-    try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; const s = JSON.parse(raw); if (!s || s.version !== 1 || !s.flags || !s.flags.starterChosen || !Array.isArray(s.party) || !s.party.some((m) => m && D.SPECIES[m.species])) return null; return s; } catch (e) { return null; }
+    try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; const s = JSON.parse(raw); if (!s || s.version !== 1 || !s.flags || !(s.flags.heroChosen || s.flags.starterChosen) || !Array.isArray(s.party) || !s.party.every((m) => m && D.SPECIES[m.species])) return null; return s; } catch (e) { return null; }
   }
   function hasSave() { return !!readSaveRaw(); }
   function loadGame() {
@@ -95,15 +97,18 @@
     const st = Object.assign({}, d, s);
     if (st.character !== 'female') st.character = 'male'; // alte Spielstände ohne Charakter laufen als Jäger weiter
     st.flags = Object.assign({}, d.flags, s.flags || {});
+    if (st.flags.starterChosen) { st.flags.heroChosen = true; delete st.flags.starterChosen; } // alte Spielstände von vor der Charakterwahl
+    delete st.flags.startersGift;
     if (st.flags.hydraDefeated) { st.flags.uginDefeated = true; delete st.flags.hydraDefeated; }
     st.items = Object.assign({}, s.items || {});
     if (st.items.grosser_trank) { st.items.grosser_heiltrank = (st.items.grosser_heiltrank || 0) + st.items.grosser_trank; delete st.items.grosser_trank; }
+    if (st.items.fangglas) { st.items.manaflasche = (st.items.manaflasche || 0) + st.items.fangglas; delete st.items.fangglas; }
+    if (st.items.edelfangglas) { st.items.grosse_manaflasche = (st.items.grosse_manaflasche || 0) + st.items.edelfangglas; delete st.items.edelfangglas; }
     for (const k of Object.keys(st.items)) if (st.items[k] !== 0 && !D.ITEMS[k]) delete st.items[k];
     st.quests = s.quests || {}; st.defeatedTrainers = s.defeatedTrainers || {}; st.shopBought = s.shopBought || {}; st.visited = s.visited || {};
     let uid = Math.max(1, Math.floor(s.nextUid || 1));
     const fix = (arr) => (Array.isArray(arr) ? arr : []).map(normalizeMonster).filter(Boolean).map((m) => { if (!m.uid || m.uid >= 1e9) m.uid = uid++; return m; });
     st.party = fix(s.party); st.box = fix(s.box || []);
-    if (!st.party.length) { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* egal */ } return false; }
     st.nextUid = Math.max(uid, ...st.party.concat(st.box).map((m) => m.uid + 1), 1);
     st.active = Math.max(0, Math.min(st.party.length - 1, Math.floor(s.active || 0)));
     if (!D.TOWNS[st.lastTown]) st.lastTown = 'nebelhain';
@@ -315,7 +320,7 @@
 
   /* ---------- Bildschirme ---------- */
   function showScreen(name) {
-    ['title', 'intro', 'character', 'starter', 'world', 'battle', 'ending'].forEach((id) => { const el = $(id + '-screen'); if (el) el.classList.toggle('on', id === name); });
+    ['title', 'intro', 'character', 'world', 'battle', 'ending'].forEach((id) => { const el = $(id + '-screen'); if (el) el.classList.toggle('on', id === name); });
     document.body.dataset.screen = name;
   }
 
@@ -398,7 +403,7 @@
     setTimeout(() => { if (modalOpen) ok.focus(); }, 0);
   }
 
-  /* ---------- Bildanimationen für Startmonster-Karten ---------- */
+  /* ---------- Bildanimationen für Monster-Karten ---------- */
   // Wechselt das Bild nur, wenn sich das Animationsbild ändert (2 Bilder bei gezeichneten Arten, 9 bei den Bild-Arten wie Seeschlange, Zerberus und Uchchaihshravas).
   function animImg(el, id, t, off) {
     if (!el) return;
@@ -434,7 +439,7 @@
   function nextIntro() { if (introIndex < D.STORY.intro.length - 1) { introIndex++; renderIntro(); } else showCharacterSelect(); }
   /* ---------- Hauptcharakter-Wahl ---------- */
   function showCharacterSelect() {
-    uiMode = 'character'; charPick = null; stopStarterAnim(); showScreen('character'); buildCharCards(); updateCharUI(); startCharAnim();
+    uiMode = 'character'; charPick = null; showScreen('character'); buildCharCards(); updateCharUI(); startCharAnim();
     const first = document.querySelector('.char-card'); if (first) first.focus({ preventScroll: true });
   }
   function buildCharCards() {
@@ -466,7 +471,7 @@
     });
     const btn = $('btn-char-next'); btn.disabled = !charPick;
     const h = HEROES.find((x) => x.id === charPick);
-    $('char-hint').textContent = h ? h.name + ' gewählt – weiter zur Monsterwahl.' : 'Wähle deinen Hauptcharakter aus.';
+    $('char-hint').textContent = h ? h.name + ' gewählt – weiter ins Abenteuer.' : 'Wähle deinen Hauptcharakter aus.';
   }
   function startCharAnim() {
     stopCharAnim();
@@ -487,50 +492,12 @@
   function stopCharAnim() { if (charAnim) clearInterval(charAnim); charAnim = 0; }
   function chooseCharacterNext() {
     if (!charPick) return;
-    state.character = charPick;
-    showStarterSelect();
-  }
-  function showStarterSelect() {
-    stopCharAnim();
-    uiMode = 'starter'; starterPick = null; showScreen('starter'); buildStarterCards(); updateStarterUI(); startStarterAnim();
-  }
-  function buildStarterCards() {
-    const wrap = $('starter-cards'); wrap.innerHTML = '';
-    STARTERS.forEach((id) => {
-      const sp = D.SPECIES[id], ty = D.TYPES[sp.type];
-      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'starter-card'; btn.dataset.id = id; btn.setAttribute('role', 'radio'); btn.setAttribute('aria-checked', 'false');
-      btn.innerHTML = '<span class="frame-c tl" aria-hidden="true"></span><span class="frame-c tr" aria-hidden="true"></span><span class="frame-c bl" aria-hidden="true"></span><span class="frame-c br" aria-hidden="true"></span>' +
-        '<div class="sc-top"><img class="sc-sprite" data-species="' + id + '" src="' + Art.speciesURL(id, 0) + '" alt="' + sp.name + '"><div class="sc-title"><div class="sc-name">' + sp.name + '</div><span class="type-chip" style="background:' + ty.color + '">' + ty.name + '</span></div></div>' +
-        '<p class="sc-lore">' + sp.lore + '</p>' +
-        '<div class="sc-stats">' + D.STAT_KEYS.map((k) => '<div class="sc-stat"><span>' + D.STAT_NAMES[k] + '</span><div class="scbar"><i style="width:' + Math.max(8, Math.min(100, Math.round(sp.base[k] / BAR_DIV[k] * 100))) + '%"></i></div><b>' + sp.base[k] + '</b></div>').join('') + '</div>' +
-        '<div class="sc-lv1">Attributpunkte auf Level 1 · Gesamt ' + sp.baseTotal + ' · Start auf Level 3</div>' +
-        '<div class="sc-moves">' + Battle.unlockedMoves(id, 3).map((m) => '<span>' + D.MOVES[m].name + '</span>').join('') + '</div>';
-      btn.addEventListener('click', () => { starterPick = id; updateStarterUI(); });
-      wrap.appendChild(btn);
-    });
-  }
-  function updateStarterUI() {
-    document.querySelectorAll('.starter-card').forEach((c) => { const on = c.dataset.id === starterPick; c.classList.toggle('selected', on); c.setAttribute('aria-checked', on ? 'true' : 'false'); });
-    const btn = $('btn-starter-start'); btn.disabled = !starterPick;
-    if (starterPick) { const sp = D.SPECIES[starterPick]; btn.textContent = 'Mit ' + sp.name + ' beginnen'; $('starter-hint').textContent = sp.name + ' · ' + D.TYPES[sp.type].name + ' · Start auf Level 3'; }
-    else { btn.textContent = 'Abenteuer beginnen'; $('starter-hint').textContent = 'Wähle ein Monster aus.'; }
-  }
-  function startStarterAnim() {
-    stopStarterAnim();
-    const imgs = Array.from(document.querySelectorAll('.starter-card .sc-sprite')), t0 = performance.now();
-    imgs.forEach((img) => { img.dataset.fr = ''; animImg(img, img.dataset.species, 0, 0); });
-    starterAnim = setInterval(() => { const t = performance.now() - t0; imgs.forEach((img) => animImg(img, img.dataset.species, t, 0)); }, 70);
-  }
-  function stopStarterAnim() { if (starterAnim) clearInterval(starterAnim); starterAnim = 0; }
-  function chooseStarter(id) {
-    stopStarterAnim(); closeModal();
-    const hero = state && state.character === 'female' ? 'female' : 'male';
-    state = defaultState(); state.character = hero; state.flags.starterChosen = true; state.starter = id;
-    const m = makeMonster(id, 3); state.party = [m]; state.active = 0;
+    stopCharAnim(); closeModal();
+    const hero = charPick === 'female' ? 'female' : 'male';
+    state = defaultState(); state.character = hero; state.flags.heroChosen = true;
     const sp0 = World.townSpawn('nebelhain'); state.area = sp0.area; state.player = { x: sp0.x, y: sp0.y, dir: sp0.dir };
     syncMainStage(); enterWorld();
-    const sp = D.SPECIES[id];
-    dialog([sp.name + ' mustert dich mit kalten Augen. Dann senkt es den Kopf und folgt dir. Gemeinsam verlasst ihr den Wächterstein.', 'Älteste Rhea wartet auf dem Platz von Ravenshollow an der Nebelquelle. Folge dem Weg nach Norden und sprich sie an.'], { name: 'Ravenshollow' });
+    dialog(['Die Nacht des Kometen hat Spuren hinterlassen. In Ravenshollow angekommen, spürst du: Ohne einen Gefährten an deiner Seite hältst du hier draußen keinen Schritt aus.', 'Älteste Rhea wartet an der Nebelquelle auf dem Platz. Sprich mit ihr – und schau in Krämerin Wilmas Krambude nach einem jungen Monster.'], { name: 'Ravenshollow' });
   }
 
   /* ---------- Welt-Laufzeit ---------- */
@@ -581,7 +548,7 @@
     }
     updateHud();
     if (encCooldown > 0) { encCooldown--; grassSteps = 0; checkSight(); return; }
-    const z = World.encounterAt(P.x, P.y, state);
+    const z = hasFighter() ? World.encounterAt(P.x, P.y, state) : null;
     if (!z) { grassSteps = 0; checkSight(); return; }
     grassSteps++;
     if (Math.random() < 0.12 || grassSteps >= 9) { grassSteps = 0; encCooldown = 3; startWild(z); return; }
@@ -606,7 +573,7 @@
     warping = false;
   }
   function startWild(zoneId) {
-    if (Battle.isActive()) return;
+    if (Battle.isActive() || !hasFighter()) return;
     const zone = D.ZONES[zoneId]; if (!zone) return;
     const total = zone.encounters.reduce((s, e) => s + e.weight, 0); let r = Math.random() * total, pick = zone.encounters[zone.encounters.length - 1];
     for (const e of zone.encounters) { r -= e.weight; if (r <= 0) { pick = e; break; } }
@@ -690,23 +657,9 @@
     const def = npc.def;
     if (!state.flags.elderTalked) {
       await dialog(D.STORY.elderIntro, { name: def.name });
-      state.flags.elderTalked = true; state.gold += 150; addItem('fangglas', 3); syncMainStage(); saveGame(); updateHud();
-      toast('+150 Gold · +3 Fanggläser');
-      await dialog(['Der erste Rissplitter wartet in Pinecliff im Norden. Folge dem Whisper Trail nach Norden durch den Flüsterwald.', 'Schwäche wilde Monster, bevor du sie fängst. Und sprich ruhig mit den Leuten – viele haben Aufgaben für dich.'], { name: def.name });
-      return;
-    }
-    if (state.flags.bossDefeated && !state.flags.startersGift) {
-      state.flags.startersGift = true;
-      const owned = {}; state.party.concat(state.box).forEach((m) => { owned[m.species] = true; });
-      const ids = STARTERS.filter((id) => id !== state.starter && !owned[id]);
-      if (!ids.length) { saveGame(); await dialog(['Lockley atmet auf. Du hast getan, was niemand sonst wagen konnte.'], { name: def.name }); return; }
-      const names = [];
-      for (const id of ids) { const m = makeMonster(id, 5); addMonster(m); names.push(D.SPECIES[id].name + ' (Lv 5)'); }
-      saveGame(); updateHud();
-      await dialog(['Der Wächterstein ist wieder still. Die anderen Wesen, die dich damals ansahen, haben auf dich gewartet.'], { name: def.name });
-      toast(names.join(' und ') + ' schließen sich dir an!', 3600);
-      updateHud();
-      await dialog([names.join(' und ') + ' reisen ab jetzt mit dir – im Team oder in der Nebelbox. Kümmere dich gut um sie.'], { name: def.name });
+      state.flags.elderTalked = true; state.gold += 150; addItem('manaflasche', 3); syncMainStage(); saveGame(); updateHud();
+      toast('+150 Gold · +3 Kleine Manaflaschen');
+      await dialog(['Der erste Rissplitter wartet in Pinecliff im Norden. Folge dem Whisper Trail nach Norden durch den Flüsterwald.', 'Speichere Kraft für die Spezialattacken deiner Monster: Manaflaschen füllen sie im Kampf wieder auf. Und sprich ruhig mit den Leuten – viele haben Aufgaben für dich.'], { name: def.name });
       return;
     }
     let lines = (def.idle || []).slice();
@@ -723,8 +676,8 @@
     const def = npc.def;
     if (!state.flags.ilseTalked) {
       await dialog(D.STORY.ilseReveal, { name: def.name });
-      state.flags.ilseTalked = true; state.gold += 100; addItem('edelfangglas', 2); syncMainStage(); saveGame(); updateHud();
-      toast('+100 Gold · +2 Edelfanggläser');
+      state.flags.ilseTalked = true; state.gold += 100; addItem('grosse_manaflasche', 2); syncMainStage(); saveGame(); updateHud();
+      toast('+100 Gold · +2 Große Manaflaschen');
       await dialog(['Nimm das für deine Reise. Und grüße Sigrun von mir – sie hört auf Stärke, nicht auf Titel.'], { name: def.name });
       return;
     }
@@ -749,7 +702,7 @@
   const SIGHT_BLOCK = new Set(['TREE', 'SNOW_TREE', 'CLIFF', 'BUILDING', 'WATER', 'ICE', 'ROCK'].map((k) => NB.Art.T[k]));
   let sightLock = false;
   async function checkSight() {
-    if (sightLock || !state || dialogActive || modalOpen || warping || Battle.isActive()) return;
+    if (sightLock || !state || !hasFighter() || dialogActive || modalOpen || warping || Battle.isActive()) return;
     for (const npc of World.getNpcs()) {
       const def = npc.def;
       if (!def || def.role !== 'trainer' || !def.area || !def.sight || state.defeatedTrainers[npc.id]) continue;
@@ -773,6 +726,7 @@
 
   async function handleTrainer(npc) {
     const def = npc.def;
+    if (!hasFighter()) { await dialog(['Ohne ein Monster an deiner Seite kann ich dich nicht herausfordern. Hol dir erst einen Gefährten, dann sehen wir weiter!'], { name: def.name }); return; }
     if (state.defeatedTrainers[npc.id]) { await dialog(def.after || ['Du hast mich schon besiegt!'], { name: def.name }); return; }
     await dialog(def.pre || ['Lass uns kämpfen!'], { name: def.name });
     await Battle.start({ kind: 'trainer', enemyTeam: def.team, trainerName: def.name, trainerId: npc.id, biome: def.biome || biomeForTown(def.town) });
@@ -780,6 +734,7 @@
 
   async function handleGuardian(npc) {
     const def = npc.def;
+    if (!hasFighter()) { await dialog(['Ein Bündnisduell ohne Monster? Komm wieder, wenn ein Gefährte an deiner Seite kämpft.'], { name: def.name }); return; }
     if (state.flags[def.flag]) { await dialog(def.after || ['Der Splitter gehört dir.'], { name: def.name }); return; }
     if (def.needFlag && !state.flags[def.needFlag]) { await dialog(def.needText || ['Nicht jetzt.'], { name: def.name }); return; }
     await dialog(def.pre || ['Beweise dich!'], { name: def.name });
@@ -914,11 +869,6 @@
   async function onBattleEnd(res) {
     if (!state) return;
     const opts = res.opts || {};
-    if (res.outcome === 'caught' && res.caught) {
-      const m = makeMonster(res.caught.species, res.caught.level), where = addMonster(m);
-      toast(D.SPECIES[m.species].name + ' (Lv ' + m.level + ') wurde gefangen und ist jetzt ' + (where === 'party' ? 'in deinem Team' : 'in der Nebelbox') + '!', 3400);
-      updateHud(); saveGame(); return;
-    }
     if (res.outcome === 'ran') { updateHud(); saveGame(); return; }
     if (res.outcome === 'lose') {
       const lost = Math.floor(state.gold * 0.10); state.gold -= lost; healParty();
@@ -1039,7 +989,7 @@
     const foot = $('modal-foot'); foot.innerHTML = '';
     const toTitle = document.createElement('button'); toTitle.type = 'button'; toTitle.className = 'px-btn ghost small'; toTitle.textContent = 'Zum Titel'; toTitle.addEventListener('click', () => { saveGame(); closeModal(); showTitle(); });
     const close = document.createElement('button'); close.type = 'button'; close.className = 'px-btn small'; close.textContent = 'Schließen'; close.addEventListener('click', closeModal);
-    const ver = document.createElement('span'); ver.className = 'menu-version'; ver.textContent = 'Version ' + (window.NB_VERSION ? 'v' + window.NB_VERSION : '?');
+    const ver = document.createElement('span'); ver.className = 'menu-version'; ver.textContent = 'Version ' + (window.NB_VERSION_LABEL || (window.NB_VERSION ? 'v' + window.NB_VERSION : '?'));
     foot.append(ver, toTitle, close);
   }
   function onMenuAction(act, data) {
@@ -1072,13 +1022,19 @@
     }
   }
   function useFieldItem(id) {
-    const it = D.ITEMS[id]; if (!it || it.kind !== 'heal' || itemCount(id) <= 0) return;
+    const it = D.ITEMS[id]; if (!it || (it.kind !== 'heal' && it.kind !== 'mana') || itemCount(id) <= 0) return;
+    const isMana = it.kind === 'mana';
     let best = -1, bestRatio = 2;
-    state.party.forEach((m, i) => { const st = Battle.stats(m); if (m.hp < st.hp) { const ratio = m.hp / st.hp; if (ratio < bestRatio) { bestRatio = ratio; best = i; } } });
-    if (best < 0) { toast('Alle Monster sind gesund.'); return; }
-    const m = state.party[best], st = Battle.stats(m), heal = Math.min(it.value, st.hp - m.hp);
-    m.hp += heal; addItem(id, -1); saveGame(); updateHud(); renderMenu();
-    toast(D.SPECIES[m.species].name + ' +' + heal + ' Leben (' + it.name + ').', 2400);
+    state.party.forEach((m, i) => {
+      const cur = isMana ? (m.mana || 0) : m.hp, max = isMana ? Battle.maxMana(m) : Battle.stats(m).hp;
+      if (cur < max) { const ratio = cur / max; if (ratio < bestRatio) { bestRatio = ratio; best = i; } }
+    });
+    if (best < 0) { toast(isMana ? 'Alle Monster haben volles Mana.' : 'Alle Monster sind gesund.'); return; }
+    const m = state.party[best];
+    const gain = isMana ? Math.min(it.value, Battle.maxMana(m) - (m.mana || 0)) : Math.min(it.value, Battle.stats(m).hp - m.hp);
+    if (isMana) m.mana = (m.mana || 0) + gain; else m.hp += gain;
+    addItem(id, -1); saveGame(); updateHud(); renderMenu();
+    toast(D.SPECIES[m.species].name + ' +' + gain + ' ' + (isMana ? 'Mana' : 'Leben') + ' (' + it.name + ').', 2400);
   }
   function renderTab(tab) {
     if (tab === 'team') return teamHTML();
@@ -1136,7 +1092,7 @@
         '<div class="mon-actions">' + (i !== state.active && m.hp > 0 ? '<button type="button" class="px-btn tiny" data-act="lead" data-idx="' + i + '">Als Anführer</button>' : '') + (state.party.length > 1 ? '<button type="button" class="px-btn tiny ghost" data-act="tobox" data-idx="' + i + '">In Nebelbox</button>' : '') + '</div></div>';
     });
     h += '</div><h3 class="sec-title">Nebelbox <span class="sec-note">' + state.box.length + ' Monster · Team voll? Tausche Monster aus.</span></h3>';
-    if (!state.box.length) h += '<p class="muted-text">Die Nebelbox ist leer. Gefangene und gekaufte Monster landen hier, wenn dein Team voll ist (max. 4).</p>';
+    if (!state.box.length) h += '<p class="muted-text">Die Nebelbox ist leer. Gekaufte Monster und Monster aus Aufträgen landen hier, wenn dein Team voll ist (max. 4).</p>';
     else {
       h += '<div class="box-grid">';
       state.box.forEach((m, i) => {
@@ -1150,12 +1106,12 @@
   function bagHTML() {
     const ids = Object.keys(state.items).filter((id) => state.items[id] > 0 && D.ITEMS[id]);
     let h = '<h3 class="sec-title">Beutel <span class="sec-note">' + state.gold + ' Gold</span></h3>';
-    if (!ids.length) return h + '<p class="muted-text">Dein Beutel ist leer. Händler in den Städten verkaufen Tränke, Fanggläser und mehr.</p>';
+    if (!ids.length) return h + '<p class="muted-text">Dein Beutel ist leer. Händler in den Städten verkaufen Tränke, Manaflaschen und mehr.</p>';
     ids.forEach((id) => {
-      const it = D.ITEMS[id]; const field = it.kind === 'heal';
+      const it = D.ITEMS[id]; const field = it.kind === 'heal' || it.kind === 'mana';
       h += '<div class="item-row"><img src="' + Art.itemURL(id) + '" alt=""><div class="item-info"><b>' + it.name + '</b><span>' + it.desc + '</span></div><span class="item-count">×' + state.items[id] + '</span>' + (field ? '<button type="button" class="px-btn tiny" data-act="useitem" data-item="' + id + '">Benutzen</button>' : '<span class="pill">Nur im Kampf</span>') + '</div>';
     });
-    h += '<p class="muted-text">Heiltränke wirken hier auf das Monster mit den wenigsten Leben. Im Kampf kosten Items einen Zug.</p>';
+    h += '<p class="muted-text">Heiltränke und Manaflaschen wirken hier auf das Monster, dem am meisten fehlt. Im Kampf kosten Items einen Zug.</p>';
     return h;
   }
   function questsHTML() {
@@ -1216,7 +1172,7 @@
     return '<div class="help-grid">' +
       '<div class="help-card"><h3>Steuerung</h3><ul><li><kbd>W A S D</kbd> oder <kbd>Pfeiltasten</kbd>: Laufen (auf Touch: Steuerkreuz)</li><li><kbd>E</kbd> / <kbd>Leertaste</kbd> / <kbd>Enter</kbd>: Reden, Schilder lesen, Dialoge weiterblättern, bestätigen</li><li><kbd>Q</kbd> / <kbd>Esc</kbd>: Menü (Team, Beutel, Aufträge, Karte, Anleitung) · <kbd>M</kbd>: Karte</li><li><kbd>Shift</kbd> halten: schneller laufen · Im Kampf: <kbd>1</kbd>–<kbd>4</kbd> für Befehle, <kbd>Esc</kbd> zurück</li><li><kbd>F</kbd>: Vollbild an- und ausschalten – auf Handys und Tablets über die Vollbild-Taste oben rechts (wenn der Browser es unterstützt)</li></ul></div>' +
       '<div class="help-card"><h3>Monster &amp; Kampf</h3><ul><li>Dein Team enthält bis zu 4 Monster. Jedes Monster hat die Attribute Leben, Angriff, Spezialangriff, Verteidigung und Geschwindigkeit und bis zu 4 Attacken.</li><li>Attacken haben einen von 11 Typen. Feuer schlägt z. B. Pflanze und Eis, Wasser schlägt Feuer und Stein, Pflanze schlägt Wasser und Stein, Licht schlägt Schatten. Sehr effektive Treffer richten 1,5-fachen Schaden an.</li><li>Statuswerte wie Brand, Gift und Schlaf schwächen Monster. Attacken mit Statuswirkung können Werte senken oder erhöhen (maximal ±2 Stufen).</li><li>Nach dem Sieg erhalten alle lebenden Teammitglieder Erfahrung. Bei einem Levelaufstieg steigen die Attribute und neue Attacken werden gelernt.</li><li>Jedes Monster stößt beim Kampfbeginn seinen eigenen Schrei aus – echte, lokal gespeicherte Tier- und Monsteraufnahmen, zuerst der Gegner, dann dein eigenes Monster.</li></ul></div>' +
-      '<div class="help-card"><h3>Fangen, Team &amp; Items</h3><ul><li>Nur wilde Monster kannst du mit Fanggläsern fangen. Je weniger Leben das Monster hat und mit Statusveränderung, desto höher die Chance. Edelfanggläser sind stärker.</li><li>Ein volles Team (4) schickt neue Monster in die Nebelbox. Im Menü unter Team kannst du Monster austauschen und den Anführer wählen.</li><li>Kleine Heiltränke, Große Heiltränke und Nebelkraut wirken im Kampf (kosten einen Zug) und im Beutel außerhalb des Kampfes. Wutkraut und Schutzstein stärken im Kampf. Die Item-Knöpfe im Kampf zeigen das Bild des Gegenstands.</li></ul></div>' +
+      '<div class="help-card"><h3>Team, Mana &amp; Items</h3><ul><li>Spezialattacken kosten Mana. Ist das Mana eines Monsters leer, greifst du mit physischen Attacken und Statusattacken weiter an (oder mit dem freien Notstoß, wenn keine davon übrig ist) – oder füllst es mit einer Kleinen oder Großen Manaflasche wieder auf. Manaflaschen wirken im Kampf (kosten einen Zug) und im Beutel außerhalb des Kampfes.</li><li>Monster bekommst du bei Händlern in den Städten und als Belohnung für Aufträge. Ein volles Team (4) schickt neue Monster in die Nebelbox. Im Menü unter Team kannst du Monster austauschen und den Anführer wählen.</li><li>Kleine Heiltränke, Große Heiltränke und Nebelkraut heilen Leben, Wutkraut und Schutzstein stärken im Kampf. Die Item-Knöpfe im Kampf zeigen das Bild des Gegenstands.</li></ul></div>' +
       '<div class="help-card"><h3>Städte, Quests &amp; Speichern</h3><ul><li>Lockley ist eine fiktive Grafschaft im Norden Englands. Jede der acht Städte hat ihre eigene Landschaft (Wiesen, Wald, Moor, Schnee, Küste, Heide, Asche, Pilz), eine kostenlose Nebelquelle (Heilung), Händler mit eigenem Angebot, Trainer und Leute mit Aufgaben.</li><li>Die Musik stellst du im Titelbildschirm unten links oder im Menü unter <b>Musik</b> leiser. Mit „Stumm“ schaltest du sie ganz aus.</li><li>Lockley besteht aus acht Städten und acht gewundenen Routen. An Ausgängen, Treppen und Toren wechselst du mit einer kurzen Schwarzblende in das nächste Gebiet.</li><li>Der Weg zum Schloss führt einmal rund durch die ganze Grafschaft: von Ravenshollow über den Whisper Trail nach Pinecliff, durch den Glowcap Pass nach Toadwick und weiter über Ashford, Thornbury und Blackwater zurück nach Ravenshollow. Erst der Waldrissplitter öffnet dort das Osttor zum Mire Causeway nach Mireford, dann geht es hinauf nach Greyfell und hinter dem Nebelschleier ins Schloss.</li><li>Schloss Duskcrown liegt hinter dem Nebelschleier am Nordtor von Greyfell. In seinen Hallen lauern auf jeder Etage Monster auf jedem freien Boden – ganz ohne Gras. Treppen führen Etage um Etage hinauf bis aufs Dach, wo Tiamat wartet.</li><li>Drei geheime Drachen verstecken sich: der Regenbogendrache bei Blackwater, der Rotdrache Erzunterweltler bei Ashford und der Sternstaub-Drache bei Toadwick. Sie sind weit stärker als wilde Monster.</li><li>Die Karte (<kbd>M</kbd>) zeigt die gesamte Lockley in HD: alle acht Städte, acht Routen und Schloss Duskcrown (alle Etagen als ein Schloss). Dein Standort ist gold umrandet und mit „Du“ markiert.</li><li>Aufträge belohnen dich mit Gold, Items oder seltenen, starken Monstern. Der Fortschritt zählt besiegte wilde Monster der gesuchten Art.</li><li>Im hohen Gras (hohe Wiesen, Schilf, Schneegras, Dünengras, Heidekraut, Aschengras, Leuchtpilze) lauern wilde Monster – auch in den Gassen, Höfen und Gärten der Städte. Jede Stadt hat ein eigenes, großes Layout mit mehreren Monstergebieten. Auf den Routen stehen Späher auf Felsvorsprüngen: Kreuzt du ihr Blickfeld, fordern sie dich zum Kampf.</li><li>Das Spiel speichert automatisch im Browser. Über „Zum Titel“ und „Weiter“ setzt du dein Abenteuer fort.</li><li>Besiegst du alle Monster, wachst du in der letzten Stadt auf, wirst geheilt und verlierst 10 % deines Goldes.</li><li>Im Menü unter <b>Debug</b> bekommst du alle Items und jedes Monster zum Testen.</li></ul></div></div>';
   }
   function openHelp() {
@@ -1329,7 +1285,7 @@
     document.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', () => { dirStack.length = 0; runHeld = false; });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { dirStack.length = 0; if (state && uiMode === 'world') saveGame(); } });
-    window.addEventListener('beforeunload', () => { if (state && state.flags.starterChosen && uiMode !== 'battle') saveGame(); });
+    window.addEventListener('beforeunload', () => { if (state && state.flags.heroChosen && uiMode !== 'battle') saveGame(); });
     $('btn-new').addEventListener('click', () => {
       if (hasSave()) openConfirm('Neues Abenteuer', 'Ein Spielstand ist vorhanden. Wenn du neu beginnst, wird er überschrieben.', 'Neu beginnen', () => startNewGame(), 'Abbrechen');
       else startNewGame();
@@ -1341,7 +1297,6 @@
     $('btn-intro-next').addEventListener('click', () => nextIntro());
     $('btn-intro-skip').addEventListener('click', () => showCharacterSelect());
     $('btn-char-next').addEventListener('click', () => chooseCharacterNext());
-    $('btn-starter-start').addEventListener('click', () => { if (starterPick) chooseStarter(starterPick); });
     $('ending-next').addEventListener('click', () => endingNext());
     $('btn-menu').addEventListener('click', () => openMenu('team'));
     $('btn-map').addEventListener('click', () => openMenu('map'));
@@ -1373,7 +1328,7 @@
     World.build();
     worldCanvas = $('world-canvas'); wctx = worldCanvas.getContext('2d'); wctx.imageSmoothingEnabled = false;
     const drawBg = (id, kind) => { const c = $(id); if (!c) return; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(Art.backdrop(kind), 0, 0, c.width, c.height); };
-    drawBg('title-canvas', 'title'); drawBg('intro-canvas', 'title'); drawBg('character-canvas', 'title'); drawBg('starter-canvas', 'title'); drawBg('ending-canvas', 'ending');
+    drawBg('title-canvas', 'title'); drawBg('intro-canvas', 'title'); drawBg('character-canvas', 'title'); drawBg('ending-canvas', 'ending');
     bindEvents();
     requestAnimationFrame(worldLoop);
     loadMusicSettings(); updateMusicUI();

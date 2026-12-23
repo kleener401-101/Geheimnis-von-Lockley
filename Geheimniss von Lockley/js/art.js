@@ -996,10 +996,9 @@
 
   /* ===== GEGENSTÄNDE-ICONS ===== */
   const iconCache = {};
-  // Eigene Item-Designs (PNG aus assets/images/items) für Fangglas, Kleiner Heiltrank und Großer Heiltrank
-  const ITEM_IMG = { fangglas: 'assets/images/items/fangglas.png', heiltrank: 'assets/images/items/kleiner_heiltrank.png', grosser_heiltrank: 'assets/images/items/grosser_heiltrank.png' };
+  // Eigene Item-Designs (PNG aus assets/images/items) für die Manaflaschen, den Kleinen Heiltrank und den Großen Heiltrank
+  const ITEM_IMG = { manaflasche: 'assets/images/items/manaflasche.png', grosse_manaflasche: 'assets/images/items/grosse_manaflasche.png', heiltrank: 'assets/images/items/kleiner_heiltrank.png', grosser_heiltrank: 'assets/images/items/grosser_heiltrank.png' };
   const ICONS = {
-    edelfangglas(P) { P.r(4, 1, 8, 3, '#ffd95e'); P.r(3, 4, 10, 10, '#d8b04a'); P.r(4, 5, 8, 8, '#8f6ad8'); P.r(5, 6, 6, 6, '#b48cff'); P.r(6, 7, 2, 2, '#ffe45c'); P.r(9, 7, 2, 2, '#ffe45c'); P.r(7, 10, 2, 1, '#ffffff'); P.r(12, 2, 1, 1, '#fff6c8'); P.r(2, 6, 1, 1, '#fff6c8'); P.r(13, 10, 1, 1, '#fff6c8'); },
     wutkraut(P) { P.r(7, 8, 2, 7, '#5a8a3a'); P.r(3, 4, 4, 3, '#d94a2a'); P.r(7, 2, 4, 3, '#e0602a'); P.r(10, 5, 3, 3, '#ff7a3d'); P.r(5, 7, 1, 4, '#3f7a2a'); P.r(10, 8, 1, 4, '#3f7a2a'); P.r(6, 10, 4, 2, '#b98a52'); },
     schutzstein(P) { P.r(4, 4, 8, 9, '#7d8294'); P.r(5, 3, 6, 2, '#a8aec0'); P.r(4, 11, 8, 2, '#5a5f72'); P.r(5, 4, 3, 2, '#c8cedc'); P.r(7, 6, 2, 5, '#8ff0ff'); P.r(6, 8, 4, 2, '#8ff0ff'); },
     nebelkraut(P) { P.r(7, 8, 2, 7, '#3a7a7a'); P.r(4, 5, 4, 3, '#6fd8c8'); P.r(8, 3, 4, 3, '#8ff0dc'); P.r(10, 7, 3, 3, '#4ab8ae'); P.r(5, 8, 1, 4, '#3a8a7a'); P.r(11, 9, 1, 3, '#3a8a7a'); P.r(2, 9, 3, 2, '#bff6ee'); P.r(12, 3, 2, 2, '#d8fff6'); },

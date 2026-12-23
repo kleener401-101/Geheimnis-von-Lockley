@@ -1,7 +1,8 @@
 {
   "name": "geheimnis-von-lockley",
   "productName": "Geheimnis von Lockley",
-  "version": "1.0.0",
+  "version": "0.5.0",
+  "versionLabel": "Beta",
   "private": true,
   "description": "Geheimnis von Lockley – düsteres Pixel-Monster-Rollenspiel als Windows-App, Android-App und PWA.",
   "author": "Paul Beinersdorf",

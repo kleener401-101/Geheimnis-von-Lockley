@@ -13,13 +13,24 @@ export const ANDROID_GRADLE = path.join(ROOT, 'android', 'app', 'build.gradle');
 
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.-]+)?$/;
 
+function readPkg() {
+  return JSON.parse(fs.readFileSync(PKG_PATH, 'utf8'));
+}
+
 export function readVersion() {
-  const pkg = JSON.parse(fs.readFileSync(PKG_PATH, 'utf8'));
-  const v = String(pkg.version || '').trim();
+  const v = String(readPkg().version || '').trim();
   if (!SEMVER.test(v)) {
-    throw new Error(`Ungültige Version in package.json: "${v}" (erwartet z. B. 1.0.0)`);
+    throw new Error(`Ungültige Version in package.json: "${v}" (erwartet z. B. 0.5.0)`);
   }
   return v;
+}
+
+// Anzeige-Text fürs Spiel, z. B. "v0.5.0 Beta" (versionLabel in package.json, optional).
+export function readVersionLabel() {
+  const pkg = readPkg();
+  const v = readVersion();
+  const suffix = String(pkg.versionLabel || '').trim();
+  return 'v' + v + (suffix ? ' ' + suffix : '');
 }
 
 export function androidVersionCode(version) {
@@ -29,14 +40,16 @@ export function androidVersionCode(version) {
 
 export function syncVersion() {
   const version = readVersion();
+  const label = readVersionLabel();
 
   // 1) Version fürs Spiel (Titelbildschirm + Menü): Geheimniss von Lockley/js/version.js
   const versionJs = `/* Diese Datei wird von scripts/sync-version.mjs aus package.json erzeugt. Nicht von Hand ändern. */
 (function (g) {
   g.NB_VERSION = '${version}';
+  g.NB_VERSION_LABEL = '${label}';
   var fill = function () {
     var els = document.querySelectorAll('.js-version');
-    for (var i = 0; i < els.length; i++) els[i].textContent = 'v' + g.NB_VERSION;
+    for (var i = 0; i < els.length; i++) els[i].textContent = g.NB_VERSION_LABEL || ('v' + g.NB_VERSION);
   };
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fill); else fill();
@@ -59,5 +72,5 @@ export function syncVersion() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const version = syncVersion();
-  console.log(`Version ${version} → js/version.js${fs.existsSync(ANDROID_GRADLE) ? ' + android/app/build.gradle' : ''}`);
+  console.log(`Version ${readVersionLabel()} → js/version.js${fs.existsSync(ANDROID_GRADLE) ? ' + android/app/build.gradle' : ''}`);
 }

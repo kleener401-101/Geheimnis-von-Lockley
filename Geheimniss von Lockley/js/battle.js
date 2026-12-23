@@ -10,8 +10,6 @@
   let G = null, state = null, battle = null, view = null, raf = 0, lastTs = 0;
   let keyHandler = null, skipResolve = null, cmdActive = false;
   let L = null, resizeBound = false, loopN = 0, starting = false;
-  // Fangglas-Sprite für den Wurf beim Kampfbeginn (dasselbe Bild wie im Beutel)
-  const FANG_IMG = new Image(); FANG_IMG.src = 'assets/images/items/fangglas.png';
 
   /* ---------- Werte & Regeln ---------- */
   function speciesOf(id) { return D.SPECIES[id]; }
@@ -29,7 +27,7 @@
   function xpToNext(level) { return Math.round(16 + level * 12 + level * level * 1.6); }
   function xpGain(speciesId, level, mult) {
     const sp = speciesOf(speciesId);
-    const rar = { common: 1, uncommon: 1.3, rare: 1.7, start: 1.15, boss: 4 }[sp.rarity] || 1;
+    const rar = { common: 1, uncommon: 1.3, rare: 1.7, boss: 4 }[sp.rarity] || 1;
     return Math.max(1, Math.round((8 + level * 4.5) * rar * (mult || 1)));
   }
   function goldGain(speciesId, level, mult) {
@@ -38,6 +36,10 @@
     const rar = sp.rarity === 'rare' ? 1.3 : 1;
     return Math.round((5 + level * 4) * rar * (mult || 1));
   }
+  // Mana: Spezialattacken kosten Mana, physische und Statusattacken kosten keins.
+  function maxMana(m) { return Math.max(10, 10 + Math.floor(stats(m).spa / 2) + m.level * 2); }
+  function moveCost(mv) { return mv && mv.cat === 'spec' ? Math.max(2, Math.round(mv.power / 12)) : 0; }
+  function canUseMove(m, id) { return moveCost(D.MOVES[id]) <= (m.mana || 0); }
   function typeEff(atkType, defType) {
     const row = D.TYPE_CHART[atkType];
     return (row && row[defType]) || 1;
@@ -53,6 +55,7 @@
   function statusLabel(st) { return st ? ({ burn: 'BRAND', poison: 'GIFT', sleep: 'SCHLAF' }[st.id] || '') : ''; }
   function abilityLabel(mv) { return mv.cat === 'phys' ? 'Physisch' : mv.cat === 'spec' ? 'Spezial' : 'Status'; }
   Battle.stats = stats; Battle.xpToNext = xpToNext; Battle.unlockedMoves = unlockedMoves; Battle.typeEff = typeEff;
+  Battle.maxMana = maxMana; Battle.moveCost = moveCost;
   Battle.activeSpeciesName = function () { return battle && state.party[battle.allyIndex] ? speciesOf(state.party[battle.allyIndex].species).name : ''; };
 
   /* ---------- DOM ---------- */
@@ -89,8 +92,12 @@
       $('b-foe-bar').style.width = (p * 100) + '%'; $('b-foe-bar').style.background = hpColor(p);
       $('b-foe-hp').textContent = Math.max(0, foe.hp) + ' / ' + max;
       $('b-foe-status').textContent = statusLabel(foe.status);
+      const fMaxMana = maxMana(foe), fMana = Math.max(0, Math.min(fMaxMana, foe.mana == null ? fMaxMana : foe.mana));
+      $('b-foe-mpbar').style.width = (fMana / fMaxMana * 100) + '%';
+      $('b-foe-mp').textContent = 'Mana ' + fMana + ' / ' + fMaxMana;
     } else {
       $('b-foe-name').textContent = ''; $('b-foe-bar').style.width = '0%'; $('b-foe-hp').textContent = ''; $('b-foe-status').textContent = ''; $('b-foe-type').textContent = ''; $('b-foe-type').style.background = '';
+      $('b-foe-mpbar').style.width = '0%'; $('b-foe-mp').textContent = '';
     }
     if (ally) {
       const sp = speciesOf(ally.species), st = stats(ally), max = st.hp, p = Math.max(0, ally.hp / max);
@@ -102,6 +109,9 @@
       $('b-ally-bar').style.width = (p * 100) + '%'; $('b-ally-bar').style.background = hpColor(p);
       $('b-ally-hp').textContent = Math.max(0, ally.hp) + ' / ' + max;
       $('b-ally-status').textContent = statusLabel(ally.status);
+      const aMaxMana = maxMana(ally), aMana = Math.max(0, Math.min(aMaxMana, ally.mana == null ? aMaxMana : ally.mana));
+      $('b-ally-mpbar').style.width = (aMana / aMaxMana * 100) + '%';
+      $('b-ally-mp').textContent = 'Mana ' + aMana + ' / ' + aMaxMana;
       $('b-ally-xpbar').style.width = (xpP * 100) + '%';
       $('b-ally-xp').textContent = ally.level >= 30 ? 'EP MAX' : 'EP ' + ally.xp + ' / ' + need;
     }
@@ -142,7 +152,6 @@
         foeShadow: { x: foePlat.x, y: foePlat.y + 2, rx: Math.round(foe.s * 0.27), ry: Math.round(foe.s * 0.055) },
         allyShadow: { x: allyPlat.x, y: allyPlat.y + 2, rx: Math.round(ally.s * 0.263), ry: Math.round(ally.s * 0.05) },
         foeRing: { x: foePlat.x, y: Math.round(foe.y + foe.s * 0.71) }, allyRing: { x: allyPlat.x, y: Math.round(ally.y + ally.s * 0.74) },
-        ballFrom: { x: allyFx.x + 16, y: allyFx.y + Math.round(ally.s * 0.26) }, ballTo: { x: foeFx.x, y: foeFx.y }, ballRest: { x: foeFx.x, y: foeFx.y + Math.round(foe.s * 0.13) },
         tufts, tufts2
       };
     }
@@ -159,7 +168,6 @@
       for (const [fx, fy] of [[-0.78, 0.4], [-0.55, -0.4], [-0.18, 0.5], [0.2, -0.3], [0.52, 0.5], [0.76, -0.2]]) tufts.push([Math.round(pl.x + fx * pl.rx), Math.round(pl.y - 4 + fy * 5)]);
       for (const [fx, fy] of [[-0.45, -1], [0.34, -0.8]]) tufts2.push([Math.round(pl.x + fx * pl.rx), Math.round(pl.y - 5 + fy * 5)]);
     }
-    const restY = foeFx.y + Math.round(s * 0.09);
     return {
       portrait: true, W, H, foe, ally, foeFx, allyFx,
       allyLunge: { x: Math.round(s * 0.2), y: -Math.round(s * 0.24) }, foeLunge: { x: -Math.round(s * 0.2), y: Math.round(s * 0.24) },
@@ -168,8 +176,6 @@
       allyShadow: { x: allyPlat.x + Math.round(s * 0.02), y: allyPlat.y + 3, rx: Math.round(s * 0.28), ry: Math.round(s * 0.05) },
       foeRing: { x: Math.round(foe.x + s * 0.52), y: Math.round(foe.y + s * 0.76) },
       allyRing: { x: Math.round(ally.x + s * 0.48), y: Math.round(ally.y + s * 0.76) },
-      ballFrom: { x: Math.round(ally.x + s * 0.62), y: Math.round(ally.y + s * 0.72) },
-      ballTo: { x: foeFx.x, y: foeFx.y }, ballRest: { x: foeFx.x, y: restY },
       tufts, tufts2
     };
   }
@@ -230,7 +236,7 @@
     ctx.globalAlpha = 1;
   }
   function initView(biome) {
-    view = { biome: biome || 'wiese', t: 0, foeHidden: false, allyHidden: false, foeX: 0, allyScale: 1, allyAlpha: 1, smoke: [], hitFoe: 0, hitAlly: 0, atkFoe: 0, atkAlly: 0, cryFoe: 0, cryAlly: 0, cryFoeMax: 0, cryAllyMax: 0, cryFoeStart: 0, cryAllyStart: 0, lungeAlly: 0, lungeFoe: 0, shake: 0, floats: [], particles: [], flash: 0, ball: null, ringAlly: 0, ringFoe: 0, endFade: 0 };
+    view = { biome: biome || 'wiese', t: 0, foeHidden: false, allyHidden: false, foeX: 0, allyScale: 1, allyAlpha: 1, smoke: [], hitFoe: 0, hitAlly: 0, atkFoe: 0, atkAlly: 0, cryFoe: 0, cryAlly: 0, cryFoeMax: 0, cryAllyMax: 0, cryFoeStart: 0, cryAllyStart: 0, lungeAlly: 0, lungeFoe: 0, shake: 0, floats: [], particles: [], flash: 0, ringAlly: 0, ringFoe: 0, endFade: 0 };
   }
   function addFloat(text, x, y, color, size, vy) {
     view.floats.push({ text, x, y, color: color || '#fff6e0', size: size || 13, life: 950, max: 950, vy: vy == null ? -20 : vy });
@@ -308,7 +314,7 @@
         ctx.strokeStyle = '#fff2b0'; ctx.lineWidth = 2; ctx.globalAlpha = 1 - p;
         ctx.beginPath(); ctx.ellipse(L.foeRing.x, L.foeRing.y, 20 + p * 50, 7 + p * 18, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
       }
-      if (!blink && !(view.ball && view.ball.hideFoe)) Art.drawSpecies(ctx, foe.species, fr, x, y, L.foe.s, false, atkOn);
+      if (!blink) Art.drawSpecies(ctx, foe.species, fr, x, y, L.foe.s, false, atkOn);
     }
     // Verbündeter
     if (ally && !view.allyHidden) {
@@ -329,7 +335,7 @@
         ctx.beginPath(); ctx.ellipse(L.allyRing.x, L.allyRing.y, 20 + p * 54, 7 + p * 20, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
       }
       if (!blink) {
-        // Beim Erscheinen aus dem Fangglas wächst das Monster an seinem Platz und wird dabei sichtbar.
+        // Beim Erscheinen aus der Rauchwolke wächst das Monster an seinem Platz und wird dabei sichtbar.
         const sc = view.allyScale == null ? 1 : view.allyScale, al = view.allyAlpha == null ? 1 : view.allyAlpha;
         if (sc !== 1 || al < 1) {
           const size = Math.max(1, Math.round(L.ally.s * sc));
@@ -338,7 +344,7 @@
           ctx.globalAlpha = Math.max(0, Math.min(1, al));
           Art.drawSpecies(ctx, ally.species, fr, ax, ay, size, true, atkOn);
           if (al < 1) {
-            // Solange das Monster noch halb durchsichtig ist, leuchtet es kurz wie ein Lichtschein aus dem Fangglas auf.
+            // Solange das Monster noch halb durchsichtig ist, leuchtet es kurz wie ein Lichtschein auf.
             ctx.globalCompositeOperation = 'lighter';
             ctx.globalAlpha = Math.max(0, Math.min(1, (1 - al) * 0.9));
             Art.drawSpecies(ctx, ally.species, fr, ax, ay, size, true, atkOn);
@@ -348,28 +354,7 @@
         } else Art.drawSpecies(ctx, ally.species, fr, x, y, L.ally.s, true, atkOn);
       }
     }
-    // Fangglas
-    if (view.ball) {
-      const b = view.ball, bx = Math.round(b.x), by = Math.round(b.y), r = b.r || 7;
-      ctx.save();
-      ctx.translate(bx, by);
-      if (b.rot) ctx.rotate(b.rot);
-      if (b.fang && FANG_IMG.complete && FANG_IMG.naturalWidth) {
-        const sz = Math.max(8, Math.round(b.size || 24));
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(FANG_IMG, -sz / 2, -sz / 2, sz, sz);
-      } else {
-        ctx.fillStyle = '#120c1a'; ctx.beginPath(); ctx.arc(0, 0, r + 2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#49b8ae'; ctx.beginPath(); ctx.arc(0, 0, r, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = '#f2ead8'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI); ctx.fill();
-        ctx.fillStyle = '#ffd95e'; ctx.fillRect(-r, -1, r * 2, 3);
-        ctx.fillStyle = '#120c1a'; ctx.beginPath(); ctx.arc(0, 0.5, 2.6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff6c8'; ctx.fillRect(-1, -1, 2, 2);
-      }
-      ctx.restore();
-      if (b.sparkle > 0) { ctx.fillStyle = '#fff6c8'; for (let i = 0; i < 5; i++) { const a = t / 160 + i * 1.26; ctx.fillRect(Math.round(bx + Math.cos(a) * 13), Math.round(by + Math.sin(a) * 13), 2, 2); } }
-    }
-    // Rauchwolke: das Fangglas öffnet sich und das eigene Monster erscheint
+    // Rauchwolke: das eigene Monster erscheint
     for (const p of view.smoke) {
       const a = Math.max(0, Math.min(1, p.life / (p.max * 0.5)));
       ctx.globalAlpha = a * 0.92;
@@ -443,9 +428,11 @@
     if (moves.length > 4) ally.moves = moves.slice(-4);
     setMsg('Welche Attacke soll ' + sp.name + ' einsetzen?');
     const list = moves.slice(0, 4).map((id) => {
-      const mv = D.MOVES[id];
-      return { label: mv.name, sub: D.TYPES[mv.type].name + ' · ' + abilityLabel(mv), value: { type: 'move', move: id }, style: D.TYPES[mv.type].color };
+      const mv = D.MOVES[id], cost = moveCost(mv);
+      return { label: mv.name, sub: D.TYPES[mv.type].name + ' · ' + abilityLabel(mv) + (cost ? ' · ' + cost + ' Mana' : ''), value: { type: 'move', move: id }, style: D.TYPES[mv.type].color, disabled: cost > (ally.mana || 0) };
     });
+    // Kein Mana mehr für Spezialattacken? Dann bleibt der freie Notstoß.
+    if (!list.some((b) => !b.disabled)) list.push({ label: D.MOVES.notstoss.name, sub: 'Physisch · kein Mana', value: { type: 'move', move: 'notstoss' }, style: '#c8c8d0' });
     list.push({ label: '◀ Zurück', back: true });
     return renderButtons(list);
   }
@@ -453,20 +440,21 @@
   async function pickBag() {
     while (true) {
       const ally = activeAlly(), max = stats(ally).hp;
-      const items = Object.keys(state.items).filter((id) => state.items[id] > 0 && D.ITEMS[id] && D.ITEMS[id].battle && (battle.allowCapture || D.ITEMS[id].kind !== 'catch'));
+      const items = Object.keys(state.items).filter((id) => state.items[id] > 0 && D.ITEMS[id] && D.ITEMS[id].battle);
       if (!items.length) { setMsg('Dein Beutel hat keine passenden Items.'); await sleep(950); return BACK; }
       setMsg('Welches Item möchtest du benutzen?');
       const list = items.map((id) => {
         const it = D.ITEMS[id];
-        return { label: it.name + ' ×' + state.items[id], img: Art.itemURL ? Art.itemURL(id) : '', sub: it.kind === 'heal' ? ('Heilt ' + it.value + ' Leben') : it.kind === 'catch' ? ('Fangchance ×' + it.value) : ('Stärkung im Kampf'), value: { type: 'item', item: id }, style: it.kind === 'catch' ? '#49b8ae' : it.kind === 'heal' ? '#e0606a' : '#ffb23a' };
+        return { label: it.name + ' ×' + state.items[id], img: Art.itemURL ? Art.itemURL(id) : '', sub: it.kind === 'heal' ? ('Heilt ' + it.value + ' Leben') : it.kind === 'mana' ? ('Füllt ' + it.value + ' Mana') : ('Stärkung im Kampf'), value: { type: 'item', item: id }, style: it.kind === 'heal' ? '#e0606a' : it.kind === 'mana' ? '#6f8cff' : '#ffb23a' };
       });
       list.push({ label: '◀ Zurück', back: true });
       const r = await renderButtons(list);
       if (r === BACK) return BACK;
       const id = r.item, it = D.ITEMS[id];
-      if (it.kind === 'catch') {
-        if (!battle.allowCapture) { setMsg('Fremde Monster kann man nicht fangen!'); await sleep(950); continue; }
-        return { type: 'catch', item: id };
+      if (it.kind === 'mana') {
+        const mm = maxMana(ally);
+        if ((ally.mana || 0) >= mm) { setMsg(speciesOf(ally.species).name + ' hat schon volles Mana.'); await sleep(950); continue; }
+        return { type: 'item', item: id };
       }
       if (it.kind === 'heal') {
         const cured = (id === 'nebelkraut' && ally.status && ally.status.id === 'sleep');
@@ -503,13 +491,13 @@
         { label: 'Kampf', sub: 'Attacke wählen', value: 'fight', cls: 'b-primary' },
         { label: 'Beutel', sub: 'Items', value: 'bag' },
         { label: 'Team', sub: 'Wechseln', value: 'team' },
-        { label: 'Flucht', sub: battle.allowCapture ? 'Entkommen' : 'nicht möglich', value: 'run' }
+        { label: 'Flucht', sub: battle.canRun ? 'Entkommen' : 'nicht möglich', value: 'run' }
       ]);
       if (r === 'fight') { const mv = await pickMove(); if (mv !== BACK) return mv; }
       else if (r === 'bag') { const it = await pickBag(); if (it !== BACK) return it; }
       else if (r === 'team') { const sw = await pickTeam(false); if (sw !== BACK) return sw; }
       else if (r === 'run') {
-        if (!battle.allowCapture) { setMsg('Vor einem Trainer kann man nicht fliehen!'); await sleep(950); continue; }
+        if (!battle.canRun) { setMsg('Vor einem Trainer kann man nicht fliehen!'); await sleep(950); continue; }
         return { type: 'run' };
       }
     }
@@ -555,7 +543,10 @@
     const dName = dSp.name;
     const aSide = side, dSide = side === 'ally' ? 'foe' : 'ally';
     if (attacker.status && attacker.status.id === 'sleep' && await sleepCheck(attacker, aName)) return;
+    const cost = moveCost(mv);
+    if (cost > (attacker.mana || 0)) { await say(aName + ' hat nicht genug Mana!', 760); return; }
     await say(aName + ' setzt ' + mv.name + ' ein!', 640);
+    if (cost) { attacker.mana = Math.max(0, (attacker.mana || 0) - cost); updateHud(); }
     // Eine Aktion beendet das Schrei-Bild: Zittern und Angriffsanimation laufen nur, solange der Ruf andauert.
     view.cryFoe = 0; view.cryFoeMax = 0; view.cryAlly = 0; view.cryAllyMax = 0;
     if (Math.random() * 100 > mv.acc) { await say('Aber die Attacke ging daneben!', 760); return; }
@@ -639,7 +630,9 @@
 
   function chooseEnemyMove() {
     const foe = battle.foe, ally = activeAlly();
-    const ids = (foe.moves && foe.moves.length ? foe.moves : unlockedMoves(foe.species, foe.level));
+    const allIds = (foe.moves && foe.moves.length ? foe.moves : unlockedMoves(foe.species, foe.level));
+    const ids = allIds.filter((id) => canUseMove(foe, id));
+    if (!ids.length) return D.MOVES.notstoss;
     const aSp = speciesOf(ally.species), fSp = speciesOf(foe.species), fMax = stats(foe).hp, aMax = stats(ally).hp;
     let best = null, bestScore = -999;
     for (const id of ids) {
@@ -670,8 +663,8 @@
     let ups = 0;
     while (m.level < 30 && m.xp >= xpToNext(m.level)) {
       m.xp -= xpToNext(m.level);
-      const oldMax = stats(m).hp, oldMoves = unlockedMoves(m.species, m.level);
-      m.level++; const newMax = stats(m).hp; m.hp = Math.min(newMax, m.hp + (newMax - oldMax));
+      const oldMax = stats(m).hp, oldMana = maxMana(m), oldMoves = unlockedMoves(m.species, m.level);
+      m.level++; const newMax = stats(m).hp, newMana = maxMana(m); m.hp = Math.min(newMax, m.hp + (newMax - oldMax)); m.mana = Math.min(newMana, (m.mana || 0) + (newMana - oldMana));
       const newMoves = unlockedMoves(m.species, m.level); m.moves = newMoves; ups++;
       updateHud();
       addFloat('LEVEL UP!', L.allyFx.x, L.allyFx.y - 16, '#ffe45c', 11, -16);
@@ -711,6 +704,12 @@
       addFloat('+' + heal, L.allyFx.x, L.allyFx.y - 12, '#7ff0a0', 14); addParticles(L.allyFx.x, L.allyFx.y + 12, ['#7ff0a0', '#d8fff0', '#5de06a'], 12, { speed: 40, up: -70, g: -30 });
       updateHud();
       await say(sp.name + ' nutzt ' + it.name + '.' + (heal > 0 ? ' +' + heal + ' Leben!' : '') + (cured ? ' Schlaf vertrieben!' : ''), 880);
+    } else if (it.kind === 'mana') {
+      const mm = maxMana(ally), gain = Math.min(it.value, mm - (ally.mana || 0));
+      ally.mana = (ally.mana || 0) + gain;
+      addFloat('+' + gain + ' Mana', L.allyFx.x, L.allyFx.y - 12, '#9bb0ff', 13); addParticles(L.allyFx.x, L.allyFx.y + 12, ['#6f8cff', '#b48cff', '#d8e8ff'], 12, { speed: 40, up: -70, g: -30 });
+      updateHud();
+      await say(sp.name + ' nutzt ' + it.name + '.' + (gain > 0 ? ' +' + gain + ' Mana!' : ''), 880);
     } else if (it.kind === 'buff') {
       battle.stages.ally[it.stat] = Math.min(2, (battle.stages.ally[it.stat] || 0) + 1);
       addFloat((it.stat === 'atk' ? 'ANG ▲' : 'VER ▲'), L.allyFx.x, L.allyFx.y - 8, '#ffd95e', 12); addParticles(L.allyFx.x, L.allyFx.y + 22, ['#ffd95e', '#ffb23a', '#fff6c0'], 12, { speed: 45, up: -80, g: -40 });
@@ -718,39 +717,6 @@
       await say(sp.name + ' nutzt ' + it.name + '. ' + D.STAT_NAMES[it.stat] + ' steigt!', 880);
     }
     await sleep(200);
-  }
-
-  async function doCatch(id) {
-    const it = D.ITEMS[id], foe = battle.foe, sp = speciesOf(foe.species), max = stats(foe).hp;
-    state.items[id] = (state.items[id] || 0) - 1; if (state.items[id] <= 0) delete state.items[id];
-    await say('Du wirfst ein ' + it.name + '!', 560);
-    const from = L.ballFrom, to = L.ballTo, rest = L.ballRest;
-    // Dasselbe Fangglas-Sprite wie beim Kampfbeginn
-    view.ball = { x: from.x, y: from.y, hideFoe: false, sparkle: 0, fang: true, size: Math.max(18, Math.round(L.ally.s * 0.16)), rot: 0 };
-    await tween(460, (p) => { view.ball.x = from.x + (to.x - from.x) * p; view.ball.y = from.y + (to.y - from.y) * p - Math.sin(p * Math.PI) * (L.portrait ? 62 : 74); view.ball.rot = p * Math.PI * 4; });
-    view.hitFoe = 300; burst(to.x, to.y + 2, 'licht', 12); view.ball.hideFoe = true; view.ball.x = rest.x; view.ball.y = rest.y; view.ball.rot = 0; view.ball.sparkle = 1;
-    await sleep(360);
-    let chance = 0.10 + 0.62 * (1 - foe.hp / max) + (foe.status ? 0.12 : 0);
-    chance = Math.min(0.96, Math.min(0.95, Math.max(0.05, chance)) * it.value);
-    const success = Math.random() < chance;
-    const shakes = success ? 3 : Math.floor(Math.random() * 3);
-    for (let s = 0; s < shakes; s++) {
-      await tween(230, (p) => { view.ball.x = rest.x + Math.sin(p * Math.PI * 2) * 7 * (1 - p * 0.5); });
-      view.ball.x = rest.x; await sleep(190);
-    }
-    if (success) {
-      view.ball.sparkle = 1;
-      addParticles(rest.x, rest.y, ['#ffd95e', '#fff6c0', '#8ff0dc'], 22, { speed: 120, up: -40 });
-      await say('Klick! ' + sp.name + ' wurde gefangen!', 1000);
-      await sleep(380);
-      const caught = { species: foe.species, level: foe.level };
-      view.ball = null; view.foeHidden = true; updateHud();
-      return { success: true, caught };
-    }
-    view.ball.hideFoe = false;
-    await say('Mist! ' + sp.name + ' hat sich befreit!', 800);
-    view.ball = null; view.hitFoe = 220;
-    return { success: false };
   }
 
   async function resolveFoeFaint() {
@@ -787,6 +753,7 @@
     const id = entry.species, lvl = entry.level;
     const foe = { species: id, name: speciesOf(id).name, level: lvl, xp: 0, hp: 0, moves: unlockedMoves(id, lvl), status: null };
     foe.hp = stats(foe).hp;
+    foe.mana = maxMana(foe);
     return foe;
   }
   function foeLabel(foe) { return battle.wild ? 'Wildes ' + foe.name : foe.name; }
@@ -817,12 +784,13 @@
       m.moves = m.moves.slice(-4);
       m.status = null; if (m.xp == null) m.xp = 0;
       if (m.hp == null || m.hp > st.hp) m.hp = st.hp;
+      const mm = maxMana(m); if (m.mana == null || m.mana > mm) m.mana = mm;
     }
     let idx = state.active != null ? state.active : 0;
     if (!state.party[idx] || state.party[idx].hp <= 0) idx = state.party.findIndex((m) => m.hp > 0);
     if (idx < 0) idx = 0;
     battle = {
-      opts, kind: opts.kind, wild, allowCapture: wild, canRun: wild, boss: !!opts.boss, foeIndex: 0, foe: null, allyIndex: idx,
+      opts, kind: opts.kind, wild, canRun: wild, boss: !!opts.boss, foeIndex: 0, foe: null, allyIndex: idx,
       stages: { ally: { atk: 0, def: 0, spa: 0, spd: 0 }, foe: { atk: 0, def: 0, spa: 0, spd: 0 } },
       goldEarned: 0, defeated: [], active: true, trainerName: opts.trainerName || '', biome: opts.biome || 'wiese'
     };
@@ -871,10 +839,6 @@
       } else if (action.type === 'item') {
         await doItem(action.item);
         if (battle.foe.hp > 0) await performMove('foe', chooseEnemyMove());
-      } else if (action.type === 'catch') {
-        const res = await doCatch(action.item);
-        if (res.success) return { outcome: 'caught', caught: res.caught };
-        if (battle.foe.hp > 0) await performMove('foe', chooseEnemyMove());
       } else if (action.type === 'run') {
         if (Math.random() < 0.8) { await say('Du bist entkommen!', 880); return { outcome: 'ran' }; }
         await say('Die Flucht ist misslungen!', 820);
@@ -907,7 +871,7 @@
     if (aliveIdx >= 0) state.active = (battle.allyIndex >= 0 && state.party[battle.allyIndex] && state.party[battle.allyIndex].hp > 0) ? battle.allyIndex : aliveIdx;
     else state.active = 0;
     if (result.outcome === 'win' && battle.boss) state.flags[battle.opts.bossFlag || 'bossDefeated'] = true;
-    const payload = { outcome: result.outcome, opts: battle.opts, caught: result.caught || null, defeated: battle.defeated.slice(), goldEarned: battle.goldEarned, kind: battle.kind, boss: battle.boss };
+    const payload = { outcome: result.outcome, opts: battle.opts, defeated: battle.defeated.slice(), goldEarned: battle.goldEarned, kind: battle.kind, boss: battle.boss };
     const B = battle; battle = null;
     if (G.leaveBattle) G.leaveBattle(B);
     if (G.onBattleEnd) await G.onBattleEnd(payload);
@@ -972,28 +936,16 @@
     // 2) Der Gegner ruft: er zittert und zeigt seine Angriffsanimation, solange der Schrei läuft
     const foeCry = playCry(foe.species, 'foe');
     await sleep(Math.max(620, Math.round(foeCry * 1000)) + 170);
-    // 3) Eigenes Monster: Das Fangglas fliegt in einem Bogen auf seinen Platz
+    // 3) Eigenes Monster: Es erscheint in einer Rauchwolke auf seinem Platz
     const allyTxt = 'Los, ' + sp.name + '!';
     setMsg(allyTxt); setLog(allyTxt);
     await sleep(130);
-    const from = { x: L.portrait ? Math.round(L.ally.x * 0.2) : 2, y: L.H + 8 };
     const to = { x: L.allyFx.x, y: L.allyFx.y + Math.round(L.ally.s * 0.02) };
-    const arc = Math.min(100, Math.max(52, Math.abs(to.y - from.y) * 0.46));
-    view.ball = { x: from.x, y: from.y, hideFoe: false, sparkle: 0, fang: true, size: Math.max(18, Math.round(L.ally.s * 0.16)), rot: 0 };
-    await tween(560, (p) => {
-      const b = view.ball; if (!b) return;
-      b.x = from.x + (to.x - from.x) * p;
-      b.y = from.y + (to.y - from.y) * p - Math.sin(p * Math.PI) * arc;
-      b.rot = p * Math.PI * 4;
-      if (p < 0.95 && Math.random() < 0.3) addParticles(b.x, b.y, ['#fff6c8', '#8ff0dc'], 1, { speed: 6, up: 0, g: 0, size: 2 });
-    });
-    if (view.ball) { view.ball.rot = 0; view.ball.x = to.x; view.ball.y = to.y; }
-    // 4) Aufprall: Das Glas öffnet sich, eine Rauchwolke steigt auf, das Monster wächst daraus hervor
-    view.ball = null;
     view.flash = 150; view.flashColor = '#ffffff'; view.shake = 7;
     burst(to.x, to.y, 'licht', 14);
     spawnSmoke(to.x, to.y, 12, 1);
     await sleep(130);
+    // 4) Das Monster wächst aus der Rauchwolke hervor
     view.allyHidden = false; view.allyScale = 0.42; view.allyAlpha = 0;
     spawnSmoke(to.x, to.y, 9, 0.85);
     await tween(440, (p) => { const e = 1 - Math.pow(1 - p, 2.4); view.allyScale = 0.42 + 0.58 * e; view.allyAlpha = Math.min(1, p * 1.9); });
@@ -1023,7 +975,7 @@
       } catch (introErr) {
         // Ein Fehler im Intro darf den Kampf nicht abbrechen: dann stehen beide Monster sofort da.
         console.error('Intro-Fehler:', introErr);
-        if (view) { view.foeHidden = false; view.allyHidden = false; view.foeX = 0; view.allyScale = 1; view.allyAlpha = 1; view.ball = null; view.smoke = []; }
+        if (view) { view.foeHidden = false; view.allyHidden = false; view.foeX = 0; view.allyScale = 1; view.allyAlpha = 1; view.smoke = []; }
         const scene = $('battle-scene'); if (scene) scene.classList.remove('foe-hud-off', 'ally-hud-off');
       }
       result = await runBattle();

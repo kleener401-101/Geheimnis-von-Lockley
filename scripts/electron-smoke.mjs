@@ -61,7 +61,7 @@ child.on('exit', (code) => {
 
   const c = result.checks || {};
   console.log('Ergebnis:');
-  console.log('  Version im Spiel:     ' + c.titleVersion + ' (package.json: ' + pkg.version + ')');
+  console.log('  Version im Spiel:     ' + c.titleVersion + ' (package.json: ' + pkg.version + (pkg.versionLabel ? ' ' + pkg.versionLabel : '') + ')');
   console.log('  Protokoll:            ' + c.protocol + '  ' + c.href);
   console.log('  Startbildschirm:      ' + c.screen + ' / Titel: ' + c.title);
   console.log('  Assets geladen:       ' + (c.assetsReady ? 'ja' : 'nein') + ' (NB.World: ' + (c.worldAssets ? 'ja' : 'nein') + ', NB.Game: ' + (c.hasGame ? 'ja' : 'nein') + ')');

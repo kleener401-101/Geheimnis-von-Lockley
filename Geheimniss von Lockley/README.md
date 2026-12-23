@@ -1,6 +1,6 @@
 # Geheimnis von Lockley
 
-Rundenbasiertes Pixel-Rollenspiel für den Browser: Erkunde die Grafschaft Lockley, fange Monster mit Fanggläsern und stelle dich Tiamat.
+Rundenbasiertes Pixel-Rollenspiel für den Browser: Erkunde die Grafschaft Lockley, stelle dein Monsterteam zusammen und stelle dich Tiamat.
 
 ## Starten
 
@@ -39,7 +39,7 @@ Danach wird `dist/public/` ausgeliefert (siehe `deploy.json`). Der Ordner `dist/
 │   ├── castle.js           Die vier Etagen von Schloss Duskcrown
 │   ├── night.js            Nachtwelt: Farben, viktorianische Bauten, Gaslaternen, Licht
 │   ├── townsfolk.js        Figuren der Stadtbevölkerung (Aussehen und Laufbilder)
-│   ├── battle.js           Kampfsystem, Runden, Fangen
+│   ├── battle.js           Kampfsystem, Runden, Mana
 │   └── cries.js            Monsterschreie (Web Audio)
 ├── styles/
 │   └── main.css            gesamtes Aussehen des Spiels
@@ -47,7 +47,7 @@ Danach wird `dist/public/` ausgeliefert (siehe `deploy.json`). Der Ordner `dist/
 │   ├── images/
 │   │   ├── monsters/       Monster-Sprites, je Art ein Ordner (z. B. eule/, tiamat/)
 │   │   ├── characters/     Spielfiguren (male/, female/)
-│   │   └── items/          Gegenstandsbilder (Fangglas, Heiltränke)
+│   │   └── items/          Gegenstandsbilder (Manaflaschen, Heiltränke)
 │   ├── audio/
 │   │   ├── music/          Musikstücke (WAV)
 │   │   └── cries/          Tier- und Monsteraufnahmen für die Schreie, dazu CREDITS.txt

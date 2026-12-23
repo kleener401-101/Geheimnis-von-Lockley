@@ -1,7 +1,7 @@
 /* Service Worker für „Geheimnis von Lockley“ (PWA, Offline-Betrieb).
  * Diese Datei wird von scripts/build-web.mjs aus scripts/sw.template.js erzeugt. Nicht von Hand ändern.
  */
-const VERSION = '1.0.0';
+const VERSION = '0.5.0';
 const CACHE_NAME = 'lockley-v' + VERSION;
 const PRECACHE = [
   "./",
@@ -171,9 +171,10 @@ const PRECACHE = [
   "assets/images/characters/male/walk-west-5.png",
   "assets/images/characters/male/walk-west-6.png",
   "assets/images/characters/male/walk-west-7.png",
-  "assets/images/items/fangglas.png",
+  "assets/images/items/grosse_manaflasche.png",
   "assets/images/items/grosser_heiltrank.png",
   "assets/images/items/kleiner_heiltrank.png",
+  "assets/images/items/manaflasche.png",
   "assets/images/monsters/archangel/attack-north-0.png",
   "assets/images/monsters/archangel/attack-north-1.png",
   "assets/images/monsters/archangel/attack-north-2.png",

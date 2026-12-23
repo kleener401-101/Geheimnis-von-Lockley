@@ -39,7 +39,7 @@
             <button id="music-mute-title" type="button" class="px-btn tiny ghost music-mute" aria-pressed="false" aria-label="Ton stumm">Stumm</button>
           </div>
           <div class="title-credit">made by Paul Beinersdorf</div>
-          <div class="title-version">Version <span class="js-version">v1.0.0</span></div>
+          <div class="title-version">Version <span class="js-version">v0.5.0 Beta</span></div>
         </div>
       </div>
     </section>
@@ -64,31 +64,14 @@
       <canvas id="character-canvas" width="960" height="540" aria-hidden="true"></canvas>
       <div class="starter-content char-content">
         <div class="starter-head">
-          <div class="title-kicker">Vor dem Erwählen des Nebelbands</div>
+          <div class="title-kicker">Der Ruf des Nebelbands</div>
           <h2>Wer betritt Lockley?</h2>
           <p>Wähle deinen Hauptcharakter. Mit dieser Figur läufst du durch Städte und Routen und stellst dich dem Herzriss.</p>
         </div>
         <div id="char-cards" class="char-cards" role="radiogroup" aria-label="Hauptcharakter"></div>
         <div class="starter-foot">
           <div id="char-hint" class="starter-hint" aria-live="polite">Wähle deinen Hauptcharakter aus.</div>
-          <button id="btn-char-next" class="px-btn primary" disabled>Weiter zur Monsterwahl ▸</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== STARTERWAHL ===== -->
-    <section id="starter-screen" class="screen" aria-label="Wähle dein erstes Monster">
-      <canvas id="starter-canvas" width="960" height="540" aria-hidden="true"></canvas>
-      <div class="starter-content">
-        <div class="starter-head">
-          <div class="title-kicker">Das Erwählen des Nebelbands</div>
-          <h2>Drei Wesen. Eines folgt dir.</h2>
-          <p>Zwischen den Trümmern des Wächtersteins hocken drei ausgehungerte Wesen aus fremden Welten. Sie fürchten dich nicht. Sie mustern dich nur.</p>
-        </div>
-        <div id="starter-cards" class="starter-cards" role="radiogroup" aria-label="Startmonster"></div>
-        <div class="starter-foot">
-          <div id="starter-hint" class="starter-hint">Wähle ein Monster aus.</div>
-          <button id="btn-starter-start" class="px-btn primary" disabled>Abenteuer beginnen</button>
+          <button id="btn-char-next" class="px-btn primary" disabled>Abenteuer beginnen ▸</button>
         </div>
       </div>
     </section>
@@ -148,13 +131,15 @@
             <div class="b-hud-head"><span id="b-foe-name" class="b-name"></span><span id="b-foe-lv" class="b-lv"></span></div>
             <div class="b-hud-row"><span id="b-foe-type" class="type-chip"></span><span id="b-foe-status" class="status-chip"></span></div>
             <div class="hp-track"><div id="b-foe-bar" class="hp-fill"></div></div>
-            <div class="b-hud-foot"><span id="b-foe-hp" class="b-hp"></span></div>
+            <div class="mp-track"><div id="b-foe-mpbar" class="mp-fill"></div></div>
+            <div class="b-hud-foot"><span id="b-foe-hp" class="b-hp"></span><span id="b-foe-mp" class="b-mp"></span></div>
           </div>
           <div id="b-ally-hud" class="b-hud b-hud-ally">
             <div class="b-hud-head"><span id="b-ally-name" class="b-name"></span><span id="b-ally-lv" class="b-lv"></span></div>
             <div class="b-hud-row"><span id="b-ally-type" class="type-chip"></span><span id="b-ally-status" class="status-chip"></span></div>
             <div class="hp-track"><div id="b-ally-bar" class="hp-fill"></div></div>
-            <div class="b-hud-foot"><span id="b-ally-hp" class="b-hp"></span><span id="b-ally-xp" class="b-xp"></span></div>
+            <div class="mp-track"><div id="b-ally-mpbar" class="mp-fill"></div></div>
+            <div class="b-hud-foot"><span id="b-ally-hp" class="b-hp"></span><span id="b-ally-mp" class="b-mp"></span><span id="b-ally-xp" class="b-xp"></span></div>
             <div class="xp-track"><div id="b-ally-xpbar" class="xp-fill"></div></div>
           </div>
         </div>

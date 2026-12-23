@@ -1,7 +1,7 @@
 name: Release bauen
 
-# Baut bei jedem Tag wie v1.0.0 (oder manuell gestartet) die Windows-App und die
-# Android-APK und hängt beide Dateien an das GitHub Release.
+# Baut bei jedem Tag wie v0.5.0 (oder manuell gestartet) die Windows-App und die
+# Android-APK und hängt beide Dateien an das GitHub Release (als Vorabversion).
 
 on:
   push:
@@ -62,12 +62,39 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Android-SDK-Pakete bereitstellen
+      # Die GitHub-Runner bringen das Android-SDK schon mit (ANDROID_HOME).
+      # Deshalb keine setup-android-Action und kein Paket "tools" mehr.
+      - name: Android-SDK bereitstellen (Lizenzen + fehlende Pakete)
+        shell: bash
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-37" "build-tools;37.0.0" > /dev/null 2>&1 || true
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK" ]; then
+            echo "Kein Android-SDK unter $SDK gefunden."
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+
+          SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          fi
+          echo "Android-SDK: $SDK"
+          echo "sdkmanager:  $SDKMANAGER"
+
+          # Lizenzen akzeptieren. "yes" wird beendet, sobald sdkmanager fertig ist,
+          # deshalb pipefail für diesen Befehl kurz aus.
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
+
+          # sdkmanager installiert nur Pakete, die wirklich fehlen.
+          # Ab API 37 gibt es Nebenversionen: das Paket heißt platforms;android-37.0.
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "build-tools;36.0.0"
+          test -f "$SDK/platforms/android-37.0/android.jar"
+          test -d "$SDK/build-tools/37.0.0"
+          test -d "$SDK/build-tools/36.0.0"
 
       - name: Abhängigkeiten installieren
         run: npm ci
@@ -75,17 +102,47 @@ jobs:
       - name: Web-Dateien bauen und nach Android kopieren
         run: npm run android:sync
 
-      - name: APK bauen
+      - name: Offline-Dateien prüfen (Spiel + Musik in der App)
+        shell: bash
+        run: |
+          set -euo pipefail
+          WEB="android/app/src/main/assets/public"
+          test -f "$WEB/index.html"
+          test -f "$WEB/js/game.js"
+          test -f "$WEB/styles/main.css"
+          test -f "$WEB/assets/audio/music/hauptmenue.wav"
+          test -f "$WEB/assets/audio/music/nebelhain.mp3"
+          test -f "$WEB/assets/audio/music/kampf.wav"
+          COUNT=$(find "$WEB" -type f | wc -l)
+          SIZE_MB=$(du -sm "$WEB" | cut -f1)
+          echo "Web-Dateien in der App: $COUNT Dateien, ${SIZE_MB} MB"
+          test "$COUNT" -gt 1000
+          test "$SIZE_MB" -gt 80
+
+      - name: APK bauen (Gradle, ohne Internet)
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleDebug --no-daemon --stacktrace --console=plain
 
-      - name: APK umbenennen
+      - name: APK prüfen und umbenennen
+        shell: bash
         run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK"
+          # Prüfen, dass alle Spieldateien und die Musik wirklich in der APK stecken.
+          unzip -l "$APK" > apk-inhalt.txt
+          grep -q "assets/public/index.html" apk-inhalt.txt
+          grep -q "assets/public/js/game.js" apk-inhalt.txt
+          grep -q "assets/public/styles/main.css" apk-inhalt.txt
+          grep -q "assets/public/assets/audio/music/hauptmenue.wav" apk-inhalt.txt
+          grep -q "assets/public/assets/audio/music/nebelhain.mp3" apk-inhalt.txt
+          grep -q "assets/public/assets/audio/music/kampf.wav" apk-inhalt.txt
+          rm -f apk-inhalt.txt
           VERSION=$(node -p "require('./package.json').version")
           mkdir -p release
-          cp android/app/build/outputs/apk/debug/app-debug.apk "release/Geheimnis-von-Lockley-${VERSION}-android.apk"
+          cp "$APK" "release/Geheimnis-von-Lockley-${VERSION}-android.apk"
           ls -la release
 
       - name: APK als Artifact hochladen
@@ -112,11 +169,12 @@ jobs:
         with:
           name: Geheimnis von Lockley ${{ github.ref_name }}
           generate_release_notes: true
+          prerelease: true
           body: |
-            Automatisch gebaut aus dem Tag `${{ github.ref_name }}`.
+            Vorabversion (Beta) – automatisch gebaut aus dem Tag `${{ github.ref_name }}`.
 
             - **Windows:** `Geheimnis-von-Lockley-…-win-portable.exe` – einfach doppelklicken, keine Installation und kein Internet nötig.
-            - **Android:** `Geheimnis-von-Lockley-…-android.apk` – aufs Handy kopieren, antippen und die Installation aus unbekannten Quellen erlauben.
+            - **Android:** `Geheimnis-von-Lockley-…-android.apk` – aufs Handy kopieren, antippen und die Installation aus unbekannten Quellen erlauben. Das ganze Spiel inklusive Musik ist in der APK enthalten, sie läuft ohne Internet.
           files: |
             artifacts/*.exe
             artifacts/*.apk
