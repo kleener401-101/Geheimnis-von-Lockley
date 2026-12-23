@@ -59,11 +59,23 @@
   const frameCache = {}, urlCache = {};
 
   /* ---------- Bild-Monster: Bilder und Animationen aus assets/images/monsters/<art> ---------- */
-  // Jede Art hat eine 9-Bilder-Ruheanimation und eine Angriffsanimation
-  // (Süden = Vorderseite/Gegner, Norden = Rückseite/eigenes Monster). Die Seeschlange nutzt ihre eine Animation für alles,
-  // Tiamat, Ugin und Wald Bär haben längere Angriffsanimationen mit unterschiedlich vielen Bildern je Ansicht.
-  // Standard-Bildsatz: idle-<ansicht>-<nr>.png, attack-<ansicht>-<nr>.png
+  // Jede Art hat eine Ruheanimation (idle-<ansicht>-<nr>.png) und meist eine normale Angriffsanimation (attack-<ansicht>-<nr>.png).
+  // Zusatzanimationen stehen unter anims: Name -> Bilderzahl je Ansicht; die Dateien heißen <name>-<ansicht>-<nr>.png
+  // (oder werden über file() bestimmt). Optionale Dateien: fehlt eine, wird nur diese Animation ausgelassen.
+  //   phys  = Spezialangriff (physisch)   magic = Spezialangriff (magisch)   atk = Angriff, wenn er anders heißt (starter2, Evolutionsstufen)
+  //   hit   = Treffer   faint = besiegt   walk = Laufen auf der Weltkarte (4 Richtungen)   evolve = Evolutionsübergang (Vorderseite)
+  // Ansichten: south = Vorderseite (Gegner, Menüs, Starterwahl), north = Rückseite (eigenes Monster im Kampf), east/west = Laufen zur Seite.
+  const DIRS4 = ['south', 'north', 'east', 'west'];
   const imgDef = (id, opt) => Object.assign({ dir: 'assets/images/monsters/' + id + '/', idleFrames: 9, idle: (v, i) => 'idle-' + v + '-' + i + '.png', atk: (v, i) => 'attack-' + v + '-' + i + '.png', atkFrames: { south: 9, north: 9 } }, opt || {});
+  // Evolutionsstufen aus je einem PixelLab-Bild: Vorderseite (süd) mit Ruhe, Angriff, Treffer und Besiegt; die Rückansicht nutzt dieselben Bilder.
+  const staticEvolutionDef = (id, hitFrames) => imgDef(id, {
+    idleFrames: 9, idle: (v, i) => 'idle-south-' + i + '.png', atk: null, atkFrames: { south: 0, north: 0 },
+    anims: {
+      atk: { south: 9, north: 9, file: (v, i) => 'atk-south-' + i + '.png' },
+      hit: { south: hitFrames || 9, north: hitFrames || 9, file: (v, i) => 'hit-south-' + i + '.png' },
+      faint: { south: 9, north: 9, file: (v, i) => 'faint-south-' + i + '.png' }
+    }
+  });
   const IMG_DEFS = {
     seeschlange: imgDef('seeschlange', { idle: (v, i) => 'anim-' + v + '-' + i + '.png', atk: null }),
     zerberus: imgDef('zerberus'),
@@ -90,63 +102,152 @@
     regenbogen: imgDef('regenbogen'),
     rotdrache: imgDef('rotdrache'),
     sternstaub: imgDef('sternstaub'),
-    // 0.6.0: Starter Drache (nur Angriff nach Norden), Starter Drache 2. Entwicklung (17 Ruhebilder, kein Angriff)
-    // und die fünf statischen Evolutionsbilder aus PixelLab.
-    drache: imgDef('drache', { atkFrames: { south: 0, north: 9 } }),
-    starter2: imgDef('starter2', { idleFrames: 17, atk: null, atkFrames: { south: 0, north: 0 } }),
-    auroradrache: imgDef('auroradrache', { idleFrames: 1, idle: () => 'static.png', atk: null, atkFrames: { south: 0, north: 0 } }),
-    knochendrache: imgDef('knochendrache', { idleFrames: 1, idle: () => 'static.png', atk: null, atkFrames: { south: 0, north: 0 } }),
-    todesdrache: imgDef('todesdrache', { idleFrames: 1, idle: () => 'static.png', atk: null, atkFrames: { south: 0, north: 0 } }),
-    sturmdrache: imgDef('sturmdrache', { idleFrames: 1, idle: () => 'static.png', atk: null, atkFrames: { south: 0, north: 0 } }),
-    gewitterdrache: imgDef('gewitterdrache', { idleFrames: 1, idle: () => 'static.png', atk: null, atkFrames: { south: 0, north: 0 } })
+    // 0.7.0: Beide Starter-Drachen mit vollem Animationssatz (Ruhe, Laufen, Angriff, Spezialangriffe physisch/magisch, Treffer, Besiegt, Evolution)
+    // und die fünf Evolutionsstufen mit Ruhe, Angriff, Treffer und Besiegt (Vorderseite; PixelLab-Animationen).
+    drache: imgDef('drache', {
+      atkFrames: { south: 0, north: 9 },
+      anims: { phys: { north: 9 }, magic: { north: 9 }, hit: { north: 7 }, faint: { north: 9 }, evolve: { south: 9 }, walk: { south: 8, north: 8, east: 8, west: 8 } },
+      rot: { east: 'rot-east.png', west: 'rot-west.png' }
+    }),
+    starter2: imgDef('starter2', {
+      atk: (v, i) => 'atk-' + v + '-' + i + '.png', atkFrames: { south: 0, north: 9 },
+      anims: { phys: { north: 9 }, magic: { north: 9 }, hit: { north: 7 }, faint: { north: 9 }, evolve: { south: 9 }, walk: { south: 17, north: 17, east: 17, west: 17 } },
+      rot: { east: 'rot-east.png', west: 'rot-west.png' }
+    }),
+    auroradrache: staticEvolutionDef('auroradrache'),
+    knochendrache: staticEvolutionDef('knochendrache', 7),
+    todesdrache: staticEvolutionDef('todesdrache'),
+    sturmdrache: staticEvolutionDef('sturmdrache'),
+    gewitterdrache: staticEvolutionDef('gewitterdrache')
   };
   const IMG = {};
   (function loadImgSpecies() {
-    // Jeder Satz wird zugeschnitten, sobald seine eigenen Bilder geladen sind (Süden zuerst für Titel, Karten, HUD).
+    // Jeder Satz wird zugeschnitten, sobald alle Bilder einer Ansicht geladen sind (Süden zuerst für Titel, Karten, HUD).
     for (const id of Object.keys(IMG_DEFS)) {
-      const def = IMG_DEFS[id], st = { idle: { south: [], north: [] }, atk: { south: [], north: [] }, sq: {}, urls: {}, fail: false };
+      const def = IMG_DEFS[id], st = { idle: { south: [], north: [] }, atk: { south: [], north: [] }, parts: {}, anims: {}, rot: {}, broken: {}, sq: {}, urls: {}, fail: false };
       IMG[id] = st;
-      const add = (list, idx, file, view) => {
-        const im = new Image();
-        im.onload = () => { if (!st.fail && !st.sq[view]) imgView(id, view); };
-        im.onerror = () => { if (!st.fail) { st.fail = true; if (window.console) console.warn(id + ': Bild ' + file + ' fehlt – Ersatzzeichnung wird genutzt.'); } };
-        im.src = def.dir + file; list[idx] = im;
+      const ensure = (anim, view) => { if (!st.parts[anim]) st.parts[anim] = {}; if (!st.parts[anim][view]) st.parts[anim][view] = []; return st.parts[anim][view]; };
+      const add = (anim, view, idx, file, optional) => {
+        const rec = { im: new Image(), ok: false, done: false };
+        rec.im.onload = () => { rec.ok = true; rec.done = true; onPartLoaded(id, view); };
+        rec.im.onerror = () => {
+          rec.done = true;
+          if (optional) { st.broken[anim + '|' + view] = true; onPartLoaded(id, view); }
+          else if (!st.fail) { st.fail = true; if (window.console) console.warn(id + ': Bild ' + file + ' fehlt – Ersatzzeichnung wird genutzt.'); }
+        };
+        rec.im.src = def.dir + file; ensure(anim, view)[idx] = rec;
       };
       for (let i = 0; i < def.idleFrames; i++) {
-        add(st.idle.south, i, def.idle('south', i), 'south'); add(st.idle.north, i, def.idle('north', i), 'north');
+        add('idle', 'south', i, def.idle('south', i), false); add('idle', 'north', i, def.idle('north', i), false);
       }
-      if (def.atk) for (const v of ['south', 'north']) for (let i = 0; i < def.atkFrames[v]; i++) add(st.atk[v], i, def.atk(v, i), v);
+      if (def.atk) for (const v of ['south', 'north']) for (let i = 0; i < def.atkFrames[v]; i++) add('atk', v, i, def.atk(v, i), false);
+      // Zusatzanimationen: optionale Dateien, fehlende Bilder lassen nur diese eine Animation entfallen.
+      const anims = def.anims || {};
+      for (const name of Object.keys(anims)) {
+        const spec = anims[name];
+        for (const v of DIRS4) {
+          const n = spec[v] || 0;
+          for (let i = 0; i < n; i++) add(name, v, i, spec.file ? spec.file(v, i) : name + '-' + v + '-' + i + '.png', true);
+        }
+      }
+      if (def.rot) for (const d of Object.keys(def.rot)) {
+        const im = new Image(); im.onload = () => { st.rot[d + 'Ok'] = true; }; im.src = def.dir + def.rot[d]; st.rot[d] = im;
+      }
+      st.idle = { south: ensure('idle', 'south'), north: ensure('idle', 'north') };
+      st.atk = { south: ensure('atk', 'south'), north: ensure('atk', 'north') };
     }
   })();
-  // Angriffsanimation: je Bild 48 ms; die Dauer hängt von der Anzahl der Angriffsbilder der Ansicht ab (Süden = Gegner, Norden = eigener Partner).
+  function onPartLoaded(id, view) {
+    const st = IMG[id];
+    if (!st || st.fail || st.sq[view]) return;
+    imgView(id, view);
+  }
   Art.IMG_ATTACK_FRAME_MS = 48;
-  Art.attackMs = function (id, back) { const def = IMG_DEFS[id], n = (def && def.atkFrames && def.atkFrames[back ? 'north' : 'south']) || 9; return n * Art.IMG_ATTACK_FRAME_MS; };
-  Art.hasAttackAnim = (id) => !!(IMG_DEFS[id] && IMG_DEFS[id].atk && IMG[id] && !IMG[id].fail);
+  // Bilddauer der Zusatzanimationen in ms (Ruhe 140 ms, Angriffe 48 ms)
+  const ANIM_FRAME_MS = { hit: 85, faint: 110, evolve: 125, walk: 95 };
+  function animMs(anim) { return anim === 'idle' ? 140 : (anim === 'atk' || anim === 'phys' || anim === 'magic') ? Art.IMG_ATTACK_FRAME_MS : (ANIM_FRAME_MS[anim] || 100); }
+  // Informationen zu einer Animation in einer Ansicht ('south' = Vorderseite, 'north' = Rückseite): { frames, ms, list } oder null.
+  Art.animInfo = function (id, view, anim) {
+    const sq = sqOf(id, view); if (!sq) return null;
+    const list = pickList(sq, anim); if (!list || !list.length) return null;
+    return { frames: list.length, ms: list.length * animMs(anim), list };
+  };
+  // Bildindex einer Animation zur verstrichenen Zeit (ms), am Ende auf dem letzten Bild.
+  Art.animFrame = function (id, view, anim, elapsed) {
+    const info = Art.animInfo(id, view, anim); if (!info) return 0;
+    return Math.max(0, Math.min(info.frames - 1, Math.floor(Math.max(0, elapsed) / (info.ms / info.frames))));
+  };
+  Art.animMs = (id, view, anim) => { const i = Art.animInfo(id, view, anim); return i ? i.ms : 0; };
+  // Angriffsanimation: kind = 'atk' (normaler Angriff) | 'phys' | 'magic' (Spezialangriffe). Ohne eigene Animation greift die normale Angriffsanimation.
+  Art.attackAnim = (id, back, kind) => Art.animInfo(id, back ? 'north' : 'south', kind || 'atk');
+  Art.hasAttackAnim = (id, back, kind) => !!Art.attackAnim(id, back, kind);
+  Art.attackMs = (id, back, kind) => { const a = Art.attackAnim(id, back, kind); return a ? a.ms : 0; };
   // Bildindex der Angriffsanimation zur verstrichenen Zeit (0..n-1), am Ende auf dem letzten Bild.
-  Art.attackIndex = function (id, elapsed, back) { const def = IMG_DEFS[id], n = (def && def.atkFrames && def.atkFrames[back ? 'north' : 'south']) || 9; return Math.max(0, Math.min(n - 1, Math.floor(elapsed / Art.IMG_ATTACK_FRAME_MS))); };
-  // Schneidet alle Bilder einer Ansicht (Ruhe + Angriff) auf eine gemeinsame quadratische Fläche zu (320x320, ohne Glättung),
-  // damit das Monster beim Wechsel zwischen Ruhe- und Angriffsanimation nicht springt.
-  function imgView(id, view) {
-    const def = IMG_DEFS[id], st = IMG[id];
-    if (!def || !st || st.fail) return null;
-    if (st.sq[view]) return st.sq[view];
-    const lists = def.atk ? [st.idle[view], st.atk[view]].filter((l) => l.length) : [st.idle[view]];
-    if (!lists.every((l) => l.length && l.every((im) => im.complete && im.naturalWidth))) return null;
+  Art.attackIndex = function (id, elapsed, back, kind) {
+    const a = Art.attackAnim(id, back, kind), n = a ? a.frames : 1, fms = a ? a.ms / a.frames : Art.IMG_ATTACK_FRAME_MS;
+    return Math.max(0, Math.min(n - 1, Math.floor(Math.max(0, elapsed) / fms)));
+  };
+  Art.hitMs = (id, back) => Art.animMs(id, back ? 'north' : 'south', 'hit');
+  Art.faintMs = (id, back) => Art.animMs(id, back ? 'north' : 'south', 'faint');
+  Art.evolveMs = (id) => Art.animMs(id, 'south', 'evolve');
+  // Zugeschnittene Bilder einer Ansicht; fehlt eine Ansicht (z.B. Osten bei Arten ohne Laufbilder), wird die Vorderseite genutzt.
+  function sqOf(id, view) {
+    const st = IMG[id];
+    if (!IMG_DEFS[id] || !st || st.fail) return null;
+    let sq = imgView(id, view);
+    if (!sq && view !== 'south') sq = imgView(id, 'south');
+    return sq;
+  }
+  // Bildliste einer Animation innerhalb einer Ansicht (mit Rückfall auf die normale Angriffsanimation).
+  function pickList(sq, anim) {
+    if (!sq) return null;
+    if (anim === 'idle') return (sq.idle && sq.idle.length) ? sq.idle : null;
+    if (anim === 'atk') return sq.atk || sq.anims.atk || null;
+    if (anim === 'phys' || anim === 'magic') return sq.anims[anim] || sq.atk || sq.anims.atk || null;
+    return sq.anims[anim] || null;
+  }
+  // Grenzen aller nicht-transparenten Pixel einer Bildliste
+  function boundsOf(lists) {
     let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
-    for (const l of lists) for (const im of l) {
-      const c = mk(im.naturalWidth, im.naturalHeight), cx = c.getContext('2d'); cx.drawImage(im, 0, 0);
+    for (const recs of lists) for (const rec of recs) {
+      const im = rec.im, c = mk(im.naturalWidth, im.naturalHeight), cx = c.getContext('2d'); cx.drawImage(im, 0, 0);
       const d = cx.getImageData(0, 0, c.width, c.height).data;
       for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     }
-    const w = Math.max(1, x1 - x0 + 1), h = Math.max(1, y1 - y0 + 1), side = Math.max(w, h), srcSide = side + Math.round(side * 0.09);
-    const sx = Math.round((x0 + x1 + 1 - srcSide) / 2), sy = Math.round((y0 + y1 + 1 - srcSide) / 2);
-    const cut = (l) => l.map((im) => {
-      const tmp = mk(srcSide, srcSide), tx = tmp.getContext('2d'); tx.drawImage(im, -sx, -sy);
+    return x1 < 0 ? null : { x0, y0, x1, y1 };
+  }
+  // Schneidet eine Bildliste auf eine gemeinsame quadratische Fläche zu (320x320, ohne Glättung),
+  // damit das Monster beim Wechsel zwischen den Animationen nicht springt.
+  function cropList(recs, b) {
+    const w = Math.max(1, b.x1 - b.x0 + 1), h = Math.max(1, b.y1 - b.y0 + 1), side = Math.max(w, h), srcSide = side + Math.round(side * 0.09);
+    const sx = Math.round((b.x0 + b.x1 + 1 - srcSide) / 2), sy = Math.round((b.y0 + b.y1 + 1 - srcSide) / 2);
+    return recs.map((rec) => {
+      const tmp = mk(srcSide, srcSide), tx = tmp.getContext('2d'); tx.imageSmoothingEnabled = false; tx.drawImage(rec.im, -sx, -sy);
       const c = mk(SPECIES_SIZE, SPECIES_SIZE), cx = c.getContext('2d');
       cx.imageSmoothingEnabled = false; cx.drawImage(tmp, 0, 0, srcSide, srcSide, 0, 0, SPECIES_SIZE, SPECIES_SIZE);
       return c;
     });
-    const out = { idle: cut(st.idle[view]), atk: def.atk && st.atk[view].length ? cut(st.atk[view]) : null };
+  }
+  // Schneidet alle Bilder einer Ansicht (Ruhe + Angriff + Zusatzanimationen) auf eine gemeinsame quadratische Fläche zu (320x320).
+  // Die Evolutionsanimation bekommt einen eigenen Zuschnitt, damit ihre Leuchteffekte die Körpergröße der übrigen Animationen nicht verkleinern.
+  function imgView(id, view) {
+    const def = IMG_DEFS[id], st = IMG[id];
+    if (!def || !st || st.fail) return null;
+    if (st.sq[view]) return st.sq[view];
+    const body = [], evo = [];
+    for (const name of Object.keys(st.parts)) {
+      const recs = st.parts[name][view];
+      if (!recs || !recs.length) continue;
+      if (recs.some((r) => !r.done)) return null; // noch nicht alles geladen
+      if (st.broken[name + '|' + view] || recs.some((r) => !r.ok)) { st.broken[name + '|' + view] = true; continue; } // optionale Animation unvollständig -> auslassen
+      (name === 'evolve' ? evo : body).push([name, recs]);
+    }
+    const out = { idle: null, atk: null, anims: {} };
+    const put = (name, frames) => { if (name === 'idle' || name === 'atk') out[name] = frames; else out.anims[name] = frames; };
+    const base = body.length ? boundsOf(body.map((x) => x[1])) : null;
+    if (base) for (const [name, recs] of body) put(name, cropList(recs, base));
+    if (evo.length) { const eb = boundsOf(evo.map((x) => x[1])); if (eb) for (const [name, recs] of evo) put(name, cropList(recs, eb)); }
+    if (!out.idle && !out.atk && !Object.keys(out.anims).length) return null;
     st.sq[view] = out; return out;
   }
   // Ersatzzeichnung, falls einmal Bilder fehlen: schlichter Schattenumriss mit zwei Augen (2 Bilder)
@@ -165,7 +266,11 @@
   }
   Art.speciesFrames = function (id) {
     const st = IMG[id];
-    if (IMG_DEFS[id] && st && !st.fail) return (st.sq.south && st.sq.south.idle) || st.idle.south;
+    if (IMG_DEFS[id] && st && !st.fail) {
+      const sq = imgView(id, 'south');
+      if (sq && sq.idle) return sq.idle;
+      return st.idle.south.map((r) => r.im);
+    }
     return placeholderFrames(id);
   };
   Art.frameCount = (id) => Art.speciesFrames(id).length;
@@ -181,8 +286,8 @@
   Art.speciesURL = function (id, frame) {
     const def = IMG_DEFS[id], st = IMG[id];
     if (def && st && !st.fail) {
-      const sq = imgView(id, 'south'), src = (sq && sq.idle) || st.idle.south, n = src.length, i = ((Math.floor(frame) % n) + n) % n;
-      if (!sq) return def.dir + def.idle('south', i);
+      const sq = imgView(id, 'south'), src = (sq && sq.idle) || st.idle.south, n = src.length || 1, i = ((Math.floor(frame) % n) + n) % n;
+      if (!sq || !sq.idle) return def.dir + def.idle('south', i);
       if (!st.urls[i]) st.urls[i] = sq.idle[i].toDataURL('image/png');
       return st.urls[i];
     }
@@ -190,19 +295,47 @@
     if (!urlCache[k]) urlCache[k] = Art.speciesFrame(id, frame).toDataURL('image/png');
     return urlCache[k];
   };
-  // Zeichnet ein Monster mit der Zielgroesse size (logische Pixel: Kampf 160, Boss 80, Ugin 72).
-  // back = true zeichnet die Rückansicht (Norden); attack = true die Angriffsanimation, falls die Art eine hat.
-  Art.drawSpecies = function (ctx, id, frame, x, y, size, back, attack) {
+  // Zeichnet ein Monster mit der Animation anim ('idle', 'atk', 'phys', 'magic', 'hit', 'faint', 'walk', 'evolve') und Bildnummer frame.
+  // back = true zeichnet die Rückansicht (Norden), sonst die Vorderseite (Süden).
+  Art.drawSpeciesAnim = function (ctx, id, anim, frame, x, y, size, back) {
     ctx.imageSmoothingEnabled = false;
     const px = Math.round(size), st = IMG[id];
     if (IMG_DEFS[id] && st && !st.fail) {
-      const sq = imgView(id, back ? 'north' : 'south');
-      if (!sq) return;
-      const list = (attack && sq.atk) ? sq.atk : sq.idle, n = list.length, i = ((Math.floor(frame) % n) + n) % n;
+      const sq = sqOf(id, back ? 'north' : 'south'); if (!sq) return;
+      const list = pickList(sq, anim) || sq.idle || (sqOf(id, 'south') || {}).idle; if (!list || !list.length) return;
+      const n = list.length, i = ((Math.floor(frame) % n) + n) % n;
       ctx.drawImage(list[i], Math.round(x), Math.round(y), px, px);
       return;
     }
     ctx.drawImage(Art.speciesFrame(id, frame), Math.round(x), Math.round(y), px, px);
+  };
+  // Ältere Schnittstelle: attack = true zeigt die normale Angriffsanimation, sonst die Ruheanimation.
+  Art.drawSpecies = function (ctx, id, frame, x, y, size, back, attack) {
+    Art.drawSpeciesAnim(ctx, id, attack ? 'atk' : 'idle', frame, x, y, size, back);
+  };
+  // Begleitdrache auf der Weltkarte: moving = true zeigt den Laufzyklus (walk-<richtung>-<nr>.png), sonst das Standbild
+  // (Seitenansicht rot-<richtung>.png, sonst Ruheanimation). Füße unten mittig auf der Kachel (sx+8, sy+18).
+  Art.drawFollower = function (ctx, id, dir, moving, walkDist, t, sx, sy, size) {
+    ctx.imageSmoothingEnabled = false;
+    const st = IMG[id], px = Math.round(size);
+    if (!IMG_DEFS[id] || !st || st.fail) return false;
+    const dk = DIRS4.indexOf(dir) >= 0 ? dir : 'south';
+    if (moving) {
+      const sqd = imgView(id, dk), walk = sqd && sqd.anims.walk;
+      if (walk && walk.length) {
+        const n = walk.length, idx = ((Math.floor((walkDist || 0) * n / 16) % n) + n) % n;
+        ctx.drawImage(walk[idx], Math.round(sx + 8 - px / 2), Math.round(sy + 18 - px), px, px);
+        return true;
+      }
+    } else if ((dk === 'east' || dk === 'west') && st.rot[dk + 'Ok']) {
+      const im = st.rot[dk], dh = px, dw = Math.max(1, Math.round(px * im.naturalWidth / Math.max(1, im.naturalHeight)));
+      ctx.drawImage(im, Math.round(sx + 8 - dw / 2), Math.round(sy + 18 - dh), dw, dh);
+      return true;
+    }
+    const sq = sqOf(id, dk), idle = sq && sq.idle; if (!idle || !idle.length) return false;
+    const n = idle.length, idx = n > 2 ? Math.floor(t / 140) % n : Math.floor(t / 380) % 2;
+    ctx.drawImage(idle[idx], Math.round(sx + 8 - px / 2), Math.round(sy + 18 - px), px, px);
+    return true;
   };
 
   /* ===== KACHELN ===== */

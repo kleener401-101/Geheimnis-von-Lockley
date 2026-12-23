@@ -180,6 +180,241 @@
       ['ghostmoan1.wav', 0.15, 0.85, 0.82, 2.2, { lp: 3000, att: 0.08 }],
       ['curse.ogg', 0.8, 0.7, 0.56, 1.4, { s: 0.2 }],
       ['shriek1.ogg', 1.3, 0.8, 0.36, 1.0]
+    ] },
+    /* ===== 0.7.0: Eigene Schreie für die Starter-Drachen und die fünf Evolutionsstufen (Freesound CC0, Dateien fs-*.ogg) ===== */
+    /* Starter Drache: kleiner, heller Baby-Drachenruf mit kurzem Funkeln */
+    drache: { fx: { rev: 0.16, revLen: 1.2, drive: 0.18, lp: 5200, gain: 1.1 }, lay: [
+      ['fs-drache-roar.ogg', 0, 1.32, 0.9, 0.95, { s: 0.05, hp: 220, lp: 5200, re: 1.12, fo: 0.3 }],
+      ['fs-drache-growl-short.ogg', 0.16, 1.45, 0.55, 0.7, { s: 0.02, hp: 300, att: 0.04 }],
+      ['fs-twinkle.ogg', 0.3, 1.5, 0.16, 0.6, { lp: 6000 }]
+    ] },
+    /* Starter Drache 2. Entwicklung: dunklerer, kräftigerer Drachenruf */
+    starter2: { fx: { rev: 0.2, revLen: 1.4, drive: 0.3, lp: 4200, gain: 1.08, sub: [50, 0.18, 0.9] }, lay: [
+      ['fs-drache-growl-intimidating.ogg', 0, 1.02, 0.9, 1.35, { s: 0.1, lp: 4400, fo: 0.4 }],
+      ['fs-drache-roar-slow.ogg', 0.22, 0.92, 0.62, 1.5, { s: 0.05, lp: 3600, att: 0.08 }],
+      ['fs-beast-growl1.ogg', 0.5, 0.78, 0.34, 1.0, { s: 0.1, lp: 2600 }]
+    ] },
+    /* Sturmdrache: schneller Ruf mit elektrischem Knacken */
+    sturmdrache: { fx: { rev: 0.14, revLen: 1.1, drive: 0.34, lp: 5600, gain: 1.06 }, lay: [
+      ['fs-beast-growl9.ogg', 0, 1.25, 0.85, 0.95, { s: 0.05, hp: 200, lp: 5200, re: 1.3 }],
+      ['fs-electric-combo.ogg', 0.05, 1.1, 0.55, 1.0, { s: 0.0, hp: 400 }],
+      ['fs-short-circuit.ogg', 0.3, 1.3, 0.34, 0.8, { s: 0.1, hp: 500 }],
+      ['fs-beast-growl8.ogg', 0.42, 1.18, 0.42, 0.7, { s: 0.1, lp: 4200 }]
+    ] },
+    /* Gewitterdrache: mächtiges Drachenbrüllen über rollendem Donner */
+    gewitterdrache: { fx: { rev: 0.26, revLen: 1.8, drive: 0.34, lp: 4200, gain: 1.06, sub: [44, 0.28, 1.5] }, lay: [
+      ['fs-dragon-roar1.ogg', 0, 0.86, 0.85, 1.8, { s: 0.2, lp: 4200, att: 0.06, fo: 0.5 }],
+      ['fs-thunder5.ogg', 0.05, 0.9, 0.5, 1.7, { s: 0.2, lp: 3600, att: 0.02, fo: 0.6 }],
+      ['fs-dragon-roar-frasbr.ogg', 0.5, 0.82, 0.42, 1.5, { s: 0.4, lp: 3200 }]
+    ] },
+    /* Knochendrache: rasselnde Knochen, hohles Ächzen und ein kalter Geisterhauch */
+    knochendrache: { fx: { rev: 0.32, revLen: 1.8, drive: 0.24, lp: 4800, gain: 1.04 }, lay: [
+      ['fs-rattling-bones.ogg', 0, 0.95, 0.85, 1.2, { s: 0.1, hp: 250, lp: 5200 }],
+      ['fs-skeleton-gasp.ogg', 0.1, 0.92, 0.8, 1.3, { s: 0.05, lp: 4200 }],
+      ['fs-beast-growl8.ogg', 0.3, 1.15, 0.45, 0.85, { s: 0.1, lp: 3600, re: 0.9 }],
+      ['fs-rattling-bones.ogg', 0.75, 1.2, 0.5, 0.7, { s: 1.2, hp: 350 }]
+    ] },
+    /* Todesdrache: todbringendes Ausatmen, dunkles Grollen und ein Fluch-Streicher */
+    todesdrache: { fx: { rev: 0.36, revLen: 2.0, drive: 0.4, lp: 3200, gain: 1.06, sub: [40, 0.3, 1.6] }, lay: [
+      ['fs-drache-dying-breath.ogg', 0, 0.8, 0.88, 1.7, { s: 0.2, lp: 3200, att: 0.08, fo: 0.5 }],
+      ['fs-drache-growl-ominous.ogg', 0.25, 0.72, 0.62, 1.7, { s: 0.4, lp: 2600 }],
+      ['fs-dark-stinger.ogg', 0.85, 0.9, 0.42, 1.0, { s: 0.05, lp: 4200 }]
+    ] },
+    /* Auroradrache: schimmernder, heller Gesang mit Glocken und funkelndem Licht */
+    auroradrache: { fx: { rev: 0.36, revLen: 2.2, drive: 0.1, lp: 7200, gain: 1.02 }, lay: [
+      ['fs-drache-sing.ogg', 0, 1.0, 0.8, 1.9, { s: 0.1, lp: 7000, att: 0.1, fo: 0.6 }],
+      ['fs-holy-light.ogg', 0.15, 1.0, 0.5, 2.2, { s: 0.2, lp: 6000, att: 0.25, fo: 0.8 }],
+      ['fs-shine-chime.ogg', 0.55, 1.0, 0.42, 1.4, { s: 0.1 }],
+      ['fs-beast-growl9.ogg', 0.3, 1.55, 0.24, 0.8, { s: 0.05, hp: 400, lp: 5200 }]
+    ] },
+
+    /* ===== 0.7.0: Aktions-Klänge je Art =====
+       Werden über Cries.playEvent(art, 'atk' | 'phys' | 'magic' | 'hit' | 'faint') gespielt; '*#evolve' ist der gemeinsame Evolutionseffekt.
+       atk = normaler Angriff (Biss/Klaue/Feuer), phys = Spezialangriff physisch, magic = Spezialangriff magisch. */
+    'drache#atk': { fx: { drive: 0.2, lp: 6000, gain: 1.15 }, lay: [
+      ['fs-jaw-snap.ogg', 0, 1.05, 0.95, 0.42, { hp: 250 }],
+      ['fs-drache-growl-short.ogg', 0.02, 1.4, 0.4, 0.35, { s: 0, hp: 400, fo: 0.2 }]
+    ] },
+    'drache#phys': { fx: { drive: 0.28, lp: 5200, gain: 1.12 }, lay: [
+      ['fs-swipe-whoosh.ogg', 0, 1.15, 0.6, 0.3, { hp: 300, att: 0.02 }],
+      ['fs-claw-rip.ogg', 0.1, 1.25, 0.82, 0.75, { s: 0.15, hp: 200, lp: 5200 }],
+      ['fs-jaw-snap.ogg', 0.22, 1.0, 0.7, 0.4, { s: 0.02, hp: 250 }]
+    ] },
+    'drache#magic': { fx: { rev: 0.16, revLen: 1.0, drive: 0.12, lp: 6400, gain: 1.1 }, lay: [
+      ['fs-magic-spell.ogg', 0, 1.05, 0.6, 1.1, { hp: 250, lp: 6400 }],
+      ['fs-fire-whoosh.ogg', 0.12, 1.35, 0.62, 0.8, { hp: 200, lp: 5200 }],
+      ['fs-magic-blast.ogg', 0.2, 1.35, 0.5, 0.95, { s: 0.3, hp: 300 }]
+    ] },
+    'drache#hit': { fx: { drive: 0.25, lp: 4800, gain: 1.2 }, lay: [
+      ['fs-hit5.ogg', 0, 1.12, 0.95, 0.3, { hp: 120 }],
+      ['fs-drache-growl-short.ogg', 0.04, 1.5, 0.5, 0.35, { s: 0, hp: 350, re: 1.2, fo: 0.2 }]
+    ] },
+    'drache#faint': { fx: { rev: 0.14, revLen: 1.1, drive: 0.16, lp: 4200, gain: 1.08 }, lay: [
+      ['fs-drache-growl-tired.ogg', 0, 1.2, 0.85, 1.1, { s: 0.05, lp: 4200, re: 0.8, fo: 0.45 }],
+      ['fs-hit6.ogg', 0.55, 0.72, 0.72, 0.5, { lp: 1400 }],
+      ['fs-drache-growl-tired.ogg', 0.7, 0.85, 0.45, 0.9, { s: 0.3, lp: 2600, re: 0.7 }]
+    ] },
+    'starter2#atk': { fx: { drive: 0.26, lp: 5600, gain: 1.15 }, lay: [
+      ['fs-jaw-snap.ogg', 0, 0.88, 0.9, 0.45, { hp: 150 }],
+      ['fs-claw-rip.ogg', 0.08, 1.1, 0.78, 0.7, { s: 0.25, hp: 200, lp: 5200 }],
+      ['fs-beast-growl1.ogg', 0, 0.95, 0.42, 0.8, { s: 0.1, lp: 4200 }]
+    ] },
+    'starter2#phys': { fx: { drive: 0.32, lp: 5200, gain: 1.14 }, lay: [
+      ['fs-monster-growls-attack.ogg', 0, 0.95, 0.8, 0.9, { hp: 150, lp: 5200 }],
+      ['fs-bite-chomp.ogg', 0.12, 1.1, 0.72, 0.75, { s: 0.35, hp: 250 }],
+      ['fs-claw-rip.ogg', 0.3, 1.05, 0.85, 0.9, { s: 0.1, hp: 180, lp: 5200 }],
+      ['fs-fire-whoosh.ogg', 0.42, 1.1, 0.45, 0.7, { lp: 4800 }]
+    ] },
+    'starter2#magic': { fx: { rev: 0.2, revLen: 1.2, drive: 0.24, lp: 6000, gain: 1.12 }, lay: [
+      ['fs-dragon-breath-fire.ogg', 0, 1.05, 0.92, 1.35, { s: 0.25, hp: 120, lp: 6000, att: 0.08 }],
+      ['fs-fire-breath.ogg', 0.18, 1.2, 0.55, 1.1, { s: 0.4, lp: 5200 }],
+      ['fs-fire-whoosh.ogg', 0.06, 1.0, 0.55, 0.9, { lp: 5200 }]
+    ] },
+    'starter2#hit': { fx: { drive: 0.28, lp: 4800, gain: 1.2 }, lay: [
+      ['fs-hit5.ogg', 0, 1.0, 0.95, 0.32, { hp: 100 }],
+      ['fs-hit6.ogg', 0.03, 0.95, 0.8, 0.5, { lp: 4200 }],
+      ['fs-beast-growl8.ogg', 0.05, 1.05, 0.5, 0.55, { s: 0.1, lp: 3600, fo: 0.25 }]
+    ] },
+    'starter2#faint': { fx: { rev: 0.16, revLen: 1.3, drive: 0.2, lp: 4000, gain: 1.08 }, lay: [
+      ['fs-drache-growl-tired.ogg', 0, 0.95, 0.85, 1.4, { s: 0.05, lp: 3800, re: 0.78, fo: 0.5 }],
+      ['fs-skeleton-gasp.ogg', 0.35, 0.85, 0.4, 0.9, { s: 0.1, lp: 3000 }],
+      ['fs-hit6.ogg', 0.8, 0.62, 0.78, 0.5, { lp: 1200 }]
+    ] },
+    'sturmdrache#atk': { fx: { drive: 0.26, lp: 6200, gain: 1.14 }, lay: [
+      ['fs-jaw-snap.ogg', 0, 1.0, 0.9, 0.42, { s: 0.02, hp: 200 }],
+      ['fs-short-circuit.ogg', 0.04, 1.35, 0.68, 0.75, { s: 0.1, hp: 400 }],
+      ['fs-beast-growl9.ogg', 0, 1.2, 0.42, 0.55, { s: 0.05, lp: 4600 }]
+    ] },
+    'sturmdrache#phys': { fx: { drive: 0.3, lp: 6000, gain: 1.14 }, lay: [
+      ['fs-swipe-whoosh.ogg', 0, 1.0, 0.6, 0.3, { hp: 250 }],
+      ['fs-claw-rip.ogg', 0.1, 1.1, 0.82, 0.75, { s: 0.1, hp: 180, lp: 5200 }],
+      ['fs-electric-combo.ogg', 0.16, 1.0, 0.72, 1.05, { hp: 350 }]
+    ] },
+    'sturmdrache#magic': { fx: { rev: 0.18, revLen: 1.1, drive: 0.22, lp: 6400, gain: 1.12 }, lay: [
+      ['fs-magic-blast.ogg', 0, 1.25, 0.7, 1.0, { s: 0.25, hp: 300 }],
+      ['fs-short-circuit.ogg', 0.1, 1.1, 0.75, 0.9, { hp: 350 }],
+      ['fs-electric-combo.ogg', 0.24, 0.95, 0.7, 1.0, { s: 0.1, hp: 300 }]
+    ] },
+    'sturmdrache#hit': { fx: { drive: 0.26, lp: 5200, gain: 1.2 }, lay: [
+      ['fs-hit5.ogg', 0, 1.1, 0.95, 0.32, { hp: 120 }],
+      ['fs-short-circuit.ogg', 0.03, 1.5, 0.4, 0.45, { s: 0.2, hp: 500, fo: 0.25 }],
+      ['fs-beast-growl8.ogg', 0.06, 1.25, 0.45, 0.5, { s: 0.1, lp: 4000, fo: 0.25 }]
+    ] },
+    'sturmdrache#faint': { fx: { rev: 0.16, revLen: 1.2, drive: 0.2, lp: 4400, gain: 1.08 }, lay: [
+      ['fs-beast-growl9.ogg', 0, 0.85, 0.72, 0.95, { s: 0.1, lp: 3600, re: 0.72, fo: 0.4 }],
+      ['fs-short-circuit.ogg', 0.3, 1.3, 0.34, 0.6, { s: 0.1, hp: 450, re: 0.6 }],
+      ['fs-hit6.ogg', 0.55, 0.68, 0.72, 0.5, { lp: 1200 }]
+    ] },
+    'gewitterdrache#atk': { fx: { drive: 0.3, lp: 5600, gain: 1.14 }, lay: [
+      ['fs-bite-chomp.ogg', 0, 0.92, 0.85, 0.65, { s: 0.1, hp: 180 }],
+      ['fs-jaw-snap.ogg', 0.2, 0.8, 0.85, 0.45, { s: 0.02, hp: 150 }],
+      ['fs-thunder5.ogg', 0.05, 1.15, 0.52, 1.1, { s: 0.4, hp: 250, lp: 5200, fo: 0.4 }]
+    ] },
+    'gewitterdrache#phys': { fx: { drive: 0.34, lp: 5400, gain: 1.14 }, lay: [
+      ['fs-monster-growls-attack.ogg', 0, 0.86, 0.8, 0.95, { hp: 150, lp: 4800 }],
+      ['fs-claw-rip.ogg', 0.18, 1.0, 0.85, 0.9, { s: 0.1, hp: 180, lp: 5200 }],
+      ['fs-thunder5.ogg', 0.32, 1.0, 0.6, 1.25, { s: 0.7, hp: 220, lp: 5200, fo: 0.45 }]
+    ] },
+    'gewitterdrache#magic': { fx: { rev: 0.24, revLen: 1.5, drive: 0.26, lp: 6000, gain: 1.14 }, lay: [
+      ['fs-thunder5.ogg', 0.0, 1.0, 0.85, 1.45, { s: 0.15, lp: 6000, att: 0.02, fo: 0.5 }],
+      ['fs-magic-blast.ogg', 0.08, 1.15, 0.6, 1.1, { s: 0.3, hp: 300 }],
+      ['fs-electric-combo.ogg', 0.2, 0.9, 0.62, 1.0, { s: 0.05, hp: 300 }]
+    ] },
+    'gewitterdrache#hit': { fx: { drive: 0.3, lp: 5000, gain: 1.2 }, lay: [
+      ['fs-hit5.ogg', 0, 0.9, 0.95, 0.34, { hp: 100 }],
+      ['fs-hit6.ogg', 0.03, 0.88, 0.82, 0.55, { lp: 4200 }],
+      ['fs-beast-growl9.ogg', 0.05, 0.82, 0.5, 0.6, { s: 0.1, lp: 3400, fo: 0.25 }]
+    ] },
+    'gewitterdrache#faint': { fx: { rev: 0.2, revLen: 1.5, drive: 0.24, lp: 4000, gain: 1.08 }, lay: [
+      ['fs-beast-growl9.ogg', 0, 0.72, 0.72, 1.1, { s: 0.1, lp: 3400, re: 0.66, fo: 0.45 }],
+      ['fs-thunder5.ogg', 0.25, 1.3, 0.4, 0.95, { s: 0.2, lp: 2800, re: 0.6, fo: 0.5 }],
+      ['fs-hit6.ogg', 0.7, 0.62, 0.78, 0.5, { lp: 1200 }]
+    ] },
+    'knochendrache#atk': { fx: { drive: 0.26, lp: 6000, gain: 1.14 }, lay: [
+      ['fs-bite-chomp.ogg', 0, 1.0, 0.86, 0.65, { s: 0.2, hp: 250 }],
+      ['fs-jaw-snap.ogg', 0.1, 0.95, 0.85, 0.42, { s: 0.02, hp: 300 }],
+      ['fs-bones.ogg', 0.05, 1.3, 0.5, 0.7, { s: 0.5, hp: 350 }]
+    ] },
+    'knochendrache#phys': { fx: { drive: 0.3, lp: 5600, gain: 1.14 }, lay: [
+      ['fs-rattling-bones.ogg', 0, 1.2, 0.72, 0.8, { s: 0.2, hp: 300, lp: 5600 }],
+      ['fs-claw-rip.ogg', 0.12, 1.15, 0.85, 0.85, { s: 0.1, hp: 200, lp: 5200 }],
+      ['fs-bite-chomp.ogg', 0.4, 1.2, 0.72, 0.65, { s: 0.5, hp: 250 }]
+    ] },
+    'knochendrache#magic': { fx: { rev: 0.3, revLen: 1.5, drive: 0.2, lp: 5600, gain: 1.1 }, lay: [
+      ['fs-skeleton-gasp.ogg', 0, 0.9, 0.8, 1.3, { s: 0.05, lp: 5000 }],
+      ['fs-beast-breath.ogg', 0.2, 0.85, 0.55, 1.0, { s: 0.05, lp: 4200 }],
+      ['fs-bones.ogg', 0.15, 1.1, 0.6, 1.2, { s: 0.3, hp: 250 }],
+      ['fs-magic-blast.ogg', 0.25, 1.4, 0.5, 0.95, { s: 0.35, hp: 350 }]
+    ] },
+    'knochendrache#hit': { fx: { drive: 0.26, lp: 5200, gain: 1.2 }, lay: [
+      ['fs-hit5.ogg', 0, 1.05, 0.92, 0.32, { hp: 120 }],
+      ['fs-rattling-bones.ogg', 0.02, 1.25, 0.62, 0.5, { s: 0.4, hp: 350, fo: 0.25 }],
+      ['fs-skeleton-gasp.ogg', 0.08, 1.15, 0.42, 0.45, { s: 0.1, lp: 4000, fo: 0.25 }]
+    ] },
+    'knochendrache#faint': { fx: { rev: 0.22, revLen: 1.5, drive: 0.18, lp: 4600, gain: 1.08 }, lay: [
+      ['fs-rattling-bones.ogg', 0, 0.9, 0.82, 1.2, { s: 0.1, hp: 250, lp: 4800, re: 0.7 }],
+      ['fs-skeleton-gasp.ogg', 0.3, 0.82, 0.72, 1.2, { s: 0.05, lp: 3600, re: 0.7 }],
+      ['fs-hit6.ogg', 0.85, 0.6, 0.72, 0.5, { lp: 1100 }]
+    ] },
+    'todesdrache#atk': { fx: { drive: 0.34, lp: 4800, gain: 1.14 }, lay: [
+      ['fs-bite-chomp.ogg', 0, 0.86, 0.86, 0.7, { s: 0.1, hp: 150 }],
+      ['fs-monster-growls-attack.ogg', 0.08, 0.78, 0.62, 0.9, { s: 0.4, hp: 120, lp: 4200 }],
+      ['fs-dark-stinger.ogg', 0.12, 1.2, 0.42, 0.8, { s: 0.05, lp: 4800 }]
+    ] },
+    'todesdrache#phys': { fx: { drive: 0.36, lp: 4800, gain: 1.14 }, lay: [
+      ['fs-huge-growl.ogg', 0.05, 0.82, 0.5, 0.95, { s: 0.25, lp: 3800 }],
+      ['fs-monster-growls-attack.ogg', 0, 0.82, 0.8, 0.9, { hp: 120, lp: 4400 }],
+      ['fs-claw-rip.ogg', 0.14, 0.95, 0.88, 0.9, { s: 0.1, hp: 180, lp: 4600 }],
+      ['fs-dark-stinger.ogg', 0.3, 1.05, 0.55, 1.1, { s: 0.05, lp: 5200 }]
+    ] },
+    'todesdrache#magic': { fx: { rev: 0.3, revLen: 1.5, drive: 0.3, lp: 5000, gain: 1.12 }, lay: [
+      ['fs-dark-stinger.ogg', 0, 0.95, 0.72, 1.2, { s: 0.05, lp: 5600 }],
+      ['fs-dragon-breath-fire.ogg', 0.12, 0.88, 0.82, 1.25, { s: 0.3, hp: 100, lp: 4200, att: 0.08 }],
+      ['fs-magic-blast.ogg', 0.25, 1.05, 0.55, 1.0, { s: 0.3, hp: 250, lp: 4800 }]
+    ] },
+    'todesdrache#hit': { fx: { drive: 0.32, lp: 4600, gain: 1.2 }, lay: [
+      ['fs-hit5.ogg', 0, 0.92, 0.95, 0.34, { hp: 100 }],
+      ['fs-hit6.ogg', 0.03, 0.85, 0.82, 0.55, { lp: 3800 }],
+      ['fs-drache-growl-ominous.ogg', 0.05, 1.05, 0.48, 0.6, { s: 0.8, lp: 3200, fo: 0.25 }]
+    ] },
+    'todesdrache#faint': { fx: { rev: 0.3, revLen: 1.8, drive: 0.28, lp: 3600, gain: 1.08 }, lay: [
+      ['fs-drache-death.ogg', 0, 0.92, 0.8, 1.7, { s: 1.2, lp: 3400, re: 0.72, fo: 0.5 }],
+      ['fs-dark-stinger.ogg', 0.35, 0.75, 0.5, 1.1, { s: 0.05, lp: 3600 }],
+      ['fs-hit6.ogg', 0.95, 0.58, 0.76, 0.5, { lp: 1000 }]
+    ] },
+    'auroradrache#atk': { fx: { rev: 0.22, revLen: 1.2, drive: 0.08, lp: 7400, gain: 1.1 }, lay: [
+      ['fs-iceball.ogg', 0, 1.0, 0.85, 0.8, { hp: 250, lp: 7400 }],
+      ['fs-twinkle.ogg', 0.08, 1.0, 0.5, 0.9, { s: 0.05 }],
+      ['fs-shine-chime.ogg', 0.16, 1.1, 0.42, 0.8, { s: 0.05 }]
+    ] },
+    'auroradrache#phys': { fx: { rev: 0.2, revLen: 1.2, drive: 0.12, lp: 7000, gain: 1.12 }, lay: [
+      ['fs-swipe-whoosh.ogg', 0, 1.05, 0.62, 0.3, { hp: 300 }],
+      ['fs-claw-rip.ogg', 0.08, 1.2, 0.78, 0.75, { s: 0.15, hp: 300, lp: 6000 }],
+      ['fs-shine-chime.ogg', 0.1, 1.05, 0.4, 0.9, { s: 0.05 }],
+      ['fs-twinkle.ogg', 0.26, 1.0, 0.45, 0.8, { s: 0.05 }]
+    ] },
+    'auroradrache#magic': { fx: { rev: 0.3, revLen: 1.6, drive: 0.06, lp: 7600, gain: 1.08 }, lay: [
+      ['fs-holy-light.ogg', 0, 1.1, 0.55, 1.5, { s: 0.2, lp: 7000, att: 0.2, fo: 0.7 }],
+      ['fs-iceball.ogg', 0.1, 0.85, 0.72, 0.9, { hp: 250, lp: 7000 }],
+      ['fs-magic-blast.ogg', 0.2, 1.2, 0.55, 1.0, { s: 0.35, hp: 350 }],
+      ['fs-twinkle.ogg', 0.5, 1.0, 0.5, 1.0, { s: 0.05 }]
+    ] },
+    'auroradrache#hit': { fx: { drive: 0.14, lp: 6400, gain: 1.2 }, lay: [
+      ['fs-hit5.ogg', 0, 1.1, 0.92, 0.32, { hp: 120 }],
+      ['fs-beast-growl9.ogg', 0.04, 1.5, 0.45, 0.5, { s: 0.05, hp: 400, lp: 5200, fo: 0.25 }],
+      ['fs-shine-chime.ogg', 0.06, 0.8, 0.3, 0.5, { s: 0.1, fo: 0.3 }]
+    ] },
+    'auroradrache#faint': { fx: { rev: 0.3, revLen: 1.6, drive: 0.08, lp: 6200, gain: 1.06 }, lay: [
+      ['fs-drache-growl-tired.ogg', 0, 1.25, 0.78, 1.3, { s: 0.05, lp: 5200, re: 0.72, fo: 0.5 }],
+      ['fs-shine-chime.ogg', 0.3, 0.72, 0.45, 1.1, { s: 0.1, re: 0.8 }],
+      ['fs-hit6.ogg', 0.8, 0.6, 0.68, 0.5, { lp: 1200 }]
+    ] },
+    /* Gemeinsamer Evolutions-Übergang (Menü): aufsteigender Chor mit Harfe, Energie und Funkeln */
+    '*#evolve': { fx: { rev: 0.3, revLen: 1.8, drive: 0.08, lp: 7600, gain: 1.08 }, lay: [
+      ['fs-magic-transformation.ogg', 0, 1.0, 0.92, 2.3, { s: 0.1, lp: 7600, att: 0.2, fo: 0.8 }],
+      ['fs-power-up.ogg', 0.25, 1.1, 0.5, 1.4, { hp: 200 }],
+      ['fs-shine-chime.ogg', 0.5, 1.15, 0.44, 1.3, { s: 0.05 }],
+      ['fs-twinkle.ogg', 1.1, 1.0, 0.42, 1.0, { s: 0.05 }]
     ] }
   };
 
@@ -195,7 +430,7 @@
     DUR[id] = Math.round(Math.min(3.0, d + 0.06) * 100) / 100;
   }
 
-  let active = [], sharedBus = null, sharedOut = null, sharedCtx = null, playSeq = 0;
+  let active = [], activeEv = [], sharedBus = null, sharedOut = null, sharedCtx = null, playSeq = 0, evSeq = 0, lastCry = null, lastEv = null;
   const buffers = {}, loading = {};
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -244,8 +479,10 @@
   }
 
   // Baut einen kompletten Ruf in ctx und hängt ihn an out. Liefert die Dauer ab when (s).
-  function buildCry(ctx, out, id, when) {
+  // bag ist die Liste der aktiven Klangquellen (Rufe: active, Aktionsklänge: activeEv), damit sich beide getrennt stoppen lassen.
+  function buildCry(ctx, out, id, when, bag) {
     const sp = CRY[id]; if (!sp) return 0;
+    const activeBag = bag || active;
     const fx = sp.fx || {}, lay = sp.lay || [];
     const bus = ctx.createGain(); bus.gain.value = 1;
     let node = bus;
@@ -272,7 +509,7 @@
         const lg = ctx.createGain(); lg.gain.value = G * 0.42; lfo.connect(lg); lg.connect(g.gain);
         osc.connect(lpf); lpf.connect(g); g.connect(bus);
         osc.start(t0); osc.stop(t0 + dur + 0.05); lfo.start(t0); lfo.stop(t0 + dur + 0.05);
-        active.push(osc, lfo);
+        activeBag.push(osc, lfo);
         end = Math.max(end, t0 + dur + 0.05);
       } catch (e) { /* egal */ }
     }
@@ -307,13 +544,13 @@
         if (opts.am) {
           const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = opts.am[0];
           const lg = ctx.createGain(); lg.gain.value = G * opts.am[1] * 0.5; lfo.connect(lg); lg.connect(g.gain);
-          lfo.start(t0); lfo.stop(t0 + dur + 0.06); active.push(lfo);
+          lfo.start(t0); lfo.stop(t0 + dur + 0.06); activeBag.push(lfo);
         }
         src.start(t0, offset, Math.min(avail, dur * Math.max(r0, r1) + 0.12));
         src.stop(t0 + dur + 0.06);
-        active.push(src);
+        activeBag.push(src);
         end = Math.max(end, t0 + dur + 0.05);
-        src.onended = () => { const i = active.indexOf(src); if (i >= 0) active.splice(i, 1); };
+        src.onended = () => { const i = activeBag.indexOf(src); if (i >= 0) activeBag.splice(i, 1); };
       } catch (e) { /* ohne diesen Ton weiter */ }
     }
     // Kette nach dem Ende wieder lösen
@@ -322,21 +559,30 @@
     return end - when;
   }
 
-  // 0.6.0: Neue Evolutionsarten leihen sich die Schreie verwandter Drachen (keine eigenen Aufnahmen vorhanden).
-  const CRY_ALIAS = { drache: 'regenbogen', starter2: 'rotdrache', auroradrache: 'regenbogen', knochendrache: 'skelettdrache', todesdrache: 'skelettdrache', sturmdrache: 'tiamat', gewitterdrache: 'ugin' };
+  // 0.7.0: Starter-Drache, Starter Drache 2. Entwicklung und die fünf Evolutionsstufen haben eigene Schreie (siehe CRY).
+  // CRY_ALIAS bleibt als Rückfall für künftige Arten: ein Eintrag leiht sich den Schrei einer verwandten Art.
+  const CRY_ALIAS = {};
   const cryId = (id) => (CRY[id] ? id : (CRY_ALIAS[id] && CRY[CRY_ALIAS[id]] ? CRY_ALIAS[id] : id));
   Cries.has = (id) => !!CRY[cryId(id)];
   Cries.duration = (id) => DUR[cryId(id)] || 0;
   Cries.files = () => FILES.slice();
+  Cries.stopEvent = function () {
+    evSeq++;
+    for (const s of activeEv) { try { s.stop(); } catch (e) { /* schon beendet */ } }
+    activeEv = [];
+  };
   Cries.stop = function () {
     playSeq++;
     for (const s of active) { try { s.stop(); } catch (e) { /* schon beendet */ } }
     active = [];
+    Cries.stopEvent();
   };
   Cries.play = function (id) {
     Cries.stop();
+    const req = id;
     id = cryId(id);
     const sp = CRY[id]; if (!sp) return 0;
+    lastCry = { id: req, key: id, t: Date.now() };
     const a = audio(); if (!a) return 0;
     const ctx = a.ctx; if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { /* egal */ } }
     const seq = playSeq;
@@ -347,6 +593,26 @@
     if (wait.length) Promise.all(wait).then(fire); else fire();
     return DUR[id];
   };
+  // Aktionsklang einer Art abspielen: kind = 'atk' (normaler Angriff) | 'phys' | 'magic' | 'hit' | 'faint'; '*' mit 'evolve' für den Evolutionsübergang.
+  // Läuft auf einem eigenen Kanal, damit ein Angriff nicht den Schrei des vorherigen Moments abschneidet. Fehlt das Rezept, bleibt es still.
+  Cries.playEvent = function (id, kind) {
+    const direct = id + '#' + kind, key = CRY[direct] ? direct : (CRY['*#' + kind] ? '*#' + kind : null);
+    lastEv = { id: id, kind: kind, key: key, t: Date.now(), played: false };
+    if (!key) return 0;
+    const sp = CRY[key];
+    const a = audio(); if (!a) return 0;
+    const ctx = a.ctx; if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { /* egal */ } }
+    Cries.stopEvent();
+    const seq = evSeq, ev = lastEv;
+    const fire = () => { if (seq !== evSeq || sharedCtx !== ctx || !sharedBus) return; try { buildCry(ctx, sharedBus, key, ctx.currentTime + 0.02, activeEv); ev.played = true; } catch (e) { /* ohne Ton weiter */ } };
+    const wait = sp.lay.filter((L) => !buffers[L[0]]).map((L) => loadBuf(ctx, L[0]));
+    if (wait.length) Promise.all(wait).then(fire); else fire();
+    return DUR[key] || 0;
+  };
+  // Für Prüfzwecke: zuletzt gespielter Ruf / Aktionsklang
+  Cries.last = () => ({ cry: lastCry, event: lastEv });
+  Cries.lastEvent = () => lastEv;
+  Cries.events = () => Object.keys(CRY).filter((k) => k.indexOf('#') >= 0);
   // Alle Dateien vorab in den Cache laden (nach der ersten Nutzeraktion aufgerufen, damit der erste Kampf nicht hakt)
   Cries.preload = function () {
     const a = audio(); if (!a) return;

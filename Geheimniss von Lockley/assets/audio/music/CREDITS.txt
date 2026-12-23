@@ -72,3 +72,174 @@ Bestehende Dateien (hauptmenue.wav, kampf.wav, anfangsstadt.wav, routen.wav) ble
   Urheber: szegvari | Dauer: 165,6 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
   Quelle: https://freesound.org/people/szegvari/sounds/558274/
 
+
+Drachen-Sounds (Version 0.7.0) in assets/audio/cries/
+=====================================================
+Neue Rufe und Kampf-Sounds fuer die beiden Starter-Drachen und die fuenf neuen Evolutionsstufen.
+Alle Aufnahmen stammen von Freesound.org (CC0 1.0 Public Domain) und werden in js/cries.js zu Rufen (CRY) und
+Aktionsklaengen (CRY-Eintraege <art>#<aktion>, Cries.playEvent) geschichtet.
+
+- fs-drache-roar.ogg | Schrei: Starter Drache (Baby-Drachenlaut)
+  Titel: dragon roar mild 17.aiff (Freesound ID: 315824)
+  Urheber: bevibeldesign | Dauer: 1,7 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/bevibeldesign/sounds/315824/
+- fs-drache-growl-short.ogg | Schrei Starter Drache; normaler Angriff & Treffer Starter Drache
+  Titel: dragon roar short 4.aiff (Freesound ID: 315795)
+  Urheber: bevibeldesign | Dauer: 1,27 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/bevibeldesign/sounds/315795/
+- fs-drache-growl-intimidating.ogg | Schrei: Starter Drache 2. Entwicklung
+  Titel: dragon growl intimidating 2.aiff (Freesound ID: 315770)
+  Urheber: bevibeldesign | Dauer: 4,85 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/bevibeldesign/sounds/315770/
+- fs-drache-roar-slow.ogg | Schrei: Starter Drache 2. Entwicklung
+  Titel: dragon roar slow 1.aiff (Freesound ID: 315816)
+  Urheber: bevibeldesign | Dauer: 3,53 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/bevibeldesign/sounds/315816/
+- fs-drache-growl-ominous.ogg | Schrei: Todesdrache; Treffer Todesdrache
+  Titel: dragon growl omnious.aiff (Freesound ID: 315769)
+  Urheber: bevibeldesign | Dauer: 6,25 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/bevibeldesign/sounds/315769/
+- fs-drache-growl-tired.ogg | Besiegt: Starter Drache, Starter Drache 2. Entwicklung, Auroradrache
+  Titel: dragon growl short tired.aiff (Freesound ID: 315773)
+  Urheber: bevibeldesign | Dauer: 3,13 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/bevibeldesign/sounds/315773/
+- fs-drache-sing.ogg | Schrei: Auroradrache
+  Titel: chair dragon sing.wav (Freesound ID: 466014)
+  Urheber: celesti-whispers | Dauer: 3,79 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/celesti-whispers/sounds/466014/
+- fs-drache-death.ogg | Besiegt: Todesdrache
+  Titel: Dragon Death (Freesound ID: 366096)
+  Urheber: bevibeldesign | Dauer: 10,67 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/bevibeldesign/sounds/366096/
+- fs-drache-dying-breath.ogg | Schrei: Todesdrache
+  Titel: Dragons Dying Breath (Freesound ID: 276577)
+  Urheber: MickBoere | Dauer: 5,86 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/MickBoere/sounds/276577/
+- fs-beast-growl1.ogg | Schrei/Angriff: Starter Drache 2. Entwicklung
+  Titel: Beast 1 (Freesound ID: 676474)
+  Urheber: NearTheAtmoshphere | Dauer: 1,87 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/NearTheAtmoshphere/sounds/676474/
+- fs-beast-growl8.ogg | Schrei Knochendrache; Angriffe/Treffer Sturmdrache, Starter Drache 2. Entwicklung
+  Titel: Beast 8 (Freesound ID: 676481)
+  Urheber: NearTheAtmoshphere | Dauer: 1,75 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/NearTheAtmoshphere/sounds/676481/
+- fs-beast-growl9.ogg | Schrei Sturmdrache; Angriffe/Treffer Gewitterdrache, Auroradrache
+  Titel: Beast 9 (Freesound ID: 676482)
+  Urheber: NearTheAtmoshphere | Dauer: 2,28 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/NearTheAtmoshphere/sounds/676482/
+- fs-beast-breath.ogg | Magischer Spezialangriff: Knochendrache
+  Titel: Beast Breath (Freesound ID: 676477)
+  Urheber: NearTheAtmoshphere | Dauer: 0,84 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/NearTheAtmoshphere/sounds/676477/
+- fs-monster-growls-attack.ogg | Normaler Angriff & Spezialangriff physisch: Starter Drache 2. Entwicklung, Gewitterdrache, Todesdrache
+  Titel: Various growls & roars for monster or beast enemies attacking or taking damage in CRPG game (Freesound ID: 868444)
+  Urheber: randbsoundbites | Dauer: 3,55 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/randbsoundbites/sounds/868444/
+- fs-dragon-roar1.ogg | Schrei: Gewitterdrache
+  Titel: Dragon roar 1.wav (Freesound ID: 651817)
+  Urheber: AMWD_Mortsel-Edegem-Kontich | Dauer: 5,78 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/AMWD_Mortsel-Edegem-Kontich/sounds/651817/
+- fs-dragon-roar-frasbr.ogg | Schrei: Gewitterdrache
+  Titel: Dragon Roar (Freesound ID: 145729)
+  Urheber: frasbr | Dauer: 7,14 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/frasbr/sounds/145729/
+- fs-dragon-breath-fire.ogg | Magischer Spezialangriff: Starter Drache 2. Entwicklung, Todesdrache
+  Titel: Dragon Breathing Fire (Freesound ID: 323496)
+  Urheber: Spennnyyy | Dauer: 4,74 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Spennnyyy/sounds/323496/
+- fs-fire-breath.ogg | Magischer Spezialangriff: Starter Drache 2. Entwicklung
+  Titel: Fire Breath.wav (Freesound ID: 157616)
+  Urheber: bspiller5 | Dauer: 8,49 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/bspiller5/sounds/157616/
+- fs-fire-whoosh.ogg | Magischer Spezialangriff & Spezialangriff physisch (Feuer): Starter Drache, Starter Drache 2. Entwicklung
+  Titel: ESE - WHOOSH - CALM - Fire Flame.wav (Freesound ID: 475879)
+  Urheber: EpicSoundEffects | Dauer: 2,38 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/EpicSoundEffects/sounds/475879/
+- fs-jaw-snap.ogg | Normaler Angriff (Biss): Starter Drache, Starter Drache 2. Entwicklung, Sturmdrache, Knochendrache, Gewitterdrache
+  Titel: jawsingle2.wav (Freesound ID: 27476)
+  Urheber: EcoDTR | Dauer: 0,44 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/EcoDTR/sounds/27476/
+- fs-bite-chomp.ogg | Biss: Angriffe von Starter Drache 2. Entwicklung, Gewitterdrache, Knochendrache, Todesdrache
+  Titel: Jaw or teeth bite at air (Freesound ID: 830093)
+  Urheber: Wigglesworth | Dauer: 12,34 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Wigglesworth/sounds/830093/
+- fs-claw-rip.ogg | Klaue: Spezialangriff physisch & Angriffe (Starter Drache, Starter Drache 2. Entwicklung, Sturmdrache, Gewitterdrache, Knochendrache, Todesdrache, Auroradrache)
+  Titel: Gut Rip (L to R) (Freesound ID: 522169)
+  Urheber: magnuswaker | Dauer: 2,66 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/magnuswaker/sounds/522169/
+- fs-swipe-whoosh.ogg | Klaue: Schwung vor dem Klauentreffer (Starter Drache, Sturmdrache, Auroradrache)
+  Titel: Swipe Whoosh (Freesound ID: 60007)
+  Urheber: qubodup | Dauer: 0,45 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/qubodup/sounds/60007/
+- fs-hit5.ogg | Treffer: alle Drachen
+  Titel: Hit 5 (Freesound ID: 676465)
+  Urheber: NearTheAtmoshphere | Dauer: 0,34 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/NearTheAtmoshphere/sounds/676465/
+- fs-hit6.ogg | Treffer & Aufprall beim Besiegt
+  Titel: Hit 6 (Freesound ID: 676466)
+  Urheber: NearTheAtmoshphere | Dauer: 0,66 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/NearTheAtmoshphere/sounds/676466/
+- fs-magic-blast.ogg | Magischer Spezialangriff: Starter Drache, Sturmdrache, Knochendrache, Gewitterdrache, Todesdrache, Auroradrache
+  Titel: Magic - Blast or Whoosh (Freesound ID: 802725)
+  Urheber: Vrymaa | Dauer: 9,74 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Vrymaa/sounds/802725/
+- fs-magic-spell.ogg | Magischer Spezialangriff: Starter Drache
+  Titel: Magic Spell Effect (Delayed) (Freesound ID: 786290)
+  Urheber: SecureSubset | Dauer: 2,12 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/SecureSubset/sounds/786290/
+- fs-magic-transformation.ogg | Evolution (Übergang im Menü)
+  Titel: Magical Transformation (Freesound ID: 880779)
+  Urheber: Qvantor | Dauer: 6,05 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Qvantor/sounds/880779/
+- fs-holy-light.ogg | Schrei & magischer Spezialangriff: Auroradrache
+  Titel: Holy Light Spell (Freesound ID: 880764)
+  Urheber: Qvantor | Dauer: 6,36 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Qvantor/sounds/880764/
+- fs-shine-chime.ogg | Auroradrache (Schrei, Angriffe); Evolution
+  Titel: Shine Chime (Freesound ID: 879797)
+  Urheber: Qvantor | Dauer: 2,37 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Qvantor/sounds/879797/
+- fs-twinkle.ogg | Funkeln: Schrei Starter Drache, Angriffe Auroradrache, Evolution
+  Titel: Twinkle Star Sparkle (Freesound ID: 880768)
+  Urheber: Qvantor | Dauer: 1,85 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Qvantor/sounds/880768/
+- fs-iceball.ogg | Angriffe: Auroradrache
+  Titel: Iceball (Freesound ID: 683180)
+  Urheber: NearTheAtmoshphere | Dauer: 0,81 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/NearTheAtmoshphere/sounds/683180/
+- fs-thunder5.ogg | Gewitterdrache: Schrei, Angriffe, Besiegt
+  Titel: Thunder Clap And Rumble #5 (Freesound ID: 760212)
+  Urheber: Kinoton | Dauer: 13,49 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Kinoton/sounds/760212/
+- fs-short-circuit.ogg | Sturmdrache: Schrei, Angriffe, Treffer, Besiegt
+  Titel: Short Circuit (Freesound ID: 881277)
+  Urheber: Qvantor | Dauer: 2,43 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Qvantor/sounds/881277/
+- fs-electric-combo.ogg | Sturmdrache: Schrei, Angriffe
+  Titel: combo electricity.wav (Freesound ID: 683637)
+  Urheber: sunfiredragon | Dauer: 1,61 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/sunfiredragon/sounds/683637/
+- fs-rattling-bones.ogg | Knochendrache: Schrei, Angriffe, Treffer, Besiegt
+  Titel: Basement assorted rummaging APRIL 2024 (Freesound ID: 731646)
+  Urheber: kvgarlic | Dauer: 286,24 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/kvgarlic/sounds/731646/
+- fs-bones.ogg | Knochendrache: Angriffe
+  Titel: Rattling Bones.wav (Freesound ID: 202102)
+  Urheber: spookymodem | Dauer: 5,46 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/spookymodem/sounds/202102/
+- fs-skeleton-gasp.ogg | Knochendrache: Schrei, Angriffe, Besiegt; Besiegt Starter Drache 2. Entwicklung
+  Titel: Skeleton Gasp / Final Breath / Death Breath (Freesound ID: 736663)
+  Urheber: kanyonwyvern | Dauer: 2,8 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/kanyonwyvern/sounds/736663/
+- fs-dark-stinger.ogg | Todesdrache: Schrei, Angriffe, Besiegt
+  Titel: Bewitched - Cursed Dark Magic Stinger (Freesound ID: 714563)
+  Urheber: LilMati | Dauer: 2,51 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/LilMati/sounds/714563/
+- fs-power-up.ogg | Evolution (Energie)
+  Titel: Power Up (Freesound ID: 683185)
+  Urheber: NearTheAtmoshphere | Dauer: 1,97 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/NearTheAtmoshphere/sounds/683185/
+- fs-huge-growl.ogg | Schrei & Spezialangriff physisch: Todesdrache
+  Titel: Creature Monster Alien Vocal FX-8.wav (Freesound ID: 803037)
+  Urheber: CVLTIV8R | Dauer: 8,02 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/CVLTIV8R/sounds/803037/

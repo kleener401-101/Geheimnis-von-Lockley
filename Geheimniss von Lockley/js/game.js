@@ -18,6 +18,10 @@
   let charPick = null, starterPick = null, introIndex = 0, endingIdx = 0;
   // walkDist = zurückgelegte Strecke seit dem Losgehen (logische Pixel); daran hängt der Laufzyklus des Hauptcharakters.
   let P = { x: 0, y: 0, tx: 0, ty: 0, px: 0, py: 0, dir: 'up', frame: 0, moving: false, fromX: 0, fromY: 0, t0: 0, dur: 150, walkDist: 0, walkStart: 0 };
+  // Begleitdrache (0.7.0): läuft auf der Weltkarte mit Laufanimation hinter dem Hauptcharakter her.
+  // queue enthält die Kacheln, die der Spieler gerade verlassen hat; der Drache läuft sie der Reihe nach nach.
+  let F = { x: 0, y: 0, px: 0, py: 0, dir: 'south', moving: false, fromX: 0, fromY: 0, tx: 0, ty: 0, t0: 0, dur: 150, walkDist: 0, walkStart: 0, queue: [] };
+  const FOLLOWER_SIZE = 28;
 
   /* ---------- Standardzustand & Speichern ---------- */
   function defaultState() {
@@ -456,7 +460,7 @@
     menuAnim = setInterval(() => { const t = performance.now() - t0; imgs.forEach((img) => animImg(img, img.dataset.animSpecies, t, 0)); }, 70);
   }
   function showTitle() {
-    stopCharAnim();
+    stopCharAnim(); stopStarterAnim();
     closeModal(); closeDialogSilent();
     uiMode = 'title'; showScreen('title');
     playMusic('menu');
@@ -535,9 +539,18 @@
   }
 
   /* ---------- Starter-Wahl ---------- */
+  // Ruheanimation des Starters auf der Starterwahl (9 Bilder, 140 ms je Bild)
+  let starterAnim = 0;
+  function stopStarterAnim() { if (starterAnim) clearInterval(starterAnim); starterAnim = 0; }
+  function startStarterAnim() {
+    stopStarterAnim();
+    const img = $('starter-dragon-img'); if (!img) return;
+    const id = D.EVOLUTION.starter, t0 = performance.now();
+    img.dataset.fr = ''; animImg(img, id, 0, 0);
+    starterAnim = setInterval(() => animImg(img, id, performance.now() - t0, 0), 70);
+  }
   function showStarterSelect() {
-    uiMode = 'starter'; starterPick = null; showScreen('starter');
-    const img = $('starter-dragon-img'); if (img) img.src = Art.speciesURL(D.EVOLUTION.starter, 0);
+    uiMode = 'starter'; starterPick = null; showScreen('starter'); startStarterAnim();
     updateStarterUI();
     const card = $('starter-drache'); if (card) card.focus({ preventScroll: true });
   }
@@ -549,6 +562,7 @@
   }
   function chooseStarter() {
     if (starterPick !== 'drache' || !state) return;
+    stopStarterAnim();
     state.starter = D.EVOLUTION.starter; state.evolution = { path: null, stage: 0 };
     const m = makeStarter(5, 0); state.party = [m]; state.active = 0; state.nextUid = Math.max(2, state.nextUid);
     state.flags.heroChosen = true;
@@ -562,8 +576,40 @@
   let worldCanvas = null, wctx = null, warping = false;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  /* ---------- Begleitdrache auf der Weltkarte ---------- */
+  // Setzt den Drachen auf die Kachel des Spielers zurück (beim Betreten der Welt, nach Gebietswechseln und Teleports).
+  function resetFollower() {
+    F.x = P.x; F.y = P.y; F.px = P.x * 16; F.py = P.y * 16; F.tx = P.x; F.ty = P.y; F.fromX = F.px; F.fromY = F.py;
+    F.moving = false; F.walkDist = 0; F.walkStart = 0; F.queue = []; F.dir = 'south';
+  }
+  function startFollowerNext() {
+    const nx = F.queue.shift(); if (!nx) return;
+    F.fromX = F.px; F.fromY = F.py; F.tx = nx.x; F.ty = nx.y; F.t0 = performance.now(); F.dur = nx.dur; F.moving = true; F.walkStart = F.walkDist;
+    const dx = nx.x - F.x, dy = nx.y - F.y;
+    if (dx > 0) F.dir = 'east'; else if (dx < 0) F.dir = 'west'; else if (dy > 0) F.dir = 'south'; else if (dy < 0) F.dir = 'north';
+    F.x = nx.x; F.y = nx.y; // Zielkachel; px/py laufen im Tween von der alten zur neuen Position
+  }
+  // Der Spieler hat seine alte Kachel (prevX, prevY) verlassen: Der Drache läuft dorthin nach.
+  function followerStep(prevX, prevY, dur) {
+    if (F.queue.length >= 6) F.queue.shift();
+    F.queue.push({ x: prevX, y: prevY, dur: dur || 150 });
+    if (!F.moving) startFollowerNext();
+  }
+  function updateFollower() {
+    if (F.moving) {
+      const p = Math.min(1, (performance.now() - F.t0) / F.dur);
+      F.px = F.fromX + (F.tx * 16 - F.fromX) * p; F.py = F.fromY + (F.ty * 16 - F.fromY) * p;
+      F.walkDist = F.walkStart + Math.abs(F.px - F.fromX) + Math.abs(F.py - F.fromY);
+      if (p >= 1) {
+        F.px = F.tx * 16; F.py = F.ty * 16; F.walkDist = F.walkStart + 16; F.moving = false;
+        startFollowerNext();
+        if (!F.moving) { F.walkDist = 0; F.walkStart = 0; }
+      }
+    } else if (F.queue.length) startFollowerNext();
+  }
   function setPlayerTile(x, y, dir) {
     P.x = x; P.y = y; P.tx = x; P.ty = y; P.px = x * 16; P.py = y * 16; P.dir = dir || P.dir || 'up'; P.frame = 0; P.moving = false; P.walkDist = 0; P.walkStart = 0;
+    resetFollower();
     if (state) state.player = { x, y, dir: P.dir };
   }
   function enterWorld() {
@@ -649,7 +695,9 @@
         // Laufphase aus der zurückgelegten Strecke: jeder Schritt beginnt bei Bild 0 und läuft mit der Bewegung weiter.
         P.walkDist = P.walkStart + Math.abs(P.px - P.fromX) + Math.abs(P.py - P.fromY);
         if (p >= 1) {
+          const oldX = P.x, oldY = P.y, oldDur = P.dur;
           P.moving = false; P.x = P.tx; P.y = P.ty; P.px = P.x * 16; P.py = P.y * 16; P.frame = 0; P.walkDist = P.walkStart + 16;
+          followerStep(oldX, oldY, oldDur);
           onStepComplete();
           if (uiMode === 'world' && !dialogActive && !modalOpen && !warping) { const d = inputDir(); if (d) tryStep(d); else P.walkDist = 0; }
         }
@@ -658,7 +706,10 @@
       }
     } else if (P.moving) {
       P.moving = false; P.x = P.tx; P.y = P.ty; P.px = P.x * 16; P.py = P.y * 16; P.frame = 0; P.walkDist = 0;
+      resetFollower();
     }
+    updateFollower();
+    P.follower = F;
     if (uiMode === 'world' && wctx) World.draw(wctx, ts, P, state);
   }
 
@@ -1165,7 +1216,8 @@
       else if (st === 'locked-level') label = 'Stufe ' + stage + ' · ab Level ' + need;
       else if (st === 'locked-branch') label = 'Stufe ' + stage + ' · ab Level ' + need + ' · gesperrt';
       else label = 'Stufe ' + stage + ' · ab Level ' + need;
-      const img = '<span class="evo-imgwrap"><img class="evo-img' + (revealed ? '' : ' silhouette') + '" src="' + Art.speciesURL(speciesId, 0) + '" alt="" draggable="false"></span>';
+      // Erreichte Stufen spielen im Menü ihre Ruheanimation (data-anim-species -> startMenuAnim), gesperrte bleiben als Silhouette stehen.
+      const img = '<span class="evo-imgwrap"><img class="evo-img' + (revealed ? '' : ' silhouette') + '" src="' + Art.speciesURL(speciesId, 0) + '"' + (revealed ? ' data-anim-species="' + speciesId + '"' : '') + ' alt="" draggable="false"></span>';
       const inner = img + '<span class="evo-info"><b class="evo-name">' + s.name + '</b><span class="evo-sub">' + label + '</span></span>';
       const width = isStarter ? 150 : nodeW;
       if (isStarter) return '<div class="evo-node is-current is-starter" style="left:' + left + 'px;top:' + top + 'px;width:' + width + 'px" data-evo-starter="1" data-evo-species="' + speciesId + '" data-evo-state="current" aria-label="' + s.name + ' – Start">' + inner + '</div>';
@@ -1173,7 +1225,7 @@
     }
     const pathText = e.path ? 'Zweig ' + curBranch.name + ' · Stufe ' + e.stage + ' / 3' : 'Noch kein Weg gewählt';
     let h = '<div class="evolution-top"><div><h3 class="sec-title">Evolutionsbaum <span class="sec-note">' + pathText + '</span></h3>' +
-      '<p class="evo-current"><img src="' + Art.speciesURL(m.species, 0) + '" alt=""><span>Aktuell: <b>' + sp.name + '</b> · Lv ' + lv + ' · ' + D.TYPES[sp.type].name + ' · Mana ' + (m.mana == null ? Battle.maxMana(m) : m.mana) + ' / ' + Battle.maxMana(m) + '</span></p></div>' +
+      '<p class="evo-current"><img src="' + Art.speciesURL(m.species, 0) + '" data-anim-species="' + m.species + '" alt=""><span>Aktuell: <b>' + sp.name + '</b> · Lv ' + lv + ' · ' + D.TYPES[sp.type].name + ' · Mana ' + (m.mana == null ? Battle.maxMana(m) : m.mana) + ' / ' + Battle.maxMana(m) + '</span></p></div>' +
       '<div class="evo-next" id="evo-next">' + nextInfo + '</div></div>';
     h += '<div class="evo-scroll"><div class="evo-tree" style="height:' + H + 'px">' +
       '<svg class="evo-lines" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + lines.join('') + '</svg>';
@@ -1194,13 +1246,61 @@
     else if (!e.path) h += '<p class="evo-note">Mit der ersten Evolution legst du deinen Zweig fest. Danach sind die anderen drei Zweige dauerhaft gesperrt.</p>';
     return h;
   }
-  function onEvolveConfirm() {
-    if (!evoPick || !state) return;
+  // Evolutions-Übergang (0.7.0): Der bisherige Drache löst sich in seiner Evolutionsanimation in Licht auf,
+  // dann erscheint die neue Stufe mit Blitz und Funkeln. Ohne Evolutionsbilder läuft der Übergang mit der Ruheanimation.
+  let evolving = false;
+  function playEvolveFx(fromId, toId) {
+    return new Promise((resolve) => {
+      const fx = $('evo-fx'), cv = $('evo-fx-canvas');
+      if (!fx || !cv) { resolve(); return; }
+      const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+      const W = cv.width, H = cv.height, evoMs = Art.evolveMs(fromId), total = 1650, swapAt = evoMs ? Math.max(750, Math.min(1050, Math.round(evoMs * 0.93))) : 850;
+      const t0 = performance.now();
+      fx.classList.remove('hidden', 'out');
+      try { if (NB.Cries && NB.Cries.playEvent) NB.Cries.playEvent('*', 'evolve'); } catch (e) { /* ohne Ton weiter */ }
+      const drawMon = (id, anim, ms, elapsed, scale, alpha) => {
+        const size = Math.round(W * 0.8 * scale);
+        ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        Art.drawSpeciesAnim(ctx, id, anim, Art.animFrame(id, 'south', anim, elapsed), Math.round((W - size) / 2), Math.round((H - size) / 2), size, false);
+        ctx.restore();
+      };
+      const draw = (now) => {
+        const t = now - t0;
+        ctx.clearRect(0, 0, W, H);
+        // Aufsteigende Lichtfunken
+        ctx.fillStyle = '#ffe27a';
+        for (let i = 0; i < 26; i++) {
+          const ph = ((t / 900) + i * 0.37) % 1, px = (W / 2) + Math.sin(i * 2.1 + t / 260) * (40 + (i % 5) * 26), py = H - 24 - ph * (H - 36);
+          ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.85; ctx.fillStyle = i % 3 ? '#ffe27a' : '#9ff0ff'; ctx.fillRect(Math.round(px), Math.round(py), 4, 4);
+        }
+        ctx.globalAlpha = 1;
+        if (t < swapAt) {
+          drawMon(fromId, evoMs ? 'evolve' : 'idle', evoMs || swapAt, t, 0.86 + 0.2 * Math.min(1, t / swapAt), 1 - 0.55 * Math.max(0, (t - swapAt + 200) / 200));
+        } else {
+          const t2 = t - swapAt, k = Math.min(1, t2 / 260);
+          drawMon(toId, 'idle', 0, t2, 0.8 + 0.28 * (1 - Math.pow(1 - k, 2)), 1);
+          if (t2 < 280) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,245,200,' + (0.75 * (1 - t2 / 280)).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; }
+        }
+        if (t < total) requestAnimationFrame(draw);
+        else {
+          fx.classList.add('out');
+          setTimeout(() => { fx.classList.add('hidden'); fx.classList.remove('out'); ctx.clearRect(0, 0, W, H); resolve(); }, 240);
+        }
+      };
+      requestAnimationFrame(draw);
+    });
+  }
+  async function onEvolveConfirm() {
+    if (!evoPick || !state || evolving) return;
     const br = evoBranch(evoPick.branch), stage = evoPick.stage, m = state.party[0];
     if (!br || !m) return;
     if (evoNodeState(br.id, stage) !== 'open') { toast('Diese Stufe ist nicht freigeschaltet.'); return; }
     const target = br.species[stage - 1], sp = D.SPECIES[target]; if (!sp) return;
-    const oldName = D.SPECIES[m.species].name;
+    const oldName = D.SPECIES[m.species].name, fromId = m.species;
+    evolving = true; stopMenuAnim();
+    try { await playEvolveFx(fromId, target); } catch (e) { /* der Übergang darf die Evolution nicht verhindern */ }
+    evolving = false;
+    if (!state || state.party[0] !== m) return;
     state.evolution = { path: br.id, stage };
     m.species = target; m.moves = Battle.unlockedMoves(target, m.level);
     const st = Battle.stats(m); m.hp = st.hp; m.mana = st.mana; m.status = null;

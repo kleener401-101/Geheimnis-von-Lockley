@@ -663,6 +663,14 @@ body.is-fullscreen #world-screen { padding-top: 0; }
 #evo-confirm { min-width: 130px; }
 .evo-note { margin: 5px 2px 0; font: 500 12px/1.4 'Pixelify Sans', sans-serif; color: var(--dim); }
 
+/* ---------- Evolutions-Übergang (0.7.0) ---------- */
+#evo-fx { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: radial-gradient(circle at 50% 46%, rgba(255, 238, 170, .34) 0%, rgba(22, 16, 40, .92) 42%, #06050b 78%); opacity: 1; transition: opacity .25s ease; }
+#evo-fx.hidden { display: none; }
+#evo-fx.out { opacity: 0; }
+#evo-fx-canvas { width: min(62vw, 340px); height: min(62vw, 340px); image-rendering: pixelated; filter: drop-shadow(0 0 18px rgba(255, 224, 130, .65)); }
+#evo-fx-text { font: 800 clamp(18px, 4.6vw, 32px)/1 'Press Start 2P', monospace; color: #fff3c4; letter-spacing: 1px; text-shadow: 0 0 12px rgba(255, 200, 80, .9), 0 3px 0 #7a3d12; animation: evo-pulse .55s ease-in-out infinite alternate; }
+@keyframes evo-pulse { from { transform: scale(.96); opacity: .82; } to { transform: scale(1.05); opacity: 1; } }
+
 /* ---------- Responsiv ---------- */
 @media (max-width: 720px) {
   .shop-grid { grid-template-columns: 1fr; }

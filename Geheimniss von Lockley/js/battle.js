@@ -236,7 +236,7 @@
     ctx.globalAlpha = 1;
   }
   function initView(biome) {
-    view = { biome: biome || 'wiese', t: 0, foeHidden: false, allyHidden: false, foeX: 0, allyScale: 1, allyAlpha: 1, smoke: [], hitFoe: 0, hitAlly: 0, atkFoe: 0, atkAlly: 0, cryFoe: 0, cryAlly: 0, cryFoeMax: 0, cryAllyMax: 0, cryFoeStart: 0, cryAllyStart: 0, lungeAlly: 0, lungeFoe: 0, shake: 0, floats: [], particles: [], flash: 0, ringAlly: 0, ringFoe: 0, endFade: 0 };
+    view = { biome: biome || 'wiese', t: 0, foeHidden: false, allyHidden: false, foeX: 0, allyScale: 1, allyAlpha: 1, smoke: [], hitFoe: 0, hitAlly: 0, hitFoeMax: 0, hitAllyMax: 0, atkFoe: 0, atkAlly: 0, atkKindFoe: 'atk', atkKindAlly: 'atk', faintFoe: 0, faintFoeMax: 0, faintAlly: 0, faintAllyMax: 0, cryFoe: 0, cryAlly: 0, cryFoeMax: 0, cryAllyMax: 0, cryFoeStart: 0, cryAllyStart: 0, lungeAlly: 0, lungeFoe: 0, shake: 0, floats: [], particles: [], flash: 0, ringAlly: 0, ringFoe: 0, endFade: 0 };
   }
   function addFloat(text, x, y, color, size, vy) {
     view.floats.push({ text, x, y, color: color || '#fff6e0', size: size || 13, life: 950, max: 950, vy: vy == null ? -20 : vy });
@@ -298,36 +298,49 @@
     // Gegner
     if (foe && !view.foeHidden) {
       // Schrei: Das Monster zittert und spielt seine Angriffsanimation, solange der Ruf läuft (als Schleife, falls der Ruf länger ist als die Animation).
-      const cryOn = view.cryFoe > 0, cryAnim = cryOn && view.atkFoe <= 0 && Art.hasAttackAnim(foe.species);
-      const atkOn = (view.atkFoe > 0 && Art.hasAttackAnim(foe.species)) || cryAnim;
-      let fr;
-      if (cryAnim) fr = Art.attackIndex(foe.species, Math.max(0, view.cryFoeMax - view.cryFoe) % Art.attackMs(foe.species));
-      else if (atkOn) fr = Art.attackIndex(foe.species, Art.attackMs(foe.species) - view.atkFoe);
+      // Danach: Angriff (je nach Attacke normal/physisch/magisch), Treffer und Besiegt als eigene Animationen, sonst die Ruheanimation.
+      const cryOn = view.cryFoe > 0, cryInfo = (cryOn || view.atkFoe > 0) ? Art.attackAnim(foe.species, false, 'atk') : null;
+      const cryAnim = cryOn && view.atkFoe <= 0 && !!cryInfo;
+      const atkInfo = view.atkFoe > 0 ? Art.attackAnim(foe.species, false, view.atkKindFoe) : null;
+      const faintInfo = view.faintFoe > 0 ? Art.animInfo(foe.species, 'south', 'faint') : null;
+      const hitInfo = view.hitFoe > 0 && !faintInfo ? Art.animInfo(foe.species, 'south', 'hit') : null;
+      let anim = 'idle', fr;
+      if (faintInfo) { anim = 'faint'; fr = Art.animFrame(foe.species, 'south', 'faint', view.faintFoeMax - view.faintFoe); }
+      else if (hitInfo) { anim = 'hit'; fr = Art.animFrame(foe.species, 'south', 'hit', view.hitFoeMax - view.hitFoe); }
+      else if (cryAnim) { anim = 'atk'; fr = Art.attackIndex(foe.species, Math.max(0, view.cryFoeMax - view.cryFoe) % cryInfo.ms, false, 'atk'); }
+      else if (atkInfo) { anim = view.atkKindFoe; fr = Art.attackIndex(foe.species, atkInfo.ms - view.atkFoe, false, view.atkKindFoe); }
       else fr = Art.animIndex(foe.species, t, 0);
-      const bob = Art.frameCount(foe.species) > 2 ? 0 : (fr ? -2 : 0);
-      const blink = view.hitFoe > 0 && Math.floor(t / 55) % 2 === 0;
-      const sh = (view.hitFoe > 0 ? Math.round(Math.sin(t / 18) * 3) : 0) + (cryOn ? Math.round(Math.sin(t / 13) * 2.5) : 0);
-      const tr = cryOn ? Math.round(Math.cos(t / 10) * 1.5) : 0;
+      const usingAnim = anim !== 'idle';
+      const bob = Art.frameCount(foe.species) > 2 || usingAnim ? 0 : (fr ? -2 : 0);
+      const blink = !hitInfo && view.hitFoe > 0 && Math.floor(t / 55) % 2 === 0;
+      const sh = (!hitInfo && view.hitFoe > 0 ? Math.round(Math.sin(Math.max(0, view.hitFoeMax - view.hitFoe) / 18) * 3) : 0) + (cryOn && !faintInfo ? Math.round(Math.sin(t / 13) * 2.5) : 0);
+      const tr = cryOn && !faintInfo ? Math.round(Math.cos(t / 10) * 1.5) : 0;
       const x = L.foe.x + Math.round(view.foeX || 0) + Math.round(view.lungeFoe * L.foeLunge.x) + sh, y = L.foe.y + bob + tr + Math.round(view.lungeFoe * L.foeLunge.y);
       if (view.ringFoe > 0) {
         const p = 1 - view.ringFoe / 350;
         ctx.strokeStyle = '#fff2b0'; ctx.lineWidth = 2; ctx.globalAlpha = 1 - p;
         ctx.beginPath(); ctx.ellipse(L.foeRing.x, L.foeRing.y, 20 + p * 50, 7 + p * 18, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
       }
-      if (!blink) Art.drawSpecies(ctx, foe.species, fr, x, y, L.foe.s, false, atkOn);
+      if (!blink) Art.drawSpeciesAnim(ctx, foe.species, anim, fr, x, y, L.foe.s, false);
     }
     // Verbündeter
     if (ally && !view.allyHidden) {
-      const cryOn = view.cryAlly > 0, cryAnim = cryOn && view.atkAlly <= 0 && Art.hasAttackAnim(ally.species);
-      const atkOn = (view.atkAlly > 0 && Art.hasAttackAnim(ally.species)) || cryAnim;
-      let fr;
-      if (cryAnim) fr = Art.attackIndex(ally.species, Math.max(0, view.cryAllyMax - view.cryAlly) % Art.attackMs(ally.species, true), true);
-      else if (atkOn) fr = Art.attackIndex(ally.species, Art.attackMs(ally.species, true) - view.atkAlly, true);
+      const cryOn = view.cryAlly > 0, cryInfo = (cryOn || view.atkAlly > 0) ? Art.attackAnim(ally.species, true, 'atk') : null;
+      const cryAnim = cryOn && view.atkAlly <= 0 && !!cryInfo;
+      const atkInfo = view.atkAlly > 0 ? Art.attackAnim(ally.species, true, view.atkKindAlly) : null;
+      const faintInfo = view.faintAlly > 0 ? Art.animInfo(ally.species, 'north', 'faint') : null;
+      const hitInfo = view.hitAlly > 0 && !faintInfo ? Art.animInfo(ally.species, 'north', 'hit') : null;
+      let anim = 'idle', fr;
+      if (faintInfo) { anim = 'faint'; fr = Art.animFrame(ally.species, 'north', 'faint', view.faintAllyMax - view.faintAlly); }
+      else if (hitInfo) { anim = 'hit'; fr = Art.animFrame(ally.species, 'north', 'hit', view.hitAllyMax - view.hitAlly); }
+      else if (cryAnim) { anim = 'atk'; fr = Art.attackIndex(ally.species, Math.max(0, view.cryAllyMax - view.cryAlly) % cryInfo.ms, true, 'atk'); }
+      else if (atkInfo) { anim = view.atkKindAlly; fr = Art.attackIndex(ally.species, atkInfo.ms - view.atkAlly, true, view.atkKindAlly); }
       else fr = Art.animIndex(ally.species, t, 1);
-      const bob = Art.frameCount(ally.species) > 2 ? 0 : (fr ? -2 : 0);
-      const blink = view.hitAlly > 0 && Math.floor(t / 55) % 2 === 0;
-      const sh = (view.hitAlly > 0 ? Math.round(Math.sin(t / 18) * 3) : 0) + (cryOn ? Math.round(Math.sin(t / 13 + 1) * 2.5) : 0);
-      const tr = cryOn ? Math.round(Math.cos(t / 10 + 1) * 1.5) : 0;
+      const usingAnim = anim !== 'idle';
+      const bob = Art.frameCount(ally.species) > 2 || usingAnim ? 0 : (fr ? -2 : 0);
+      const blink = !hitInfo && view.hitAlly > 0 && Math.floor(t / 55) % 2 === 0;
+      const sh = (!hitInfo && view.hitAlly > 0 ? Math.round(Math.sin(Math.max(0, view.hitAllyMax - view.hitAlly) / 18) * 3) : 0) + (cryOn && !faintInfo ? Math.round(Math.sin(t / 13 + 1) * 2.5) : 0);
+      const tr = cryOn && !faintInfo ? Math.round(Math.cos(t / 10 + 1) * 1.5) : 0;
       const x = L.ally.x + Math.round(view.lungeAlly * L.allyLunge.x) + sh, y = L.ally.y + bob + tr + Math.round(view.lungeAlly * L.allyLunge.y);
       if (view.ringAlly > 0) {
         const p = 1 - view.ringAlly / 350;
@@ -342,16 +355,16 @@
           const ax = Math.round(L.ally.x + L.ally.s * 0.5 + sh + Math.round(view.lungeAlly * L.allyLunge.x) - size * 0.5);
           const ay = Math.round(L.ally.y + L.ally.s * 0.93 + bob + tr + Math.round(view.lungeAlly * L.allyLunge.y) - size * 0.93);
           ctx.globalAlpha = Math.max(0, Math.min(1, al));
-          Art.drawSpecies(ctx, ally.species, fr, ax, ay, size, true, atkOn);
+          Art.drawSpeciesAnim(ctx, ally.species, anim, fr, ax, ay, size, true);
           if (al < 1) {
             // Solange das Monster noch halb durchsichtig ist, leuchtet es kurz wie ein Lichtschein auf.
             ctx.globalCompositeOperation = 'lighter';
             ctx.globalAlpha = Math.max(0, Math.min(1, (1 - al) * 0.9));
-            Art.drawSpecies(ctx, ally.species, fr, ax, ay, size, true, atkOn);
+            Art.drawSpeciesAnim(ctx, ally.species, anim, fr, ax, ay, size, true);
             ctx.globalCompositeOperation = 'source-over';
           }
           ctx.globalAlpha = 1;
-        } else Art.drawSpecies(ctx, ally.species, fr, x, y, L.ally.s, true, atkOn);
+        } else Art.drawSpeciesAnim(ctx, ally.species, anim, fr, x, y, L.ally.s, true);
       }
     }
     // Rauchwolke: das eigene Monster erscheint
@@ -387,6 +400,7 @@
     view.floats = view.floats.filter((f) => f.life > 0);
     view.hitFoe = Math.max(0, view.hitFoe - dt); view.hitAlly = Math.max(0, view.hitAlly - dt);
     view.atkFoe = Math.max(0, view.atkFoe - dt); view.atkAlly = Math.max(0, view.atkAlly - dt);
+    view.faintFoe = Math.max(0, view.faintFoe - dt); view.faintAlly = Math.max(0, view.faintAlly - dt);
     // Schrei-Restzeit an der echten Uhr messen, damit Zittern und Angriffsanimation genau mit dem Ruf enden.
     const nowMs = performance.now();
     if (view.cryFoe > 0) view.cryFoe = Math.max(0, view.cryFoeMax - (nowMs - view.cryFoeStart));
@@ -565,12 +579,16 @@
     }
     const r = calcDamage(attacker, defender, mv, aSide, dSide);
     const typeCol = D.TYPES[mv.type] ? D.TYPES[mv.type].color : '#ffffff';
-    // Bild-Monster mit eigener Angriffsanimation: Sprung dauert so lange wie ihre 9-Bilder-Attacke, sonst wie bisher 250 ms
-    const atkAnim = Art.hasAttackAnim(attacker.species), lungeMs = atkAnim ? Art.attackMs(attacker.species, side === 'ally') : 250;
-    if (side === 'ally') { if (atkAnim) view.atkAlly = lungeMs; await tween(lungeMs, (p) => { view.lungeAlly = Math.sin(p * Math.PI); }); view.lungeAlly = 0; view.atkAlly = 0; }
-    else { if (atkAnim) view.atkFoe = lungeMs; await tween(lungeMs, (p) => { view.lungeFoe = Math.sin(p * Math.PI); }); view.lungeFoe = 0; view.atkFoe = 0; }
+    // Animationsart der Attacke: normaler Angriff, Spezialangriff physisch oder magisch. Bild-Monster spielen ihre eigene Animation,
+    // der Sprung dauert so lange wie sie; ohne eigene Animation bleibt es bei 250 ms.
+    const kind = mv.basic ? 'atk' : mv.cat === 'phys' ? 'phys' : mv.cat === 'spec' ? 'magic' : 'atk';
+    const atkAnim = Art.attackAnim(attacker.species, side === 'ally', kind), lungeMs = atkAnim ? atkAnim.ms : 250;
+    playEventSfx(attacker.species, kind);
+    if (side === 'ally') { view.atkKindAlly = kind; if (atkAnim) view.atkAlly = lungeMs; await tween(lungeMs, (p) => { view.lungeAlly = Math.sin(p * Math.PI); }); view.lungeAlly = 0; view.atkAlly = 0; }
+    else { view.atkKindFoe = kind; if (atkAnim) view.atkFoe = lungeMs; await tween(lungeMs, (p) => { view.lungeFoe = Math.sin(p * Math.PI); }); view.lungeFoe = 0; view.atkFoe = 0; }
     defender.hp = Math.max(0, defender.hp - r.dmg);
-    if (dSide === 'foe') view.hitFoe = 380; else view.hitAlly = 380;
+    playEventSfx(defender.species, 'hit');
+    setHitTimer(dSide, Art.hitMs(defender.species, dSide === 'ally') || 380);
     view.shake = r.crit || r.eff > 1 ? 16 : 9;
     view.flash = r.eff > 1 ? 150 : 0; view.flashColor = typeCol;
     burst(dFx.x, dFy, mv.type, r.crit || r.eff > 1 ? 20 : 12);
@@ -604,7 +622,7 @@
         const max = stats(mon).hp, dmg = Math.max(1, Math.floor(max / (mon.status.id === 'burn' ? 16 : 8)));
         mon.hp = Math.max(0, mon.hp - dmg);
         const name = side === 'ally' ? speciesOf(mon.species).name : foeLabel(mon), fp = fxAt(side);
-        if (side === 'foe') view.hitFoe = 260; else view.hitAlly = 260;
+        setHitTimer(side, Art.hitMs(mon.species, side === 'ally') || 260);
         addFloat('-' + dmg, fp.x, fp.y + 10, mon.status.id === 'burn' ? '#ff9b5a' : '#c0e060', 12);
         addParticles(fp.x, fp.y + 18, mon.status.id === 'burn' ? ['#ff8a3d', '#ffd84a'] : ['#c0e060', '#8f3aa8'], 10, { speed: 50, up: -40 });
         updateHud();
@@ -696,8 +714,12 @@
   }
 
   async function resolveFoeFaint() {
-    const foe = battle.foe; foe.hp = 0; view.hitFoe = 0; view.foeHidden = true; updateHud();
-    await say(battle.wild ? 'Wildes ' + foe.name + ' wurde besiegt!' : foe.name + ' wurde besiegt!', 880);
+    const foe = battle.foe; foe.hp = 0; view.hitFoe = 0; updateHud();
+    // Besiegt-Animation: Der Gegner bricht sichtbar zusammen, bevor er ausgeblendet wird (ohne Animation wie bisher sofort ausblenden).
+    const fm = Art.faintMs(foe.species, false), t0 = performance.now();
+    if (fm) { view.faintFoe = fm; view.faintFoeMax = fm; playEventSfx(foe.species, 'faint'); } else view.foeHidden = true;
+    await say(battle.wild ? 'Wildes ' + foe.name + ' wurde besiegt!' : foe.name + ' wurde besiegt!', Math.max(880, Math.round(fm * 0.9)));
+    if (fm) { const rest = Math.min(600, fm - (performance.now() - t0)); if (rest > 0) await sleep(rest); view.foeHidden = true; view.faintFoe = 0; }
     const mult = battle.kind === 'wild' ? 1 : 1.35;
     const gold = goldGain(foe.species, foe.level, mult);
     if (gold > 0) { state.gold += gold; battle.goldEarned += gold; }
@@ -705,7 +727,7 @@
     await awardXp(foe.species, foe.level, mult);
     if (gold > 0) await say('Du erhältst ' + gold + ' Gold!', 800);
     if (battle.foeIndex + 1 < battle.opts.enemyTeam.length) {
-      battle.foeIndex++; battle.foe = makeFoe(battle.opts.enemyTeam[battle.foeIndex]); resetStages('foe'); view.foeHidden = false; view.ringFoe = 350; updateHud();
+      battle.foeIndex++; battle.foe = makeFoe(battle.opts.enemyTeam[battle.foeIndex]); resetStages('foe'); view.foeHidden = false; view.faintFoe = 0; view.faintFoeMax = 0; view.ringFoe = 350; updateHud();
       const trainerName = battle.opts.trainerName || 'Gegner';
       const cry = playCry(battle.foe.species, 'foe');
       await say(battle.kind === 'wild' ? 'Ein weiteres wildes ' + battle.foe.name + ' erscheint!' : trainerName + ' setzt ' + battle.foe.name + ' ein!', Math.max(880, Math.round(cry * 1000) + 100));
@@ -815,7 +837,11 @@
       }
       if (activeAlly().hp <= 0) {
         activeAlly().status = null; updateHud();
-        await say(speciesOf(activeAlly().species).name + ' kann nicht mehr kämpfen!', 900);
+        // Besiegt-Animation des eigenen Drachen, bevor der Kampf endet.
+        const lost = activeAlly(), fm = Art.faintMs(lost.species, true), t0 = performance.now();
+        if (fm && view) { view.faintAlly = fm; view.faintAllyMax = fm; playEventSfx(lost.species, 'faint'); }
+        await say(speciesOf(lost.species).name + ' kann nicht mehr kämpfen!', Math.max(900, Math.round(fm * 0.9)));
+        if (fm && view) { const rest = Math.min(600, fm - (performance.now() - t0)); if (rest > 0) await sleep(rest); }
         return { outcome: 'lose' };
       }
     }
@@ -842,6 +868,14 @@
     if (G.onBattleEnd) await G.onBattleEnd(payload);
   }
 
+  // Klang zur Aktion (Klaue/Biss/Feuer, magischer Spezialangriff, Treffer, Besiegt): Rezepte stehen in js/cries.js als CRY-Einträge <art>#<art-der-Aktion>.
+  function playEventSfx(speciesId, kind) {
+    try { if (NB.Cries && NB.Cries.playEvent) NB.Cries.playEvent(speciesId, kind); } catch (e) { /* ohne Ton weiter */ }
+  }
+  // Trefferzeit setzen: mit Trefferanimation so lange wie diese, sonst die bisherigen 380 ms (Blinken + Zittern).
+  function setHitTimer(dSide, ms) {
+    if (dSide === 'foe') { view.hitFoe = ms; view.hitFoeMax = ms; } else { view.hitAlly = ms; view.hitAllyMax = ms; }
+  }
   // Monsterschrei abspielen (Länge in Sekunden); der Kampftext bleibt so lange stehen, bis der Ruf verklungen ist.
   // Das rufende Monster (side 'foe' oder 'ally') zittert und zeigt seine Angriffsanimation für die Dauer des Rufs.
   function playCry(speciesId, side) {
