@@ -448,6 +448,9 @@
   const cache = {};
   Art.NPC_LOOKS = LOOKS;
   Art.chars = function (lookKey) {
+    // PixelLab-Sprites (world_assets.js) haben Vorrang vor den gezeichneten Figuren
+    const gen = NB.WorldAssets && NB.WorldAssets.npcSprites && NB.WorldAssets.npcSprites[lookKey];
+    if (gen) return gen;
     if (!cache[lookKey]) {
       const L = LOOKS[lookKey] || LOOKS.player, set = {};
       for (const dir of ['down', 'up', 'left', 'right']) set[dir] = [0, 1, 2].map((frame) => buildCanvas(L, dir, frame));
@@ -456,7 +459,16 @@
     return cache[lookKey];
   };
   // Zeichnet eine Figur an derselben Stelle und im selben Maßstab wie Jäger und Jägerin (26x32 auf 20x24, Füße auf y+20, Mitte x+8).
+  // PixelLab-NPCs sind 64x64-Bilder und werden auf 27x28 Weltpixel (Füße auf y+21, Mitte x+8) skaliert.
   Art.drawChar = function (ctx, lookKey, dir, frame, x, y) {
+    const gen = NB.WorldAssets && NB.WorldAssets.npcSprites && NB.WorldAssets.npcSprites[lookKey];
+    if (gen) {
+      const img = (gen[dir] || gen.down)[0];
+      const gw = 27, gh = 28;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, Math.round(x + 8 - gw / 2), Math.round(y + 21 - gh), gw, gh);
+      return;
+    }
     const set = Art.chars(lookKey), d = set[dir] || set.down;
     const dw = Math.round(W * SCALE), dh = Math.round(H * SCALE);
     ctx.imageSmoothingEnabled = false;

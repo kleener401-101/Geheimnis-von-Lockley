@@ -7,6 +7,12 @@
 *.p12
 *.pfx
 
+# Lokale Helfer mit Zugangsdaten (PixelLab)
+*pixellab_key*
+tools/pixellab.ps1
+tools/pixellab_test/
+tools/pixellab_out/
+
 # Dependencies / build output
 node_modules/
 dist/

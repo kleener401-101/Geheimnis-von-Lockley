@@ -1,0 +1,74 @@
+﻿Musik & Gebiets-Atmosphaere in assets/audio/music/
+==================================================
+Alle neuen Gebiets-Tracks stammen von Freesound.org (CC0 1.0 Public Domain).
+Bestehende Dateien (hauptmenue.wav, kampf.wav, anfangsstadt.wav, routen.wav) bleiben unveraendert.
+
+- nebelhain.mp3 | Ravenshollow (Stadt)
+  Titel: Pad - stretched organ.wav (Freesound ID: 268025)
+  Urheber: Karma-Ron | Dauer: 103,09 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Karma-Ron/sounds/268025/
+- kiefernklamm.mp3 | Pinecliff (Stadt)
+  Titel: Mystic Forest Ambient.wav (Freesound ID: 559389)
+  Urheber: szegvari | Dauer: 115,07 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/szegvari/sounds/559389/
+- moorfurt.mp3 | Mireford (Stadt)
+  Titel: FUMO.WAV (Freesound ID: 386995)
+  Urheber: lollosound | Dauer: 127,57 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/lollosound/sounds/386995/
+- graugrat.mp3 | Greyfell (Stadt)
+  Titel: Ethereal Wind Chimes over a Frozen Cracking Ambient Drone (Freesound ID: 868929)
+  Urheber: bassimat | Dauer: 120,88 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/bassimat/sounds/868929/
+- blackwater.mp3 | Blackwater (Stadt)
+  Titel: HARBOR AT NIGHT AMBIENCE (Freesound ID: 648656)
+  Urheber: Elenalostale | Dauer: 180,48 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Elenalostale/sounds/648656/
+- thornbury.mp3 | Thornbury (Stadt)
+  Titel: Ethno Folk Accoustic Dark Horror Experimental Thriller Sad Mood Music Atmo Ambience Cinematic Film Movie 131Bpm Surround.wav (Freesound ID: 632014)
+  Urheber: szegvari | Dauer: 95,55 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/szegvari/sounds/632014/
+- ashford.mp3 | Ashford (Stadt)
+  Titel: Industrial horror (Freesound ID: 749887)
+  Urheber: Marvin_Chiriguaya | Dauer: 66 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Marvin_Chiriguaya/sounds/749887/
+- toadwick.mp3 | Toadwick (Stadt)
+  Titel: Magic - Chimes (Freesound ID: 753334)
+  Urheber: Vrymaa | Dauer: 80,93 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Vrymaa/sounds/753334/
+- r1.mp3 | Whisper Trail (Route 1)
+  Titel: Dark Forest Horn Horns Vocal Creature Fantasy North Atmo Ambience Atmosphere Surround Mastered.wav (Freesound ID: 609469)
+  Urheber: szegvari | Dauer: 127,93 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/szegvari/sounds/609469/
+- r2.mp3 | Mire Causeway (Route 2)
+  Titel: forest swamp (Freesound ID: 548629)
+  Urheber: Kostrava | Dauer: 71,29 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Kostrava/sounds/548629/
+- r3.mp3 | Glowcap Pass (Route 3)
+  Titel: Enchanted cave (Freesound ID: 714699)
+  Urheber: xkeril | Dauer: 38,56 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/xkeril/sounds/714699/
+- r4.mp3 | Moor Ridge Way (Route 4)
+  Titel: S21-20 Blizzard wind cold.wav (Freesound ID: 675701)
+  Urheber: craigsmith | Dauer: 45,25 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/craigsmith/sounds/675701/
+- r5.mp3 | Blackwater Road (Route 5)
+  Titel: Ocean Ambiance Night (Freesound ID: 476886)
+  Urheber: nick121087 | Dauer: 59,22 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/nick121087/sounds/476886/
+- r6.mp3 | Heather Rise (Route 6)
+  Titel: Rain Tomb Soundscape (Freesound ID: 543541)
+  Urheber: szegvari | Dauer: 69,98 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/szegvari/sounds/543541/
+- r7.mp3 | Cinder Trail (Route 7)
+  Titel: kilauea-lava-01.wav (Freesound ID: 172630)
+  Urheber: e__ | Dauer: 58,75 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/e__/sounds/172630/
+- r8.mp3 | Sporeway (Route 8)
+  Titel: Sci-Fi Drone #2 (Freesound ID: 479328)
+  Urheber: Kinoton | Dauer: 111,41 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Kinoton/sounds/479328/
+- schloss.mp3 | Schloss Duskcrown
+  Titel: Mystic castle (Freesound ID: 558274)
+  Urheber: szegvari | Dauer: 165,6 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/szegvari/sounds/558274/
+

@@ -120,7 +120,25 @@
     menu: 'assets/audio/music/hauptmenue.wav',
     town: 'assets/audio/music/anfangsstadt.wav',
     route: 'assets/audio/music/routen.wav',
-    battle: 'assets/audio/music/kampf.wav'
+    battle: 'assets/audio/music/kampf.wav',
+    // Eigene Freesound-CC0-Atmosphäre für jede Stadt, jede Route und Schloss Duskcrown
+    nebelhain: 'assets/audio/music/nebelhain.mp3',
+    kiefernklamm: 'assets/audio/music/kiefernklamm.mp3',
+    moorfurt: 'assets/audio/music/moorfurt.mp3',
+    graugrat: 'assets/audio/music/graugrat.mp3',
+    blackwater: 'assets/audio/music/blackwater.mp3',
+    thornbury: 'assets/audio/music/thornbury.mp3',
+    ashford: 'assets/audio/music/ashford.mp3',
+    toadwick: 'assets/audio/music/toadwick.mp3',
+    r1: 'assets/audio/music/r1.mp3',
+    r2: 'assets/audio/music/r2.mp3',
+    r3: 'assets/audio/music/r3.mp3',
+    r4: 'assets/audio/music/r4.mp3',
+    r5: 'assets/audio/music/r5.mp3',
+    r6: 'assets/audio/music/r6.mp3',
+    r7: 'assets/audio/music/r7.mp3',
+    r8: 'assets/audio/music/r8.mp3',
+    schloss: 'assets/audio/music/schloss.mp3'
   };
   const MUSIC_VOLUME = 0.4; // Lautstärke bei Regler 100 %
   const MUSIC_SETTINGS_KEY = 'nebelband.music.v1';
@@ -128,7 +146,11 @@
   let musicVol = 100, musicMuted = false;
   let audioCtx = null, musicGain = null, musicWant = null, musicTrack = null;
   let musicSource = null, musicStartedAt = 0, musicStartOffset = 0, musicToken = 0;
-  function musicTrackForArea(areaId) { return D.TOWNS[areaId] ? 'town' : 'route'; }
+  function musicTrackForArea(areaId) {
+    if (areaId && MUSIC_TRACKS[areaId]) return areaId;
+    if (areaId && areaId.indexOf('schloss') === 0 && MUSIC_TRACKS.schloss) return 'schloss';
+    return D.TOWNS[areaId] ? 'town' : 'route';
+  }
   function musicGainValue() { return musicMuted ? 0 : MUSIC_VOLUME * (musicVol / 100); }
   function applyMusicVolume() { if (musicGain) musicGain.gain.value = musicGainValue(); }
   function loadMusicSettings() {
@@ -619,7 +641,7 @@
   function updateHud() {
     if (!state) return;
     $('hud-loc').textContent = World.locationName(P.x, P.y);
-    $('hud-gold').textContent = state.gold + ' G';
+    $('hud-gold-val').textContent = state.gold + ' G';
     const split = $('hud-splitters'); split.innerHTML = '';
     [['wald', 'Waldrissplitter'], ['moor', 'Moorrissplitter'], ['gipfel', 'Gipfelrissplitter']].forEach(([k, label]) => {
       const img = document.createElement('img'); img.src = Art.itemURL('splitter_' + k); img.alt = label; img.title = label + (state.flags['splitter_' + k] ? ' (gefunden)' : ' (fehlt noch)');

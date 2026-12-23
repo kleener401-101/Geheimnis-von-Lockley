@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#130c07">
+  <meta name="theme-color" content="#07050c">
   <title>Geheimnis von Lockley</title>
   <meta name="description" content="Geheimnis von Lockley: Ein düsteres Pixel-Monster-Rollenspiel in der viktorianischen Grafschaft Lockley. Acht Städte, acht Routen, Schloss Duskcrown und Tiamat, geheime Drachen, echte Monsterschreie.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23120c1a'/%3E%3Ccircle cx='8' cy='8.5' r='5' fill='%23ffd95e'/%3E%3Crect x='5' y='6.5' width='2' height='3' fill='%23120c1a'/%3E%3Crect x='9' y='6.5' width='2' height='3' fill='%23120c1a'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/images/ui/panel_tile.png" as="image">
   <link rel="stylesheet" href="styles/main.css">
 </head>
 <body data-screen="title">
@@ -91,16 +92,16 @@
         <canvas id="world-canvas" width="960" height="540" aria-label="Spielwelt"></canvas>
         <div id="hud-top">
           <div id="hud-loc" class="hud-pill">Ravenshollow</div>
-          <div id="hud-gold" class="hud-pill gold">0 G</div>
+          <div id="hud-gold" class="hud-pill gold"><img class="hud-ico" src="assets/images/ui/ic_gold.png" alt=""><span id="hud-gold-val">0 G</span></div>
           <div id="hud-splitters" class="hud-pill split" title="Rissplitter"></div>
           <div class="hud-actions">
             <button id="btn-fs" class="hud-btn icon-only fs-btn" type="button" data-fullscreen aria-pressed="false" aria-label="Vollbild" title="Vollbild (F)"><span class="fs-ico" aria-hidden="true"><svg class="ico-enter" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="ico-exit" viewBox="0 0 24 24"><path d="M9 9H4V4M15 9h5V4M9 15H4v5M15 15h5v5"/></svg></span></button>
-            <button id="btn-map" class="hud-btn" aria-label="Karte öffnen">Karte</button>
-            <button id="btn-menu" class="hud-btn" aria-label="Menü öffnen">Menü</button>
+            <button id="btn-map" class="hud-btn" aria-label="Karte öffnen"><img class="hud-ico" src="assets/images/ui/ic_map.png" alt=""><span>Karte</span></button>
+            <button id="btn-menu" class="hud-btn" aria-label="Menü öffnen"><img class="hud-ico" src="assets/images/ui/ic_menu.png" alt=""><span>Menü</span></button>
           </div>
         </div>
         <div id="hud-quest">
-          <div class="q-label">Hauptquest</div>
+          <div class="q-label"><img class="q-ico" src="assets/images/ui/ic_quest.png" alt="">Hauptquest</div>
           <div id="hud-quest-title"></div>
           <div id="hud-quest-desc"></div>
         </div>
@@ -197,6 +198,7 @@
   <script src="js/townsfolk.js"></script>
   <script src="js/night.js"></script>
   <script src="js/realm.js"></script>
+  <script src="js/world_assets.js"></script>
   <script src="js/cities.js"></script>
   <script src="js/castle.js"></script>
   <script src="js/cries.js"></script>
