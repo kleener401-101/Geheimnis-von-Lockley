@@ -1,6 +1,6 @@
 # Release-Anleitung: neue Version bauen und hochladen
 
-Diese Anleitung beschreibt, wie eine neue Version von „Geheimnis von Lockley“ entsteht und wie die fertigen Dateien (Windows-EXE und Android-APK) automatisch an ein GitHub Release gehängt werden. Aktuell: **Beta 0.5**, Tag `v0.5.0`, Release als Vorabversion (pre-release).
+Diese Anleitung beschreibt, wie eine neue Version von „Geheimnis von Lockley“ entsteht und wie die fertigen Dateien (Windows-EXE und Android-APK) automatisch an ein GitHub Release gehängt werden. Aktuell: **Beta 0.6**, Tag `v0.6.0`, Release als Vorabversion (pre-release).
 
 ## Kurzer Ablauf: Buffy (Freebuff) macht das Release
 
@@ -20,16 +20,16 @@ Dann ist kein Klick im Browser mehr nötig. Voraussetzung ist nur, dass die GitH
 Im Repo liegt der Workflow `.github/workflows/release.yml`. Er startet auf drei Wegen:
 
 - **Neues Release im Browser veröffentlichen** (`release: published`, auch für Vorabversionen): Das ist der normale Weg. Der Build startet von selbst und hängt EXE und APK an das vorhandene Release an.
-- **Tag pushen** (`push` auf ein Tag wie `v0.5.0`): Der Workflow legt das Release selbst als Vorabversion an und hängt EXE und APK an.
-- **Manuell** unter **Actions → Release bauen → Run workflow**: Mit Tag-Feld (z. B. `v0.5.0`) werden EXE und APK an das vorhandene Release gehängt. Ohne Tag-Feld wird nur gebaut (EXE und APK landen als Artifact beim Workflow-Lauf, nicht am Release).
+- **Tag pushen** (`push` auf ein Tag wie `v0.6.0`): Der Workflow legt das Release selbst als Vorabversion an und hängt EXE und APK an.
+- **Manuell** unter **Actions → Release bauen → Run workflow**: Mit Tag-Feld (z. B. `v0.6.0`) werden EXE und APK an das vorhandene Release gehängt. Ohne Tag-Feld wird nur gebaut (EXE und APK landen als Artifact beim Workflow-Lauf, nicht am Release).
 
 Dabei passiert Folgendes:
 
 1. **Windows-App (.exe):** installiert die Abhängigkeiten, prüft Version und Tag, startet den Electron-Rauchtest (ohne Fenster) und baut die portable EXE.
 2. **Android-App (APK):** nutzt das Android-SDK, das auf den GitHub-Runnern schon installiert ist (`ANDROID_HOME`), akzeptiert die Lizenzen mit `sdkmanager --licenses` und installiert nur fehlende Pakete (`platform-tools`, `platforms;android-37.0`, `build-tools;37.0.0` und `36.0.0`). Dann baut es mit Java 21 (Temurin) die Web-Dateien, kopiert sie mit Capacitor nach `android/`, prüft, dass alle Spieldateien und die Musik enthalten sind, und baut mit `gradlew assembleDebug` die APK.
 3. **Release:** Hängt beide Dateien an das GitHub Release zum Tag an und markiert es als Vorabversion (pre-release). Ein vorhandenes Release wird aktualisiert (Dateien mit gleichem Namen werden ersetzt), es entsteht kein zweites Release und kein Entwurf:
-   - `Geheimnis-von-Lockley-0.5.0-win-portable.exe`
-   - `Geheimnis-von-Lockley-0.5.0-android.apk`
+   - `Geheimnis-von-Lockley-0.6.0-win-portable.exe`
+   - `Geheimnis-von-Lockley-0.6.0-android.apk`
 
 Die APK enthält das ganze Spiel inklusive Musik und läuft ohne Internet.
 
@@ -39,15 +39,15 @@ Der Fortschritt steht auf GitHub im Reiter **Actions** unter „Release bauen“
 
 ### 1. Version anpassen
 
-In der Datei `package.json` (Hauptordner, nicht der Spielordner) ganz oben `version` und bei Bedarf `versionLabel` ändern. Für die Beta 0.5:
+In der Datei `package.json` (Hauptordner, nicht der Spielordner) ganz oben `version` und bei Bedarf `versionLabel` ändern. Für die Beta 0.6:
 
 ```json
-"version": "0.5.0",
+"version": "0.6.0",
 "versionLabel": "Beta",
 ```
 
-- `version` bestimmt den Tag (`v` + Version, also `v0.5.0`), die Dateinamen und den Android-`versionName`/`versionCode`. Der Workflow bricht ab, wenn Tag und Version nicht passen.
-- `versionLabel: "Beta"` sorgt für die Anzeige `Version v0.5.0 Beta` im Titelbildschirm und im Spielmenü. Für eine fertige Version die Zeile entfernen (dann steht dort `Version v0.5.0`).
+- `version` bestimmt den Tag (`v` + Version, also `v0.6.0`), die Dateinamen und den Android-`versionName`/`versionCode`. Der Workflow bricht ab, wenn Tag und Version nicht passen.
+- `versionLabel: "Beta"` sorgt für die Anzeige `Version v0.6.0 Beta` im Titelbildschirm und im Spielmenü. Für eine fertige Version die Zeile entfernen (dann steht dort `Version v0.6.0`).
 
 ### 2. Spieldateien aktualisieren
 
@@ -92,14 +92,14 @@ Dann legt der Workflow das Release `v0.5.1` selbst als Vorabversion an und häng
 **Alternative 2 – Release war schon da, Build lief aber nicht** (z. B. weil das Release vor dieser Workflow-Version angelegt wurde):
 
 1. Repository → **Actions** → links **Release bauen** anklicken → **Run workflow**.
-2. Beim Feld **Tag** den vorhandenen Tag eintragen, z. B. `v0.5.0` (der Tag muss auf GitHub existieren).
+2. Beim Feld **Tag** den vorhandenen Tag eintragen, z. B. `v0.6.0` (der Tag muss auf GitHub existieren).
 3. **Run workflow** klicken. Der Build hängt EXE und APK an das vorhandene Release an.
 
 Oder das Release auf GitHub löschen (der Tag bleibt dabei erhalten) und mit demselben Tag neu anlegen und veröffentlichen; dann startet der Workflow wieder automatisch.
 
 ### 5. Testen
 
-- **Windows:** EXE herunterladen und doppelklicken. Im Titelbildschirm unten muss die Version stehen (z. B. `Version v0.5.0 Beta`).
+- **Windows:** EXE herunterladen und doppelklicken. Im Titelbildschirm unten muss die Version stehen (z. B. `Version v0.6.0 Beta`).
 - **Android:** APK herunterladen, aufs Handy kopieren, antippen, Installation aus unbekannten Quellen erlauben. Die App zeigt dieselbe Version im Titelbildschirm und im Menü (unten links) und läuft im Flugmodus (ohne Internet).
 
 ## Voraussetzungen auf dem PC

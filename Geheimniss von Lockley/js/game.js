@@ -12,10 +12,10 @@
   const HEALERS = { nebelhain: 'Quellhüterin Lia', kiefernklamm: 'Quellhüterin Iona', moorfurt: 'Quellhüterin Mareike', graugrat: 'Quellhüterin Senna', blackwater: 'Quellhüterin Maris', thornbury: 'Quellhüterin Briar', ashford: 'Quellhüterin Hedda', toadwick: 'Quellhüterin Nixe' };
 
   let state = null, uiMode = 'title';
-  let menuKind = null, menuTab = 'team', shopTown = null, lastFocus = null, debugLevel = 20;
+  let menuKind = null, menuTab = 'evolution', shopTown = null, lastFocus = null, debugLevel = 20, evoPick = null;
   let dlg = null, dialogActive = false, modalOpen = false;
   let toastTimer = 0, charAnim = 0, menuAnim = 0;
-  let charPick = null, introIndex = 0, endingIdx = 0;
+  let charPick = null, starterPick = null, introIndex = 0, endingIdx = 0;
   // walkDist = zurückgelegte Strecke seit dem Losgehen (logische Pixel); daran hängt der Laufzyklus des Hauptcharakters.
   let P = { x: 0, y: 0, tx: 0, ty: 0, px: 0, py: 0, dir: 'up', frame: 0, moving: false, fromX: 0, fromY: 0, t0: 0, dur: 150, walkDist: 0, walkStart: 0 };
 
@@ -24,8 +24,9 @@
     return {
       version: 1, stage: 0, character: 'male', played: 0,
       flags: { heroChosen: false, elderTalked: false, ilseTalked: false, splitter_wald: false, splitter_moor: false, splitter_gipfel: false, osttorOpen: false, nebelschleierOpen: false, bossDefeated: false, uginDefeated: false, dragon_regenbogen: false, dragon_rotdrache: false, dragon_sternstaub: false, endingSeen: false },
-      gold: 60, items: { heiltrank: 2, manaflasche: 2 }, party: [], box: [], active: 0, nextUid: 1,
-      quests: {}, defeatedTrainers: {}, shopBought: {}, lastTown: 'nebelhain', visited: {}, area: 'nebelhain',
+      gold: 60, items: { heiltrank: 2, manaflasche: 2 }, party: [], active: 0, nextUid: 1,
+      starter: null, evolution: { path: null, stage: 0 },
+      quests: {}, defeatedTrainers: {}, lastTown: 'nebelhain', visited: {}, area: 'nebelhain',
       player: { x: 15, y: 19, dir: 'up' }, steps: 0
     };
   }
@@ -47,11 +48,25 @@
     m.mana = Battle.maxMana(m);
     return m;
   }
-  function addMonster(m) {
-    if (state.party.length < 4) { state.party.push(m); if (state.active == null || state.active < 0 || state.active >= state.party.length) state.active = state.party.length - 1; return 'party'; }
-    state.box.push(m); return 'box';
+  function healParty() { for (const m of state.party) { const st = Battle.stats(m); m.hp = st.hp; m.mana = st.mana; m.status = null; } }
+  /* ---------- Evolution: Hilfsfunktionen ---------- */
+  function evoBranch(id) { return D.EVOLUTION.branches.find((b) => b.id === id) || null; }
+  function evoStateOf(s) {
+    const br = evoBranch(s && s.path);
+    const stage = Math.max(0, Math.min(3, Math.floor((s && s.stage) || 0)));
+    if (!br || stage === 0) return { path: null, stage: 0 };
+    return { path: br.id, stage };
   }
-  function healParty() { for (const m of state.party) { m.hp = Battle.stats(m).hp; m.mana = Battle.maxMana(m); m.status = null; } }
+  function evoSpeciesAt(path, stage) {
+    if (!path || stage < 1) return D.EVOLUTION.starter;
+    const br = evoBranch(path);
+    return br ? br.species[stage - 1] : D.EVOLUTION.starter;
+  }
+  function makeStarter(level, xp) {
+    const m = makeMonster(D.EVOLUTION.starter, Math.max(1, Math.min(30, level || 5)));
+    if (xp) m.xp = Math.max(0, Math.floor(xp));
+    return m;
+  }
   function hasFighter() { return !!(state && state.party.some((m) => m && D.SPECIES[m.species] && m.hp > 0)); }
   function addItem(id, n) { state.items[id] = Math.max(0, (state.items[id] || 0) + n); if (!state.items[id]) delete state.items[id]; }
   function itemCount(id) { return state.items[id] || 0; }
@@ -84,7 +99,7 @@
   function biomeForTown(townId) { return { nebelhain: 'wiese', kiefernklamm: 'wald', moorfurt: 'moor', graugrat: 'schnee', blackwater: 'kueste', thornbury: 'heide', ashford: 'asche', toadwick: 'pilz' }[townId] || 'wiese'; }
 
   function saveGame() {
-    if (!state || !state.flags.heroChosen) return;
+    if (!state || !state.flags.heroChosen || !state.starter || !state.party.length) return;
     try { state.player = { x: P.x, y: P.y, dir: P.dir }; state.savedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* Speicher voll oder gesperrt */ }
   }
   function readSaveRaw() {
@@ -105,12 +120,32 @@
     if (st.items.fangglas) { st.items.manaflasche = (st.items.manaflasche || 0) + st.items.fangglas; delete st.items.fangglas; }
     if (st.items.edelfangglas) { st.items.grosse_manaflasche = (st.items.grosse_manaflasche || 0) + st.items.edelfangglas; delete st.items.edelfangglas; }
     for (const k of Object.keys(st.items)) if (st.items[k] !== 0 && !D.ITEMS[k]) delete st.items[k];
-    st.quests = s.quests || {}; st.defeatedTrainers = s.defeatedTrainers || {}; st.shopBought = s.shopBought || {}; st.visited = s.visited || {};
+    st.quests = s.quests || {}; st.defeatedTrainers = s.defeatedTrainers || {}; st.visited = s.visited || {};
     let uid = Math.max(1, Math.floor(s.nextUid || 1));
     const fix = (arr) => (Array.isArray(arr) ? arr : []).map(normalizeMonster).filter(Boolean).map((m) => { if (!m.uid || m.uid >= 1e9) m.uid = uid++; return m; });
-    st.party = fix(s.party); st.box = fix(s.box || []);
-    st.nextUid = Math.max(uid, ...st.party.concat(st.box).map((m) => m.uid + 1), 1);
-    st.active = Math.max(0, Math.min(st.party.length - 1, Math.floor(s.active || 0)));
+    const oldParty = fix(s.party);
+    const evo = evoStateOf(s.evolution);
+    // Neues Format (ab 0.6.0): genau ein Begleiter, Evolutionsweg und Stufe gespeichert.
+    // Altes Format: Team und Nebelbox entfallen; das bisherige Leittier wird durch den Starter Drachen gleichen Levels ersetzt.
+    const newFormat = !!s.evolution && oldParty.length === 1;
+    st.starter = D.EVOLUTION.starter;
+    st.flags.heroChosen = true;
+    if (newFormat) {
+      st.evolution = evo;
+      let leader = oldParty[0];
+      const target = evoSpeciesAt(evo.path, evo.stage);
+      if (leader.species !== target) { leader.species = target; leader.moves = Battle.unlockedMoves(target, leader.level); leader = normalizeMonster(leader) || leader; }
+      st.party = [leader];
+    } else {
+      const src = oldParty.find((m) => m.hp > 0) || oldParty[0] || null;
+      const dragon = normalizeMonster({ uid: src ? src.uid : uid++, species: D.EVOLUTION.starter, level: src ? src.level : 5, xp: src ? src.xp : 0, hp: null, mana: null })
+        || normalizeMonster({ uid: uid++, species: D.EVOLUTION.starter, level: 5, xp: 0, hp: null, mana: null });
+      st.party = [dragon];
+      st.evolution = { path: null, stage: 0 };
+    }
+    delete st.box; delete st.shopBought; delete st.team;
+    st.nextUid = Math.max(uid, ...st.party.map((m) => m.uid + 1), 1);
+    st.active = 0;
     if (!D.TOWNS[st.lastTown]) st.lastTown = 'nebelhain';
     st.area = World.hasArea(s.area) ? s.area : 'nebelhain';
     state = st;
@@ -320,7 +355,7 @@
 
   /* ---------- Bildschirme ---------- */
   function showScreen(name) {
-    ['title', 'intro', 'character', 'world', 'battle', 'ending'].forEach((id) => { const el = $(id + '-screen'); if (el) el.classList.toggle('on', id === name); });
+    ['title', 'intro', 'character', 'starter', 'world', 'battle', 'ending'].forEach((id) => { const el = $(id + '-screen'); if (el) el.classList.toggle('on', id === name); });
     document.body.dataset.screen = name;
   }
 
@@ -494,10 +529,32 @@
     if (!charPick) return;
     stopCharAnim(); closeModal();
     const hero = charPick === 'female' ? 'female' : 'male';
-    state = defaultState(); state.character = hero; state.flags.heroChosen = true;
+    state = defaultState(); state.character = hero;
+    const sp0 = World.townSpawn('nebelhain'); state.area = sp0.area; state.player = { x: sp0.x, y: sp0.y, dir: sp0.dir };
+    showStarterSelect();
+  }
+
+  /* ---------- Starter-Wahl ---------- */
+  function showStarterSelect() {
+    uiMode = 'starter'; starterPick = null; showScreen('starter');
+    const img = $('starter-dragon-img'); if (img) img.src = Art.speciesURL(D.EVOLUTION.starter, 0);
+    updateStarterUI();
+    const card = $('starter-drache'); if (card) card.focus({ preventScroll: true });
+  }
+  function updateStarterUI() {
+    const card = $('starter-drache'), on = starterPick === 'drache';
+    if (card) { card.classList.toggle('selected', on); card.setAttribute('aria-checked', on ? 'true' : 'false'); card.tabIndex = 0; }
+    const btn = $('btn-starter-choose'); if (btn) btn.disabled = !on;
+    const hint = $('starter-hint'); if (hint) hint.textContent = on ? 'Starter Drache gewählt – er begleitet dich nach Ravenshollow.' : 'Wähle den Drachen in der Mitte. Die anderen Plätze kommen später.';
+  }
+  function chooseStarter() {
+    if (starterPick !== 'drache' || !state) return;
+    state.starter = D.EVOLUTION.starter; state.evolution = { path: null, stage: 0 };
+    const m = makeStarter(5, 0); state.party = [m]; state.active = 0; state.nextUid = Math.max(2, state.nextUid);
+    state.flags.heroChosen = true;
     const sp0 = World.townSpawn('nebelhain'); state.area = sp0.area; state.player = { x: sp0.x, y: sp0.y, dir: sp0.dir };
     syncMainStage(); enterWorld();
-    dialog(['Die Nacht des Kometen hat Spuren hinterlassen. In Ravenshollow angekommen, spürst du: Ohne einen Gefährten an deiner Seite hältst du hier draußen keinen Schritt aus.', 'Älteste Rhea wartet an der Nebelquelle auf dem Platz. Sprich mit ihr – und schau in Krämerin Wilmas Krambude nach einem jungen Monster.'], { name: 'Ravenshollow' });
+    dialog(['Die Nacht des Kometen hat Spuren hinterlassen. Mit deinem jungen Drachen an der Seite erreichst du Ravenshollow.', 'Älteste Rhea wartet an der Quelle auf dem Platz. Sprich mit ihr – und halte Ausschau nach den Zeichen deiner Drachenlinie: Ab Level 10 kann sich dein Starter entwickeln.'], { name: 'Ravenshollow' });
   }
 
   /* ---------- Welt-Laufzeit ---------- */
@@ -659,7 +716,7 @@
       await dialog(D.STORY.elderIntro, { name: def.name });
       state.flags.elderTalked = true; state.gold += 150; addItem('manaflasche', 3); syncMainStage(); saveGame(); updateHud();
       toast('+150 Gold · +3 Kleine Manaflaschen');
-      await dialog(['Der erste Rissplitter wartet in Pinecliff im Norden. Folge dem Whisper Trail nach Norden durch den Flüsterwald.', 'Speichere Kraft für die Spezialattacken deiner Monster: Manaflaschen füllen sie im Kampf wieder auf. Und sprich ruhig mit den Leuten – viele haben Aufgaben für dich.'], { name: def.name });
+      await dialog(['Der erste Rissplitter wartet in Pinecliff im Norden. Folge dem Whisper Trail nach Norden durch den Flüsterwald.', 'Speichere Kraft für die Spezialattacken deines Begleiters: Manaflaschen füllen sein Mana im Kampf wieder auf. Und sprich ruhig mit den Leuten – viele haben Aufgaben für dich.'], { name: def.name });
       return;
     }
     let lines = (def.idle || []).slice();
@@ -694,8 +751,8 @@
     const before = state.party.reduce((s, m) => s + m.hp, 0), maxBefore = state.party.reduce((s, m) => s + Battle.stats(m).hp, 0);
     healParty();
     saveGame(); updateHud();
-    if (before < maxBefore) { toast('Dein Team wurde vollständig geheilt!'); await dialog(['Die Quelle erfüllt deine Monster mit neuer Kraft. Sie sind wieder vollständig geheilt!'], { name: def.name }); }
-    else await dialog(['Deine Monster sind bereits vollkommen gesund.'], { name: def.name });
+    if (before < maxBefore) { toast('Dein Begleiter wurde vollständig geheilt!'); await dialog(['Die Quelle erfüllt deinen Begleiter mit neuer Kraft. Er ist wieder vollständig geheilt!'], { name: def.name }); }
+    else await dialog(['Dein Begleiter ist bereits vollkommen gesund.'], { name: def.name });
   }
 
   // Blickfeld von Spähern auf Felsvorsprüngen: Wer die Sichtlinie kreuzt, wird sofort zum Kampf gefordert.
@@ -726,7 +783,7 @@
 
   async function handleTrainer(npc) {
     const def = npc.def;
-    if (!hasFighter()) { await dialog(['Ohne ein Monster an deiner Seite kann ich dich nicht herausfordern. Hol dir erst einen Gefährten, dann sehen wir weiter!'], { name: def.name }); return; }
+    if (!hasFighter()) { await dialog(['Ohne deinen Begleiter kann ich dich nicht herausfordern. Heil ihn erst an der Quelle, dann sehen wir weiter!'], { name: def.name }); return; }
     if (state.defeatedTrainers[npc.id]) { await dialog(def.after || ['Du hast mich schon besiegt!'], { name: def.name }); return; }
     await dialog(def.pre || ['Lass uns kämpfen!'], { name: def.name });
     await Battle.start({ kind: 'trainer', enemyTeam: def.team, trainerName: def.name, trainerId: npc.id, biome: def.biome || biomeForTown(def.town) });
@@ -734,7 +791,7 @@
 
   async function handleGuardian(npc) {
     const def = npc.def;
-    if (!hasFighter()) { await dialog(['Ein Bündnisduell ohne Monster? Komm wieder, wenn ein Gefährte an deiner Seite kämpft.'], { name: def.name }); return; }
+    if (!hasFighter()) { await dialog(['Ein Bündnisduell ohne Begleiter? Komm wieder, wenn dein Drache an deiner Seite kämpft.'], { name: def.name }); return; }
     if (state.flags[def.flag]) { await dialog(def.after || ['Der Splitter gehört dir.'], { name: def.name }); return; }
     if (def.needFlag && !state.flags[def.needFlag]) { await dialog(def.needText || ['Nicht jetzt.'], { name: def.name }); return; }
     await dialog(def.pre || ['Beweise dich!'], { name: def.name });
@@ -760,10 +817,8 @@
     const rw = q.reward || {}; let extra = '';
     if (rw.gold) state.gold += rw.gold;
     if (rw.items) for (const id of Object.keys(rw.items)) addItem(id, rw.items[id]);
-    if (rw.monster) { const m = makeMonster(rw.monster.species, rw.monster.level); const where = addMonster(m); extra = D.SPECIES[m.species].name + ' (Lv ' + m.level + ') ist jetzt ' + (where === 'party' ? 'in deinem Team' : 'in deiner Nebelbox') + '!'; }
     saveGame(); updateHud();
-    toast('Auftrag erfüllt: ' + q.title + '!' + (rw.gold ? ' +' + rw.gold + ' Gold' : '') + (rw.items ? ' +Items' : '') + (rw.monster ? ' +' + D.SPECIES[rw.monster.species].name : ''), 3600);
-    if (extra) await dialog([extra], { name: def.name });
+    toast('Auftrag erfüllt: ' + q.title + '!' + (rw.gold ? ' +' + rw.gold + ' Gold' : '') + (rw.items ? ' +Items' : ''), 3600);
   }
 
   // Osttor von Ravenshollow: öffnet sich nur dem Träger des Waldrissplitters (Frey in Pinecliff) und führt zum Mire Causeway.
@@ -810,7 +865,7 @@
     if (!intro) return;
     const ans = await dialog(intro, { name: dr.name, choices: [{ label: 'Kämpfen', value: 'yes' }, { label: 'Zurückweichen', value: 'no', ghost: true }] });
     if (ans !== 'yes') { await dialog(['Du weichst zurück. Der Drache senkt den Kopf – noch ist er nicht bereit für dich.'], { name: dr.name }); return; }
-    await dialog([dr.name + ' ist ein uralter Drache. Ohne ein starkes Team und viele Vorräte hast du keine Chance.'], { name: 'Warnung' });
+    await dialog([dr.name + ' ist ein uralter Drache. Ohne einen starken Begleiter und viele Vorräte hast du keine Chance.'], { name: 'Warnung' });
     await Battle.start({ kind: 'boss', boss: true, bossFlag: dr.flag, enemyTeam: [{ species: dr.species, level: dr.level }], trainerName: dr.name, biome: biomeForTown(dr.town) });
   }
 
@@ -821,7 +876,7 @@
       'Ein gewaltiger blauer Drache schiebt sich aus dem Dunkel. Ugin, das Auge des Sturms, ist uralt, hungrig – und jetzt hellwach.'
     ], { name: 'Verborgener Schacht', choices: [{ label: 'Kämpfen', value: 'yes' }, { label: 'Zurückweichen', value: 'no', ghost: true }] });
     if (ans !== 'yes') { await dialog(['Du weichst zurück. Aus dem Schacht dringt ein tiefes Grollen, dann wird es still.'], { name: 'Verborgener Schacht' }); return; }
-    await dialog(['Ugin ist weit stärker als alles, was du bisher getroffen hast. Ohne ein starkes Team und viele Vorräte hast du keine Chance.'], { name: 'Warnung' });
+    await dialog(['Ugin ist weit stärker als alles, was du bisher getroffen hast. Ohne einen starken Begleiter und viele Vorräte hast du keine Chance.'], { name: 'Warnung' });
     await Battle.start({ kind: 'boss', boss: true, bossFlag: 'uginDefeated', enemyTeam: [{ species: 'ugin', level: 26 }], trainerName: 'Ugin', biome: 'wiese' });
   }
 
@@ -833,18 +888,11 @@
   function renderShop() {
     const shop = D.SHOPS[shopTown], tw = D.TOWNS[shopTown]; if (!shop) return;
     $('modal-title').textContent = shop.keeper + ' · ' + tw.name; $('modal-tabs').innerHTML = '';
-    let h = '<p class="shop-greet">' + shop.greeting + '</p><div class="shop-grid"><div class="shop-sec"><h3>Items</h3>';
+    let h = '<p class="shop-greet">' + shop.greeting + '</p><div class="shop-grid"><div class="shop-sec"><h3>Items &amp; Manaflaschen</h3>';
     for (const id of shop.items) { const it = D.ITEMS[id], can = state.gold >= it.price; h += '<div class="shop-row"><img src="' + Art.itemURL(id) + '" alt=""><div class="shop-info"><b>' + it.name + '</b><span>' + it.desc + '</span></div><span class="price">' + it.price + ' G</span><button type="button" class="px-btn tiny" data-buy-item="' + id + '" ' + (can ? '' : 'disabled') + '>Kaufen</button></div>'; }
-    h += '</div><div class="shop-sec"><h3>Monster</h3>';
-    shop.monsters.forEach((off, idx) => {
-      const sp = D.SPECIES[off.species], key = shopTown + ':' + off.species, bought = !!state.shopBought[key], can = !bought && state.gold >= off.price, ty = D.TYPES[sp.type];
-      h += '<div class="shop-row"><img class="mon-sprite" data-anim-species="' + off.species + '" src="' + Art.speciesURL(off.species, 0) + '" alt=""><div class="shop-info"><b>' + sp.name + ' <span class="type-chip" style="background:' + ty.color + '">' + ty.name + '</span></b><span>Lv ' + off.level + ' · Basiswerte: ' + sp.base.hp + ' Leben / ' + sp.base.atk + ' Ang / ' + sp.base.spa + ' Spez / ' + sp.base.def + ' Ver / ' + sp.base.spd + ' Init</span></div><span class="price">' + off.price + ' G</span><button type="button" class="px-btn tiny" data-buy-mon="' + idx + '" ' + (can ? '' : 'disabled') + '>' + (bought ? 'Gekauft' : 'Kaufen') + '</button></div>';
-    });
-    h += '<p class="shop-note">Jedes Monster-Angebot gibt es pro Stadt nur einmal. Ist dein Team voll (4), landet ein neues Monster in der Nebelbox.</p></div></div>';
+    h += '<p class="shop-note">Händler verkaufen nur Items und Manaflaschen. Manaflaschen füllen das Mana deines Begleiters im Kampf und im Beutel.</p></div></div>';
     const body = $('modal-body'); body.innerHTML = h; body.scrollTop = 0;
-    startMenuAnim();
     body.querySelectorAll('[data-buy-item]').forEach((b) => b.addEventListener('click', () => buyItem(b.dataset.buyItem)));
-    body.querySelectorAll('[data-buy-mon]').forEach((b) => b.addEventListener('click', () => buyMonster(parseInt(b.dataset.buyMon, 10))));
     const foot = $('modal-foot'); foot.innerHTML = '';
     const gold = document.createElement('span'); gold.className = 'shop-gold'; gold.style.margin = '0'; gold.textContent = 'Dein Gold: ' + state.gold + ' G';
     const close = document.createElement('button'); close.type = 'button'; close.className = 'px-btn small'; close.textContent = 'Fertig'; close.addEventListener('click', closeModal);
@@ -854,15 +902,6 @@
   function buyItem(id) {
     const it = D.ITEMS[id]; if (!it || state.gold < it.price) { toast('Nicht genug Gold.'); return; }
     state.gold -= it.price; addItem(id, 1); saveGame(); renderShop(); toast(it.name + ' gekauft.');
-  }
-  function buyMonster(idx) {
-    const shop = D.SHOPS[shopTown], off = shop && shop.monsters[idx]; if (!off) return;
-    const key = shopTown + ':' + off.species; if (state.shopBought[key]) return;
-    if (state.gold < off.price) { toast('Nicht genug Gold.'); return; }
-    state.gold -= off.price; state.shopBought[key] = true;
-    const m = makeMonster(off.species, off.level), where = addMonster(m);
-    saveGame(); updateHud(); renderShop();
-    toast(D.SPECIES[m.species].name + ' (Lv ' + m.level + ') gekauft – jetzt ' + (where === 'party' ? 'in deinem Team' : 'in der Nebelbox') + '.', 3200);
   }
 
   /* ---------- Kampf-Ende ---------- */
@@ -876,7 +915,7 @@
       World.setArea(sp.area); state.area = sp.area;
       playMusic(musicTrackForArea(state.area));
       setPlayerTile(sp.x, sp.y, sp.dir); encCooldown = 3; grassSteps = 0; updateHud(); saveGame();
-      await dialog(['Deine Monster sind erschöpft. Du wachst in ' + tw.name + ' an der Nebelquelle auf.', HEALERS[tid] + ' hat dein Team vollständig geheilt.' + (lost > 0 ? ' Du hast ' + lost + ' Gold verloren.' : '')], { name: tw.name });
+      await dialog(['Dein Begleiter ist erschöpft. Du wachst in ' + tw.name + ' an der Nebelquelle auf.', HEALERS[tid] + ' hat deinen Begleiter vollständig geheilt.' + (lost > 0 ? ' Du hast ' + lost + ' Gold verloren.' : '')], { name: tw.name });
       const foeDef = res.kind === 'trainer' ? D.NPCS[opts.trainerId] : res.kind === 'guardian' ? D.NPCS[opts.guardianId] : null;
       if (foeDef && Array.isArray(foeDef.lose) && foeDef.lose.length) await dialog(foeDef.lose, { name: foeDef.name });
       return;
@@ -961,10 +1000,10 @@
   }
 
   /* ---------- Menü-Modal ---------- */
-  const MENU_TABS = [['team', 'Team'], ['bag', 'Beutel'], ['quests', 'Aufträge'], ['map', 'Karte'], ['help', 'Anleitung'], ['music', 'Musik'], ['debug', 'Debug']];
+  const MENU_TABS = [['evolution', 'Evolution'], ['bag', 'Beutel'], ['quests', 'Aufträge'], ['map', 'Karte'], ['help', 'Anleitung'], ['music', 'Musik'], ['debug', 'Debug']];
   function openMenu(tab) {
     if (uiMode !== 'world' || dialogActive || modalOpen || warping || Battle.isActive()) return;
-    menuTab = tab || 'team'; openModalDom('menu'); renderMenu(); focusFirstInModal();
+    menuTab = tab || 'evolution'; evoPick = null; openModalDom('menu'); renderMenu(); focusFirstInModal();
   }
   function renderMenu() {
     if (!modalOpen || menuKind !== 'menu' || !state) return;
@@ -974,7 +1013,7 @@
     const tabs = $('modal-tabs'); tabs.innerHTML = '';
     MENU_TABS.forEach(([id, label]) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'modal-tab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === menuTab ? 'true' : 'false'); b.dataset.tab = id; b.textContent = label;
-      b.addEventListener('click', () => { menuTab = id; renderMenu(); });
+      b.addEventListener('click', () => { menuTab = id; evoPick = null; renderMenu(); });
       tabs.appendChild(b);
     });
     const body = $('modal-body');
@@ -982,6 +1021,14 @@
     startMenuAnim();
     // Aktionen verdrahten
     body.querySelectorAll('[data-act]').forEach((el) => el.addEventListener('click', () => onMenuAction(el.dataset.act, el.dataset)));
+    body.querySelectorAll('[data-evo-pick]').forEach((el) => el.addEventListener('click', () => {
+      if (el.disabled) return;
+      evoPick = { branch: el.dataset.evoBranch, stage: parseInt(el.dataset.evoStage, 10) };
+      renderMenu();
+      const nb = $('modal-body').querySelector('[data-evo-pick="1"][data-evo-branch="' + evoPick.branch + '"][data-evo-stage="' + evoPick.stage + '"]');
+      if (nb) nb.focus();
+    }));
+    const evoBtn = $('evo-confirm'); if (evoBtn) evoBtn.addEventListener('click', onEvolveConfirm);
     const dl = $('debug-level');
     if (dl) dl.addEventListener('change', () => { debugLevelValue(); });
     if (menuTab === 'music') { wireMusicControls('menu'); updateMusicUI(); }
@@ -993,32 +1040,19 @@
     foot.append(ver, toTitle, close);
   }
   function onMenuAction(act, data) {
-    const idx = parseInt(data.idx, 10);
-    if (act === 'lead') { if (state.party[idx]) { state.active = idx; saveGame(); updateHud(); renderMenu(); } }
-    else if (act === 'tobox') {
-      if (state.party.length <= 1 || !state.party[idx]) return;
-      const m = state.party.splice(idx, 1)[0]; state.box.push(m);
-      if (state.active >= state.party.length || state.active === idx) { let a = state.party.findIndex((x) => x.hp > 0); if (a < 0) a = 0; state.active = a; } else if (state.active > idx) state.active--;
-      saveGame(); updateHud(); renderMenu(); toast(D.SPECIES[m.species].name + ' wurde in die Nebelbox gelegt.');
-    }
-    else if (act === 'toteam') {
-      if (state.party.length >= 4 || !state.box[idx]) return;
-      const m = state.box.splice(idx, 1)[0]; state.party.push(m); if (state.active == null || state.active >= state.party.length) state.active = 0;
-      saveGame(); updateHud(); renderMenu(); toast(D.SPECIES[m.species].name + ' ist jetzt in deinem Team.');
-    }
-    else if (act === 'useitem') { useFieldItem(data.item); }
+    if (act === 'useitem') { useFieldItem(data.item); }
     else if (act === 'debug-items') {
       for (const id of Object.keys(D.ITEMS)) state.items[id] = (state.items[id] || 0) + 10;
       saveGame(); updateHud(); renderMenu(); toast('Alle Items erhalten (je 10).', 2600);
       const b = $('modal-body').querySelector('[data-act="debug-items"]'); if (b) b.focus();
     }
-    else if (act === 'debug-give') {
-      const sp = D.SPECIES[data.species]; if (!sp) return;
+    else if (act === 'debug-set-level') {
+      const m = state.party[0]; if (!m) return;
       const level = debugLevelValue();
-      const m = makeMonster(data.species, level), where = addMonster(m);
-      saveGame(); updateHud(); renderMenu();
-      toast(sp.name + ' (Lv ' + level + ') erhalten – jetzt ' + (where === 'party' ? 'in deinem Team' : 'in der Nebelbox') + '.', 2800);
-      const b = $('modal-body').querySelector('[data-act="debug-give"][data-species="' + data.species + '"]'); if (b) b.focus();
+      m.level = level; m.xp = 0; m.moves = Battle.unlockedMoves(m.species, level);
+      const st = Battle.stats(m); m.hp = st.hp; m.mana = st.mana; m.status = null;
+      evoPick = null; saveGame(); updateHud(); renderMenu();
+      toast(D.SPECIES[m.species].name + ' ist jetzt Level ' + level + '.', 2600);
     }
   }
   function useFieldItem(id) {
@@ -1029,7 +1063,7 @@
       const cur = isMana ? (m.mana || 0) : m.hp, max = isMana ? Battle.maxMana(m) : Battle.stats(m).hp;
       if (cur < max) { const ratio = cur / max; if (ratio < bestRatio) { bestRatio = ratio; best = i; } }
     });
-    if (best < 0) { toast(isMana ? 'Alle Monster haben volles Mana.' : 'Alle Monster sind gesund.'); return; }
+    if (best < 0) { toast(isMana ? 'Dein Begleiter hat schon volles Mana.' : 'Dein Begleiter ist bereits gesund.'); return; }
     const m = state.party[best];
     const gain = isMana ? Math.min(it.value, Battle.maxMana(m) - (m.mana || 0)) : Math.min(it.value, Battle.stats(m).hp - m.hp);
     if (isMana) m.mana = (m.mana || 0) + gain; else m.hp += gain;
@@ -1037,7 +1071,7 @@
     toast(D.SPECIES[m.species].name + ' +' + gain + ' ' + (isMana ? 'Mana' : 'Leben') + ' (' + it.name + ').', 2400);
   }
   function renderTab(tab) {
-    if (tab === 'team') return teamHTML();
+    if (tab === 'evolution') return evolutionHTML();
     if (tab === 'bag') return bagHTML();
     if (tab === 'quests') return questsHTML();
     if (tab === 'map') return mapHTML();
@@ -1060,48 +1094,118 @@
     return debugLevel;
   }
   function debugHTML() {
+    const m = state.party[0], sp = m ? D.SPECIES[m.species] : null;
     let h = '<h3 class="sec-title">Items <span class="sec-note">Debug-Modus · Nur zum Testen · Änderungen werden gespeichert</span></h3>' +
-      '<p class="debug-note">Hier bekommst du alle Items und kannst jedes Monster mit wählbarem Level in dein Team oder in die Nebelbox holen.</p>';
+      '<p class="debug-note">Hier bekommst du alle Items und kannst das Level deines Begleiters setzen, um Evolution und Attacken zu testen.</p>';
     h += '<div class="debug-bar"><button type="button" class="px-btn tiny" data-act="debug-items">Alle Items geben (+10)</button><span class="muted-text">Items im Spiel: ' + Object.keys(D.ITEMS).length + '</span></div>';
     h += '<div class="shop-sec">';
     Object.keys(D.ITEMS).forEach((id) => {
       const it = D.ITEMS[id];
       h += '<div class="shop-row"><img src="' + Art.itemURL(id) + '" alt=""><div class="shop-info"><b>' + it.name + '</b><span>' + it.desc + '</span></div><span class="item-count">×' + (state.items[id] || 0) + '</span></div>';
     });
-    h += '</div><h3 class="sec-title">Alle Monster <span class="sec-note">' + Object.keys(D.SPECIES).length + ' Arten · Ruheanimation</span></h3>' +
-      '<div class="debug-bar"><label for="debug-level">Level:</label><select id="debug-level" class="debug-level">' + [1, 5, 10, 15, 20, 25, 30].map((lv) => '<option value="' + lv + '"' + (lv === debugLevel ? ' selected' : '') + '>Lv ' + lv + '</option>').join('') + '</select></div>';
-    const owned = {}; state.party.concat(state.box).forEach((m) => { owned[m.species] = (owned[m.species] || 0) + 1; });
-    h += '<div class="box-grid debug-mons">';
-    Object.keys(D.SPECIES).forEach((id) => {
-      const sp = D.SPECIES[id], ty = D.TYPES[sp.type];
-      h += '<div class="box-card"><img data-anim-species="' + id + '" src="' + Art.speciesURL(id, 0) + '" alt=""><div><b>' + sp.name + '</b><span>' + ty.name + ' · Basiswert ' + sp.baseTotal + ' · im Besitz ' + (owned[id] || 0) + '</span></div><button type="button" class="px-btn tiny" data-act="debug-give" data-species="' + id + '" aria-label="' + sp.name + ' geben">Geben</button></div>';
-    });
     h += '</div>';
-    return h;
-  }
-  function teamHTML() {
-    const cur = state.party[state.active] || state.party[0];
-    let h = '<h3 class="sec-title">Dein Team <span class="sec-note">' + state.party.length + ' / 4 · Anführer: ' + (cur ? D.SPECIES[cur.species].name : '–') + '</span></h3><div class="team-grid">';
-    state.party.forEach((m, i) => {
-      const sp = D.SPECIES[m.species], st = Battle.stats(m), p = Math.max(0, Math.min(1, m.hp / st.hp)), ty = D.TYPES[sp.type];
-      const col = p > 0.5 ? '#5de06a' : p > 0.25 ? '#ffd95e' : '#ff5d5d';
-      const sprite = '<img class="mon-sprite" data-anim-species="' + m.species + '" src="' + Art.speciesURL(m.species, 0) + '" alt="" title="' + sp.name + ' – Ruheanimation">';
-      h += '<div class="mon-card' + (i === state.active ? ' is-active' : '') + '"><div class="mon-head">' + sprite + '<div style="flex:1;min-width:0"><div class="mon-name">' + sp.name + (m.hp <= 0 ? ' <span style="color:#ff8f8f;font-size:12px">besiegt</span>' : '') + '</div><div class="mon-meta">Lv ' + m.level + ' <span class="type-chip" style="background:' + ty.color + '">' + ty.name + '</span>' + (i === state.active ? '<span class="pill">Anführer</span>' : '') + '</div><div class="bar"><i style="width:' + Math.round(p * 100) + '%;background:' + col + '"></i></div><div class="mon-hp">' + m.hp + ' / ' + st.hp + ' Leben</div></div></div>' +
-        '<div class="stat-grid">' + D.STAT_KEYS.map((k) => '<div class="stat"><span>' + D.STAT_NAMES[k] + '</span><b>' + st[k] + '</b></div>').join('') + '</div>' +
-        '<div class="move-list">' + m.moves.map((id) => { const mv = D.MOVES[id]; return '<span class="move-chip" style="border-color:' + D.TYPES[mv.type].color + '">' + mv.name + '<em>' + D.TYPES[mv.type].name + '</em></span>'; }).join('') + '</div>' +
-        '<div class="mon-actions">' + (i !== state.active && m.hp > 0 ? '<button type="button" class="px-btn tiny" data-act="lead" data-idx="' + i + '">Als Anführer</button>' : '') + (state.party.length > 1 ? '<button type="button" class="px-btn tiny ghost" data-act="tobox" data-idx="' + i + '">In Nebelbox</button>' : '') + '</div></div>';
-    });
-    h += '</div><h3 class="sec-title">Nebelbox <span class="sec-note">' + state.box.length + ' Monster · Team voll? Tausche Monster aus.</span></h3>';
-    if (!state.box.length) h += '<p class="muted-text">Die Nebelbox ist leer. Gekaufte Monster und Monster aus Aufträgen landen hier, wenn dein Team voll ist (max. 4).</p>';
-    else {
-      h += '<div class="box-grid">';
-      state.box.forEach((m, i) => {
-        const sp = D.SPECIES[m.species], st = Battle.stats(m);
-        h += '<div class="box-card"><img data-anim-species="' + m.species + '" src="' + Art.speciesURL(m.species, 0) + '" alt=""><div><b>' + sp.name + '</b><span>Lv ' + m.level + ' · ' + m.hp + '/' + st.hp + ' Leben · ' + D.TYPES[sp.type].name + '</span></div><button type="button" class="px-btn tiny" data-act="toteam" data-idx="' + i + '" ' + (state.party.length >= 4 ? 'disabled title="Dein Team ist voll (max. 4). Lege zuerst ein Monster in die Box."' : '') + '>Ins Team</button></div>';
-      });
-      h += '</div>';
+    if (m && sp) {
+      h += '<h3 class="sec-title">Begleiter <span class="sec-note">' + sp.name + ' · Lv ' + m.level + ' · Mana ' + (m.mana || 0) + ' / ' + Battle.maxMana(m) + '</span></h3>' +
+        '<div class="debug-bar"><label for="debug-level">Level:</label><select id="debug-level" class="debug-level">' + Array.from({ length: 30 }, (_, i) => i + 1).map((lv) => '<option value="' + lv + '"' + (lv === debugLevel ? ' selected' : '') + '>Lv ' + lv + '</option>').join('') + '</select><button type="button" class="px-btn tiny" data-act="debug-set-level">Level setzen</button><span class="muted-text">Setzt Level, Werte, Mana und Attacken neu.</span></div>';
+      h += '<div class="stat-grid">' + D.STAT_KEYS.map((k) => '<div class="stat"><span>' + D.STAT_NAMES[k] + '</span><b>' + Battle.stats(m)[k] + '</b></div>').join('') + '</div>';
     }
     return h;
+  }
+
+  /* ---------- Evolutionsbaum (Menü-Tab „Evolution“) ---------- */
+  function evoNodeState(branchId, stage) {
+    const e = state.evolution || { path: null, stage: 0 };
+    const m = state.party[0]; const lv = m ? m.level : 1;
+    const samePath = e.path === branchId;
+    if (samePath && stage <= e.stage) return 'current';
+    if (e.path && !samePath) return 'locked-branch';
+    if (stage !== e.stage + 1) return 'locked-stage';
+    if (lv < D.EVOLUTION.unlockLevels[stage - 1]) return 'locked-level';
+    return 'open';
+  }
+  function evolutionHTML() {
+    const m = state.party[0];
+    if (!m) return '<p class="muted-text">Kein Begleiter vorhanden.</p>';
+    const e = evoStateOf(state.evolution);
+    const sp = D.SPECIES[m.species], lv = m.level;
+    const curBranch = evoBranch(e.path);
+    const rowH = 90, nodeH = 76, W = 904, H = rowH * 4, colX = [208, 384, 560, 736], nodeW = 150;
+    const startX = 156, startY = 180, topOfRow = (bi) => bi * rowH + 13, cyOfRow = (bi) => bi * rowH + 51;
+    let nextInfo;
+    if (e.stage >= 3) nextInfo = 'Höchste Stufe erreicht.';
+    else {
+      const ns = e.stage + 1, need = D.EVOLUTION.unlockLevels[ns - 1];
+      const target = e.path ? evoBranch(e.path).species[ns - 1] : null;
+      nextInfo = 'Nächste Stufe: Stufe ' + ns + (target ? ' · ' + D.SPECIES[target].name : '') + ' · frei ab Level ' + need + ' (du bist Level ' + lv + ')' + (lv < need ? ' – noch ' + (need - lv) + ' Level' : ' – freigeschaltet') + '.';
+    }
+    const lines = [];
+    D.EVOLUTION.branches.forEach((br, bi) => {
+      const cy = cyOfRow(bi), active = e.path === br.id;
+      const cls = active ? 'on' : (e.path ? 'off' : 'base');
+      lines.push('<path class="evo-line ' + cls + '" d="M' + startX + ' ' + startY + ' C ' + (startX + 30) + ' ' + startY + ', ' + (colX[0] - 30) + ' ' + cy + ', ' + colX[0] + ' ' + cy + '"/>');
+      for (let s = 0; s < 2; s++) {
+        const reached = active && e.stage >= s + 2;
+        const lcls = reached ? 'on' : (active ? 'next' : (e.path ? 'off' : 'base'));
+        lines.push('<line class="evo-line ' + lcls + '" x1="' + (colX[s] + nodeW) + '" y1="' + cy + '" x2="' + colX[s + 1] + '" y2="' + cy + '"/>');
+      }
+    });
+    function nodeHTML(branchId, stage, left, top, isStarter) {
+      const br = branchId ? evoBranch(branchId) : null;
+      const speciesId = isStarter ? D.EVOLUTION.starter : br.species[stage - 1];
+      const s = D.SPECIES[speciesId];
+      const st = isStarter ? 'current' : evoNodeState(branchId, stage);
+      const need = isStarter ? 0 : D.EVOLUTION.unlockLevels[stage - 1];
+      const revealed = st === 'current';
+      const clickable = !isStarter && st === 'open';
+      const selected = clickable && evoPick && evoPick.branch === branchId && evoPick.stage === stage;
+      let label;
+      if (isStarter) label = 'Start · Lv ' + lv;
+      else if (st === 'current') label = 'Stufe ' + stage + ' · erreicht';
+      else if (st === 'open') label = 'Stufe ' + stage + ' · wählbar';
+      else if (st === 'locked-level') label = 'Stufe ' + stage + ' · ab Level ' + need;
+      else if (st === 'locked-branch') label = 'Stufe ' + stage + ' · ab Level ' + need + ' · gesperrt';
+      else label = 'Stufe ' + stage + ' · ab Level ' + need;
+      const img = '<span class="evo-imgwrap"><img class="evo-img' + (revealed ? '' : ' silhouette') + '" src="' + Art.speciesURL(speciesId, 0) + '" alt="" draggable="false"></span>';
+      const inner = img + '<span class="evo-info"><b class="evo-name">' + s.name + '</b><span class="evo-sub">' + label + '</span></span>';
+      const width = isStarter ? 150 : nodeW;
+      if (isStarter) return '<div class="evo-node is-current is-starter" style="left:' + left + 'px;top:' + top + 'px;width:' + width + 'px" data-evo-starter="1" data-evo-species="' + speciesId + '" data-evo-state="current" aria-label="' + s.name + ' – Start">' + inner + '</div>';
+      return '<button type="button" class="evo-node is-' + st + (selected ? ' is-selected' : '') + '" style="left:' + left + 'px;top:' + top + 'px;width:' + width + 'px"' + (clickable ? '' : ' disabled') + ' data-evo-pick="1" data-evo-branch="' + branchId + '" data-evo-stage="' + stage + '" data-evo-species="' + speciesId + '" data-evo-state="' + st + '" aria-pressed="' + (selected ? 'true' : 'false') + '" aria-label="' + s.name + ' – ' + label + '">' + inner + '</button>';
+    }
+    const pathText = e.path ? 'Zweig ' + curBranch.name + ' · Stufe ' + e.stage + ' / 3' : 'Noch kein Weg gewählt';
+    let h = '<div class="evolution-top"><div><h3 class="sec-title">Evolutionsbaum <span class="sec-note">' + pathText + '</span></h3>' +
+      '<p class="evo-current"><img src="' + Art.speciesURL(m.species, 0) + '" alt=""><span>Aktuell: <b>' + sp.name + '</b> · Lv ' + lv + ' · ' + D.TYPES[sp.type].name + ' · Mana ' + (m.mana == null ? Battle.maxMana(m) : m.mana) + ' / ' + Battle.maxMana(m) + '</span></p></div>' +
+      '<div class="evo-next" id="evo-next">' + nextInfo + '</div></div>';
+    h += '<div class="evo-scroll"><div class="evo-tree" style="height:' + H + 'px">' +
+      '<svg class="evo-lines" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + lines.join('') + '</svg>';
+    h += nodeHTML(null, 0, 6, startY - nodeH / 2, true);
+    D.EVOLUTION.branches.forEach((br, bi) => {
+      h += '<div class="evo-branch-label' + (e.path === br.id ? ' on' : '') + '" style="left:' + colX[0] + 'px;top:' + (bi * rowH - 2) + 'px"><b>' + br.name + '</b> <em>' + br.desc + '</em></div>';
+      for (let s = 1; s <= 3; s++) h += nodeHTML(br.id, s, colX[s - 1], topOfRow(bi), false);
+    });
+    h += '</div></div>';
+    const pickBr = evoPick ? evoBranch(evoPick.branch) : null;
+    let pickText = 'Wähle eine freigeschaltete Stufe im Baum und drücke dann „Evolution“.';
+    if (pickBr) {
+      const target = D.SPECIES[pickBr.species[evoPick.stage - 1]];
+      pickText = 'Ausgewählt: Stufe ' + evoPick.stage + ' · ' + target.name + ' (Zweig ' + pickBr.name + '). Mit „Evolution“ wird dieser Weg fest gewählt.';
+    }
+    h += '<div class="evo-actions"><div class="evo-pick" id="evo-pick-info">' + pickText + '</div><button type="button" id="evo-confirm" class="px-btn primary" ' + (pickBr ? '' : 'disabled') + '>Evolution</button></div>';
+    if (e.path && e.stage < 3) h += '<p class="evo-note">Der Weg „' + curBranch.name + '“ ist fest gewählt. Die anderen drei Zweige bleiben dauerhaft gesperrt.</p>';
+    else if (!e.path) h += '<p class="evo-note">Mit der ersten Evolution legst du deinen Zweig fest. Danach sind die anderen drei Zweige dauerhaft gesperrt.</p>';
+    return h;
+  }
+  function onEvolveConfirm() {
+    if (!evoPick || !state) return;
+    const br = evoBranch(evoPick.branch), stage = evoPick.stage, m = state.party[0];
+    if (!br || !m) return;
+    if (evoNodeState(br.id, stage) !== 'open') { toast('Diese Stufe ist nicht freigeschaltet.'); return; }
+    const target = br.species[stage - 1], sp = D.SPECIES[target]; if (!sp) return;
+    const oldName = D.SPECIES[m.species].name;
+    state.evolution = { path: br.id, stage };
+    m.species = target; m.moves = Battle.unlockedMoves(target, m.level);
+    const st = Battle.stats(m); m.hp = st.hp; m.mana = st.mana; m.status = null;
+    evoPick = null; saveGame(); updateHud(); renderMenu();
+    toast(oldName + ' hat sich zu ' + sp.name + ' entwickelt!', 3200);
   }
   function bagHTML() {
     const ids = Object.keys(state.items).filter((id) => state.items[id] > 0 && D.ITEMS[id]);
@@ -1111,7 +1215,7 @@
       const it = D.ITEMS[id]; const field = it.kind === 'heal' || it.kind === 'mana';
       h += '<div class="item-row"><img src="' + Art.itemURL(id) + '" alt=""><div class="item-info"><b>' + it.name + '</b><span>' + it.desc + '</span></div><span class="item-count">×' + state.items[id] + '</span>' + (field ? '<button type="button" class="px-btn tiny" data-act="useitem" data-item="' + id + '">Benutzen</button>' : '<span class="pill">Nur im Kampf</span>') + '</div>';
     });
-    h += '<p class="muted-text">Heiltränke und Manaflaschen wirken hier auf das Monster, dem am meisten fehlt. Im Kampf kosten Items einen Zug.</p>';
+    h += '<p class="muted-text">Heiltränke und Manaflaschen wirken hier auf deinen Begleiter. Im Kampf kosten Items einen Zug.</p>';
     return h;
   }
   function questsHTML() {
@@ -1170,10 +1274,10 @@
   }
   function helpHTML() {
     return '<div class="help-grid">' +
-      '<div class="help-card"><h3>Steuerung</h3><ul><li><kbd>W A S D</kbd> oder <kbd>Pfeiltasten</kbd>: Laufen (auf Touch: Steuerkreuz)</li><li><kbd>E</kbd> / <kbd>Leertaste</kbd> / <kbd>Enter</kbd>: Reden, Schilder lesen, Dialoge weiterblättern, bestätigen</li><li><kbd>Q</kbd> / <kbd>Esc</kbd>: Menü (Team, Beutel, Aufträge, Karte, Anleitung) · <kbd>M</kbd>: Karte</li><li><kbd>Shift</kbd> halten: schneller laufen · Im Kampf: <kbd>1</kbd>–<kbd>4</kbd> für Befehle, <kbd>Esc</kbd> zurück</li><li><kbd>F</kbd>: Vollbild an- und ausschalten – auf Handys und Tablets über die Vollbild-Taste oben rechts (wenn der Browser es unterstützt)</li></ul></div>' +
-      '<div class="help-card"><h3>Monster &amp; Kampf</h3><ul><li>Dein Team enthält bis zu 4 Monster. Jedes Monster hat die Attribute Leben, Angriff, Spezialangriff, Verteidigung und Geschwindigkeit und bis zu 4 Attacken.</li><li>Attacken haben einen von 11 Typen. Feuer schlägt z. B. Pflanze und Eis, Wasser schlägt Feuer und Stein, Pflanze schlägt Wasser und Stein, Licht schlägt Schatten. Sehr effektive Treffer richten 1,5-fachen Schaden an.</li><li>Statuswerte wie Brand, Gift und Schlaf schwächen Monster. Attacken mit Statuswirkung können Werte senken oder erhöhen (maximal ±2 Stufen).</li><li>Nach dem Sieg erhalten alle lebenden Teammitglieder Erfahrung. Bei einem Levelaufstieg steigen die Attribute und neue Attacken werden gelernt.</li><li>Jedes Monster stößt beim Kampfbeginn seinen eigenen Schrei aus – echte, lokal gespeicherte Tier- und Monsteraufnahmen, zuerst der Gegner, dann dein eigenes Monster.</li></ul></div>' +
-      '<div class="help-card"><h3>Team, Mana &amp; Items</h3><ul><li>Spezialattacken kosten Mana. Ist das Mana eines Monsters leer, greifst du mit physischen Attacken und Statusattacken weiter an (oder mit dem freien Notstoß, wenn keine davon übrig ist) – oder füllst es mit einer Kleinen oder Großen Manaflasche wieder auf. Manaflaschen wirken im Kampf (kosten einen Zug) und im Beutel außerhalb des Kampfes.</li><li>Monster bekommst du bei Händlern in den Städten und als Belohnung für Aufträge. Ein volles Team (4) schickt neue Monster in die Nebelbox. Im Menü unter Team kannst du Monster austauschen und den Anführer wählen.</li><li>Kleine Heiltränke, Große Heiltränke und Nebelkraut heilen Leben, Wutkraut und Schutzstein stärken im Kampf. Die Item-Knöpfe im Kampf zeigen das Bild des Gegenstands.</li></ul></div>' +
-      '<div class="help-card"><h3>Städte, Quests &amp; Speichern</h3><ul><li>Lockley ist eine fiktive Grafschaft im Norden Englands. Jede der acht Städte hat ihre eigene Landschaft (Wiesen, Wald, Moor, Schnee, Küste, Heide, Asche, Pilz), eine kostenlose Nebelquelle (Heilung), Händler mit eigenem Angebot, Trainer und Leute mit Aufgaben.</li><li>Die Musik stellst du im Titelbildschirm unten links oder im Menü unter <b>Musik</b> leiser. Mit „Stumm“ schaltest du sie ganz aus.</li><li>Lockley besteht aus acht Städten und acht gewundenen Routen. An Ausgängen, Treppen und Toren wechselst du mit einer kurzen Schwarzblende in das nächste Gebiet.</li><li>Der Weg zum Schloss führt einmal rund durch die ganze Grafschaft: von Ravenshollow über den Whisper Trail nach Pinecliff, durch den Glowcap Pass nach Toadwick und weiter über Ashford, Thornbury und Blackwater zurück nach Ravenshollow. Erst der Waldrissplitter öffnet dort das Osttor zum Mire Causeway nach Mireford, dann geht es hinauf nach Greyfell und hinter dem Nebelschleier ins Schloss.</li><li>Schloss Duskcrown liegt hinter dem Nebelschleier am Nordtor von Greyfell. In seinen Hallen lauern auf jeder Etage Monster auf jedem freien Boden – ganz ohne Gras. Treppen führen Etage um Etage hinauf bis aufs Dach, wo Tiamat wartet.</li><li>Drei geheime Drachen verstecken sich: der Regenbogendrache bei Blackwater, der Rotdrache Erzunterweltler bei Ashford und der Sternstaub-Drache bei Toadwick. Sie sind weit stärker als wilde Monster.</li><li>Die Karte (<kbd>M</kbd>) zeigt die gesamte Lockley in HD: alle acht Städte, acht Routen und Schloss Duskcrown (alle Etagen als ein Schloss). Dein Standort ist gold umrandet und mit „Du“ markiert.</li><li>Aufträge belohnen dich mit Gold, Items oder seltenen, starken Monstern. Der Fortschritt zählt besiegte wilde Monster der gesuchten Art.</li><li>Im hohen Gras (hohe Wiesen, Schilf, Schneegras, Dünengras, Heidekraut, Aschengras, Leuchtpilze) lauern wilde Monster – auch in den Gassen, Höfen und Gärten der Städte. Jede Stadt hat ein eigenes, großes Layout mit mehreren Monstergebieten. Auf den Routen stehen Späher auf Felsvorsprüngen: Kreuzt du ihr Blickfeld, fordern sie dich zum Kampf.</li><li>Das Spiel speichert automatisch im Browser. Über „Zum Titel“ und „Weiter“ setzt du dein Abenteuer fort.</li><li>Besiegst du alle Monster, wachst du in der letzten Stadt auf, wirst geheilt und verlierst 10 % deines Goldes.</li><li>Im Menü unter <b>Debug</b> bekommst du alle Items und jedes Monster zum Testen.</li></ul></div></div>';
+      '<div class="help-card"><h3>Steuerung</h3><ul><li><kbd>W A S D</kbd> oder <kbd>Pfeiltasten</kbd>: Laufen (auf Touch: Steuerkreuz)</li><li><kbd>E</kbd> / <kbd>Leertaste</kbd> / <kbd>Enter</kbd>: Reden, Schilder lesen, Dialoge weiterblättern, bestätigen</li><li><kbd>Q</kbd> / <kbd>Esc</kbd>: Menü (Evolution, Beutel, Aufträge, Karte, Anleitung) · <kbd>M</kbd>: Karte</li><li><kbd>Shift</kbd> halten: schneller laufen · Im Kampf: <kbd>1</kbd>–<kbd>4</kbd> für Befehle, <kbd>Esc</kbd> zurück</li><li><kbd>F</kbd>: Vollbild an- und ausschalten – auf Handys und Tablets über die Vollbild-Taste oben rechts (wenn der Browser es unterstützt)</li></ul></div>' +
+      '<div class="help-card"><h3>Begleiter &amp; Kampf</h3><ul><li>Dein Starter Drache ist dein einziger Begleiter. Er hat die Attribute Leben, Angriff, Magischer Angriff, Verteidigung, Magische Abwehr, Geschwindigkeit und Mana sowie bis zu 4 Spezialangriffe.</li><li>Attacken haben einen von 12 Typen. Feuer schlägt z. B. Pflanze und Eis, Wasser schlägt Feuer und Stein, Pflanze schlägt Wasser und Stein, Licht schlägt Schatten. Sehr effektive Treffer richten 1,5-fachen Schaden an.</li><li>Statuswerte wie Brand, Gift und Schlaf schwächen Monster. Attacken mit Statuswirkung können Werte senken oder erhöhen (maximal ±2 Stufen).</li><li>Nach dem Sieg erhält dein Begleiter Erfahrung. Bei einem Levelaufstieg steigen die Attribute und auch das Mana, und neue Attacken werden gelernt.</li><li>Jedes Monster stößt beim Kampfbeginn seinen eigenen Schrei aus – echte, lokal gespeicherte Tier- und Monsteraufnahmen, zuerst der Gegner, dann dein eigener Begleiter.</li></ul></div>' +
+      '<div class="help-card"><h3>Mana, Items &amp; Evolution</h3><ul><li>Der Normale Angriff macht physischen Schaden und kostet kein Mana. Spezialangriffe kosten Mana: physische Attacken richten Schaden mit Angriff gegen Verteidigung an, magische Attacken mit Magischem Angriff gegen Magische Abwehr. Gegner nutzen dasselbe System.</li><li>Ist das Mana leer, hilft der Normale Angriff weiter – oder eine Kleine oder Große Manaflasche füllt es wieder auf. Manaflaschen wirken im Kampf (kosten einen Zug) und im Beutel außerhalb des Kampfes.</li><li>Händler verkaufen nur Items und Manaflaschen, keine Monster. Im Menü unter <b>Evolution</b> entwickelst du deinen Drachen: Ab Level 10 ist Stufe 1 frei, ab Level 20 Stufe 2, ab Level 30 Stufe 3. Mit der ersten Evolution legst du deinen Zweig fest.</li><li>Kleine Heiltränke, Große Heiltränke und Nebelkraut heilen Leben, Wutkraut und Schutzstein stärken im Kampf. Die Item-Knöpfe im Kampf zeigen das Bild des Gegenstands.</li></ul></div>' +
+      '<div class="help-card"><h3>Städte, Quests &amp; Speichern</h3><ul><li>Lockley ist eine fiktive Grafschaft im Norden Englands. Jede der acht Städte hat ihre eigene Landschaft (Wiesen, Wald, Moor, Schnee, Küste, Heide, Asche, Pilz), eine kostenlose Nebelquelle (Heilung), Händler mit eigenem Angebot, Trainer und Leute mit Aufgaben.</li><li>Die Musik stellst du im Titelbildschirm unten links oder im Menü unter <b>Musik</b> leiser. Mit „Stumm“ schaltest du sie ganz aus.</li><li>Lockley besteht aus acht Städten und acht gewundenen Routen. An Ausgängen, Treppen und Toren wechselst du mit einer kurzen Schwarzblende in das nächste Gebiet.</li><li>Der Weg zum Schloss führt einmal rund durch die ganze Grafschaft: von Ravenshollow über den Whisper Trail nach Pinecliff, durch den Glowcap Pass nach Toadwick und weiter über Ashford, Thornbury und Blackwater zurück nach Ravenshollow. Erst der Waldrissplitter öffnet dort das Osttor zum Mire Causeway nach Mireford, dann geht es hinauf nach Greyfell und hinter dem Nebelschleier ins Schloss.</li><li>Schloss Duskcrown liegt hinter dem Nebelschleier am Nordtor von Greyfell. In seinen Hallen lauern auf jeder Etage Monster auf jedem freien Boden – ganz ohne Gras. Treppen führen Etage um Etage hinauf bis aufs Dach, wo Tiamat wartet.</li><li>Drei geheime Drachen verstecken sich: der Regenbogendrache bei Blackwater, der Rotdrache Erzunterweltler bei Ashford und der Sternstaub-Drache bei Toadwick. Sie sind weit stärker als wilde Monster.</li><li>Die Karte (<kbd>M</kbd>) zeigt die gesamte Lockley in HD: alle acht Städte, acht Routen und Schloss Duskcrown (alle Etagen als ein Schloss). Dein Standort ist gold umrandet und mit „Du“ markiert.</li><li>Aufträge belohnen dich mit Gold und Items. Der Fortschritt zählt besiegte wilde Monster der gesuchten Art.</li><li>Im hohen Gras (hohe Wiesen, Schilf, Schneegras, Dünengras, Heidekraut, Aschengras, Leuchtpilze) lauern wilde Monster – auch in den Gassen, Höfen und Gärten der Städte. Jede Stadt hat ein eigenes, großes Layout mit mehreren Monstergebieten. Auf den Routen stehen Späher auf Felsvorsprüngen: Kreuzt du ihr Blickfeld, fordern sie dich zum Kampf.</li><li>Das Spiel speichert automatisch im Browser. Über „Zum Titel“ und „Weiter“ setzt du dein Abenteuer fort.</li><li>Besiegst du alle Monster, wachst du in der letzten Stadt auf, wirst geheilt und verlierst 10 % deines Goldes.</li><li>Im Menü unter <b>Debug</b> bekommst du alle Items und kannst das Level deines Begleiters setzen.</li></ul></div></div>';
   }
   function openHelp() {
     if (uiMode === 'world' && (dialogActive || modalOpen)) return;
@@ -1246,7 +1350,7 @@
       const dir = KEYMAP[e.key];
       if (dir) { e.preventDefault(); pressDir(dir); return; }
       if (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E') { e.preventDefault(); interact(); return; }
-      if (e.key === 'Escape' || e.key === 'q' || e.key === 'Q') { e.preventDefault(); openMenu('team'); return; }
+      if (e.key === 'Escape' || e.key === 'q' || e.key === 'Q') { e.preventDefault(); openMenu('evolution'); return; }
       if (e.key === 'm' || e.key === 'M') { e.preventDefault(); openMenu('map'); return; }
     } else if (uiMode === 'intro') {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) nextIntro(); }
@@ -1273,7 +1377,7 @@
       if (dialogActive) { advanceDialog(); return; }
       if (uiMode === 'world') interact(); else if (uiMode === 'ending') endingNext(); else if (uiMode === 'intro') nextIntro();
     });
-    $('touch-b').addEventListener('click', () => { if (uiMode === 'world' && !dialogActive && !modalOpen) openMenu('team'); });
+    $('touch-b').addEventListener('click', () => { if (uiMode === 'world' && !dialogActive && !modalOpen) openMenu('evolution'); });
     // Sicherheitsnetz: Richtung immer loslassen, wenn der Finger irgendwo hochgeht (z. B. wenn das Steuerkreuz waehrend eines Dialogs ausgeblendet wird)
     const releaseHeld = () => document.querySelectorAll('.dp.held').forEach(releaseBtn);
     window.addEventListener('pointerup', releaseHeld);
@@ -1297,8 +1401,11 @@
     $('btn-intro-next').addEventListener('click', () => nextIntro());
     $('btn-intro-skip').addEventListener('click', () => showCharacterSelect());
     $('btn-char-next').addEventListener('click', () => chooseCharacterNext());
+    $('starter-drache').addEventListener('click', () => { starterPick = 'drache'; updateStarterUI(); });
+    $('starter-drache').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); starterPick = 'drache'; updateStarterUI(); } });
+    $('btn-starter-choose').addEventListener('click', () => chooseStarter());
     $('ending-next').addEventListener('click', () => endingNext());
-    $('btn-menu').addEventListener('click', () => openMenu('team'));
+    $('btn-menu').addEventListener('click', () => openMenu('evolution'));
     $('btn-map').addEventListener('click', () => openMenu('map'));
     $('dialog-box').addEventListener('click', () => advanceDialog());
     $('modal-layer').addEventListener('click', (e) => { if (e.target === $('modal-layer')) closeModal(); });
@@ -1308,7 +1415,7 @@
   /* ---------- Kampf-Schnittstelle ---------- */
   NB.Game = {
     get state() { return state; },
-    makeMonster, addMonster, save: saveGame,
+    makeMonster, save: saveGame, load: loadGame,
     // Gemeinsamer Audio-Kontext für die Monsterschreie (js/cries.js); folgt Lautstärke und Stumm-Schaltung der Musik.
     sound: { ctx: ensureAudioCtx, out: () => musicGain, encounter: playEncounterSting },
     enterBattle() {
@@ -1328,7 +1435,7 @@
     World.build();
     worldCanvas = $('world-canvas'); wctx = worldCanvas.getContext('2d'); wctx.imageSmoothingEnabled = false;
     const drawBg = (id, kind) => { const c = $(id); if (!c) return; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(Art.backdrop(kind), 0, 0, c.width, c.height); };
-    drawBg('title-canvas', 'title'); drawBg('intro-canvas', 'title'); drawBg('character-canvas', 'title'); drawBg('ending-canvas', 'ending');
+    drawBg('title-canvas', 'title'); drawBg('intro-canvas', 'title'); drawBg('character-canvas', 'title'); drawBg('starter-canvas', 'title'); drawBg('ending-canvas', 'ending');
     bindEvents();
     requestAnimationFrame(worldLoop);
     loadMusicSettings(); updateMusicUI();

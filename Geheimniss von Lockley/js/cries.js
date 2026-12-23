@@ -322,8 +322,11 @@
     return end - when;
   }
 
-  Cries.has = (id) => !!CRY[id];
-  Cries.duration = (id) => DUR[id] || 0;
+  // 0.6.0: Neue Evolutionsarten leihen sich die Schreie verwandter Drachen (keine eigenen Aufnahmen vorhanden).
+  const CRY_ALIAS = { drache: 'regenbogen', starter2: 'rotdrache', auroradrache: 'regenbogen', knochendrache: 'skelettdrache', todesdrache: 'skelettdrache', sturmdrache: 'tiamat', gewitterdrache: 'ugin' };
+  const cryId = (id) => (CRY[id] ? id : (CRY_ALIAS[id] && CRY[CRY_ALIAS[id]] ? CRY_ALIAS[id] : id));
+  Cries.has = (id) => !!CRY[cryId(id)];
+  Cries.duration = (id) => DUR[cryId(id)] || 0;
   Cries.files = () => FILES.slice();
   Cries.stop = function () {
     playSeq++;
@@ -332,6 +335,7 @@
   };
   Cries.play = function (id) {
     Cries.stop();
+    id = cryId(id);
     const sp = CRY[id]; if (!sp) return 0;
     const a = audio(); if (!a) return 0;
     const ctx = a.ctx; if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { /* egal */ } }

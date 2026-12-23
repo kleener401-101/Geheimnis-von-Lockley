@@ -36,9 +36,9 @@
     const rar = sp.rarity === 'rare' ? 1.3 : 1;
     return Math.round((5 + level * 4) * rar * (mult || 1));
   }
-  // Mana: Spezialattacken kosten Mana, physische und Statusattacken kosten keins.
-  function maxMana(m) { return Math.max(10, 10 + Math.floor(stats(m).spa / 2) + m.level * 2); }
-  function moveCost(mv) { return mv && mv.cat === 'spec' ? Math.max(2, Math.round(mv.power / 12)) : 0; }
+  // Mana: Der Normale Angriff kostet kein Mana. Alle Spezialangriffe (physisch, magisch, Status) kosten Mana.
+  function maxMana(m) { return stats(m).mana; }
+  function moveCost(mv) { return mv && !mv.basic ? (mv.cost || 0) : 0; }
   function canUseMove(m, id) { return moveCost(D.MOVES[id]) <= (m.mana || 0); }
   function typeEff(atkType, defType) {
     const row = D.TYPE_CHART[atkType];
@@ -53,7 +53,7 @@
   }
   function hpColor(p) { return p > 0.5 ? '#5de06a' : p > 0.25 ? '#ffd95e' : '#ff5d5d'; }
   function statusLabel(st) { return st ? ({ burn: 'BRAND', poison: 'GIFT', sleep: 'SCHLAF' }[st.id] || '') : ''; }
-  function abilityLabel(mv) { return mv.cat === 'phys' ? 'Physisch' : mv.cat === 'spec' ? 'Spezial' : 'Status'; }
+  function abilityLabel(mv) { return mv.cat === 'spec' ? 'Magisch' : mv.cat === 'status' ? 'Status' : 'Physisch'; }
   Battle.stats = stats; Battle.xpToNext = xpToNext; Battle.unlockedMoves = unlockedMoves; Battle.typeEff = typeEff;
   Battle.maxMana = maxMana; Battle.moveCost = moveCost;
   Battle.activeSpeciesName = function () { return battle && state.party[battle.allyIndex] ? speciesOf(state.party[battle.allyIndex].species).name : ''; };
@@ -420,19 +420,18 @@
       wrap.scrollTop = 0; cmdActive = true;
     });
   }
-  function resetStages(side) { battle.stages[side] = { atk: 0, def: 0, spa: 0, spd: 0 }; }
+  function resetStages(side) { battle.stages[side] = { atk: 0, spa: 0, def: 0, mdef: 0, spd: 0 }; }
 
-  async function pickMove() {
+  async function pickSpecial() {
     const ally = activeAlly(), sp = speciesOf(ally.species);
     const moves = (ally.moves && ally.moves.length ? ally.moves : unlockedMoves(ally.species, ally.level));
     if (moves.length > 4) ally.moves = moves.slice(-4);
-    setMsg('Welche Attacke soll ' + sp.name + ' einsetzen?');
+    if (!moves.length) { setMsg(sp.name + ' hat noch keine Spezialangriffe.'); await sleep(950); return BACK; }
+    setMsg('Welchen Spezialangriff soll ' + sp.name + ' einsetzen?');
     const list = moves.slice(0, 4).map((id) => {
       const mv = D.MOVES[id], cost = moveCost(mv);
-      return { label: mv.name, sub: D.TYPES[mv.type].name + ' · ' + abilityLabel(mv) + (cost ? ' · ' + cost + ' Mana' : ''), value: { type: 'move', move: id }, style: D.TYPES[mv.type].color, disabled: cost > (ally.mana || 0) };
+      return { label: mv.name, sub: D.TYPES[mv.type].name + ' · ' + abilityLabel(mv) + ' · ' + cost + ' Mana', value: { type: 'move', move: id }, style: D.TYPES[mv.type].color, disabled: cost > (ally.mana || 0) };
     });
-    // Kein Mana mehr für Spezialattacken? Dann bleibt der freie Notstoß.
-    if (!list.some((b) => !b.disabled)) list.push({ label: D.MOVES.notstoss.name, sub: 'Physisch · kein Mana', value: { type: 'move', move: 'notstoss' }, style: '#c8c8d0' });
     list.push({ label: '◀ Zurück', back: true });
     return renderButtons(list);
   }
@@ -470,42 +469,29 @@
     }
   }
 
-  async function pickTeam(force) {
-    const list = state.party.map((m, i) => {
-      const sp = speciesOf(m.species), st = stats(m), alive = m.hp > 0, active = i === battle.allyIndex;
-      return { label: sp.name, sub: active ? '● im Kampf' : alive ? ('Lv ' + m.level + ' · ' + m.hp + '/' + st.hp) : 'besiegt', value: { type: 'switch', idx: i }, disabled: !alive || active, style: D.TYPES[sp.type].color, cls: alive ? '' : 'b-weak' };
-    });
-    if (!force) list.push({ label: '◀ Zurück', back: true });
-    setMsg(force ? 'Wähle das nächste Monster!' : 'Wer soll in den Kampf?');
-    const r = await renderButtons(list);
-    if (r === BACK) return BACK;
-    if (r && r.type === 'switch' && r.idx !== battle.allyIndex && state.party[r.idx].hp > 0) return r;
-    return BACK;
-  }
-
   async function chooseAction() {
     while (true) {
       const ally = activeAlly(), sp = speciesOf(ally.species);
       setMsg('Was soll ' + sp.name + ' tun?');
       const r = await renderButtons([
-        { label: 'Kampf', sub: 'Attacke wählen', value: 'fight', cls: 'b-primary' },
+        { label: D.MOVES.normaler_angriff.name, sub: 'Physisch · kein Mana', value: { type: 'move', move: 'normaler_angriff' }, cls: 'b-primary', style: D.TYPES.normal.color },
+        { label: 'Spezialangriffe', sub: 'Mana-Attacken', value: 'special' },
         { label: 'Beutel', sub: 'Items', value: 'bag' },
-        { label: 'Team', sub: 'Wechseln', value: 'team' },
         { label: 'Flucht', sub: battle.canRun ? 'Entkommen' : 'nicht möglich', value: 'run' }
       ]);
-      if (r === 'fight') { const mv = await pickMove(); if (mv !== BACK) return mv; }
+      if (r === 'special') { const mv = await pickSpecial(); if (mv !== BACK) return mv; }
       else if (r === 'bag') { const it = await pickBag(); if (it !== BACK) return it; }
-      else if (r === 'team') { const sw = await pickTeam(false); if (sw !== BACK) return sw; }
       else if (r === 'run') {
         if (!battle.canRun) { setMsg('Vor einem Trainer kann man nicht fliehen!'); await sleep(950); continue; }
         return { type: 'run' };
-      }
+      } else if (r && r.type === 'move') return r;
     }
   }
 
   function calcDamage(attacker, defender, mv, side, defSide) {
-    const A = effStat(attacker, mv.cat === 'phys' ? 'atk' : 'spa', side);
-    const Df = Math.max(1, effStat(defender, 'def', defSide));
+    const physical = mv.cat !== 'spec';
+    const A = effStat(attacker, physical ? 'atk' : 'spa', side);
+    const Df = Math.max(1, effStat(defender, physical ? 'def' : 'mdef', defSide));
     const crit = Math.random() < 0.0625;
     let dmg = Math.floor(((2 * attacker.level / 5 + 2) * mv.power * A / Df) / 25) + 3;
     if (mv.type === speciesOf(attacker.species).type) dmg = Math.floor(dmg * 1.2);
@@ -545,7 +531,7 @@
     if (attacker.status && attacker.status.id === 'sleep' && await sleepCheck(attacker, aName)) return;
     const cost = moveCost(mv);
     if (cost > (attacker.mana || 0)) { await say(aName + ' hat nicht genug Mana!', 760); return; }
-    await say(aName + ' setzt ' + mv.name + ' ein!', 640);
+    await say(aName + (mv.basic ? ' greift mit ' + mv.name + ' an!' : ' setzt ' + mv.name + ' ein!'), 640);
     if (cost) { attacker.mana = Math.max(0, (attacker.mana || 0) - cost); updateHud(); }
     // Eine Aktion beendet das Schrei-Bild: Zittern und Angriffsanimation laufen nur, solange der Ruf andauert.
     view.cryFoe = 0; view.cryFoeMax = 0; view.cryAlly = 0; view.cryAllyMax = 0;
@@ -632,7 +618,8 @@
     const foe = battle.foe, ally = activeAlly();
     const allIds = (foe.moves && foe.moves.length ? foe.moves : unlockedMoves(foe.species, foe.level));
     const ids = allIds.filter((id) => canUseMove(foe, id));
-    if (!ids.length) return D.MOVES.notstoss;
+    // Ohne genug Mana oder ohne Spezialangriff greift der Gegner mit dem Normalen Angriff an.
+    if (!ids.length) return D.MOVES.normaler_angriff;
     const aSp = speciesOf(ally.species), fSp = speciesOf(foe.species), fMax = stats(foe).hp, aMax = stats(ally).hp;
     let best = null, bestScore = -999;
     for (const id of ids) {
@@ -681,17 +668,6 @@
     const gain = xpGain(foeSpeciesId, level, mult);
     const ally = activeAlly();
     if (ally && ally.hp > 0) await giveXp(ally, gain, true);
-    for (const m of state.party) if (m !== ally && m.hp > 0) await giveXp(m, Math.max(1, Math.floor(gain * 0.25)), false);
-  }
-
-  async function doSwitch(idx, instant) {
-    const old = activeAlly();
-    if (old && old.status) old.status = null;
-    battle.allyIndex = idx; state.active = idx; resetStages('ally');
-    const m = activeAlly(); if (m.status) m.status = null;
-    view.hitAlly = 0; view.ringAlly = 350; updateHud();
-    if (!instant) { const cry = playCry(m.species, 'ally'); await say('Los, ' + speciesOf(m.species).name + '!', Math.max(680, Math.round(cry * 1000) + 100)); }
-    burst(L.allyFx.x, L.allyFx.y + 18, speciesOf(m.species).type, 12);
   }
 
   async function doItem(id) {
@@ -738,15 +714,6 @@
     return false;
   }
 
-  async function allyFaintedSwitch() {
-    const old = activeAlly(); old.hp = 0; old.status = null; view.hitAlly = 0; updateHud();
-    await say(speciesOf(old.species).name + ' kann nicht mehr kämpfen!', 900);
-    if (!state.party.some((m) => m.hp > 0)) return false;
-    const sw = await pickTeam(true);
-    if (sw === BACK) return false;
-    await doSwitch(sw.idx, false);
-    return true;
-  }
 
   /* ===== BATTLE3: Start, Ablauf, Ende ===== */
   function makeFoe(entry) {
@@ -791,7 +758,7 @@
     if (idx < 0) idx = 0;
     battle = {
       opts, kind: opts.kind, wild, canRun: wild, boss: !!opts.boss, foeIndex: 0, foe: null, allyIndex: idx,
-      stages: { ally: { atk: 0, def: 0, spa: 0, spd: 0 }, foe: { atk: 0, def: 0, spa: 0, spd: 0 } },
+      stages: { ally: { atk: 0, spa: 0, def: 0, mdef: 0, spd: 0 }, foe: { atk: 0, spa: 0, def: 0, mdef: 0, spd: 0 } },
       goldEarned: 0, defeated: [], active: true, trainerName: opts.trainerName || '', biome: opts.biome || 'wiese'
     };
     battle.foe = makeFoe(opts.enemyTeam[0]);
@@ -833,9 +800,6 @@
           await performMove('foe', foeMove);
           if (activeAlly().hp > 0) await performMove('ally', allyMove);
         }
-      } else if (action.type === 'switch') {
-        await doSwitch(action.idx, false);
-        if (battle.foe.hp > 0) await performMove('foe', chooseEnemyMove());
       } else if (action.type === 'item') {
         await doItem(action.item);
         if (battle.foe.hp > 0) await performMove('foe', chooseEnemyMove());
@@ -850,8 +814,9 @@
         if (!more) return { outcome: 'win' };
       }
       if (activeAlly().hp <= 0) {
-        const ok = await allyFaintedSwitch();
-        if (!ok) return { outcome: 'lose' };
+        activeAlly().status = null; updateHud();
+        await say(speciesOf(activeAlly().species).name + ' kann nicht mehr kämpfen!', 900);
+        return { outcome: 'lose' };
       }
     }
   }

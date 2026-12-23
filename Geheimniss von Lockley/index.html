@@ -76,6 +76,31 @@
       </div>
     </section>
 
+    <!-- ===== STARTERWAHL ===== -->
+    <section id="starter-screen" class="screen" aria-label="Wähle deinen Starter">
+      <canvas id="starter-canvas" width="960" height="540" aria-hidden="true"></canvas>
+      <div class="starter-content starter-pick-content">
+        <div class="starter-head">
+          <div class="title-kicker">Dein Begleiter</div>
+          <h2>Wähle deinen Starter</h2>
+          <p>Dein Starter Drache ist dein einziger Begleiter auf der Reise durch Lockley. Weitere Starter folgen später.</p>
+        </div>
+        <div class="starter-pick-row" role="radiogroup" aria-label="Starter">
+          <div class="starter-slot is-soon" aria-disabled="true"><div class="soon-card"><span class="soon-mark" aria-hidden="true">?</span><b>Kommt später</b><span>Weitere Starter folgen in einem Update.</span></div></div>
+          <div id="starter-drache" class="starter-slot starter-choice" role="radio" aria-checked="false" tabindex="0" aria-label="Starter Drache wählen">
+            <img id="starter-dragon-img" src="assets/images/monsters/drache/idle-south-0.png" alt="Starter Drache" draggable="false">
+            <b class="starter-name">Starter Drache</b>
+            <span class="starter-tag">Drache · Level 5</span>
+          </div>
+          <div class="starter-slot is-soon" aria-disabled="true"><div class="soon-card"><span class="soon-mark" aria-hidden="true">?</span><b>Kommt später</b><span>Weitere Starter folgen in einem Update.</span></div></div>
+        </div>
+        <div class="starter-foot">
+          <div id="starter-hint" class="starter-hint" aria-live="polite">Wähle den Drachen in der Mitte. Die anderen Plätze kommen später.</div>
+          <button id="btn-starter-choose" class="px-btn primary" disabled>Mit dem Drachen starten ▸</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== WELT ===== -->
     <section id="world-screen" class="screen" aria-label="Welt von Lockley">
       <div class="stage-wrap" id="world-wrap">
@@ -95,7 +120,7 @@
           <div id="hud-quest-title"></div>
           <div id="hud-quest-desc"></div>
         </div>
-        <div id="hud-party" aria-label="Dein Team"></div>
+        <div id="hud-party" aria-label="Dein Begleiter"></div>
         <div id="dialog-layer" class="hidden" aria-live="polite">
           <div id="dialog-box">
             <span class="frame-c tl" aria-hidden="true"></span><span class="frame-c tr" aria-hidden="true"></span><span class="frame-c bl" aria-hidden="true"></span><span class="frame-c br" aria-hidden="true"></span>

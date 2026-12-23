@@ -89,7 +89,16 @@
     koenigin: imgDef('koenigin'),
     regenbogen: imgDef('regenbogen'),
     rotdrache: imgDef('rotdrache'),
-    sternstaub: imgDef('sternstaub')
+    sternstaub: imgDef('sternstaub'),
+    // 0.6.0: Starter Drache (nur Angriff nach Norden), Starter Drache 2. Entwicklung (17 Ruhebilder, kein Angriff)
+    // und die fünf statischen Evolutionsbilder aus PixelLab.
+    drache: imgDef('drache', { atkFrames: { south: 0, north: 9 } }),
+    starter2: imgDef('starter2', { idleFrames: 17, atk: null, atkFrames: { south: 0, north: 0 } }),
+    auroradrache: imgDef('auroradrache', { idleFrames: 1, idle: () => 'static.png', atk: null, atkFrames: { south: 0, north: 0 } }),
+    knochendrache: imgDef('knochendrache', { idleFrames: 1, idle: () => 'static.png', atk: null, atkFrames: { south: 0, north: 0 } }),
+    todesdrache: imgDef('todesdrache', { idleFrames: 1, idle: () => 'static.png', atk: null, atkFrames: { south: 0, north: 0 } }),
+    sturmdrache: imgDef('sturmdrache', { idleFrames: 1, idle: () => 'static.png', atk: null, atkFrames: { south: 0, north: 0 } }),
+    gewitterdrache: imgDef('gewitterdrache', { idleFrames: 1, idle: () => 'static.png', atk: null, atkFrames: { south: 0, north: 0 } })
   };
   const IMG = {};
   (function loadImgSpecies() {
@@ -121,7 +130,7 @@
     const def = IMG_DEFS[id], st = IMG[id];
     if (!def || !st || st.fail) return null;
     if (st.sq[view]) return st.sq[view];
-    const lists = def.atk ? [st.idle[view], st.atk[view]] : [st.idle[view]];
+    const lists = def.atk ? [st.idle[view], st.atk[view]].filter((l) => l.length) : [st.idle[view]];
     if (!lists.every((l) => l.length && l.every((im) => im.complete && im.naturalWidth))) return null;
     let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
     for (const l of lists) for (const im of l) {
@@ -137,7 +146,7 @@
       cx.imageSmoothingEnabled = false; cx.drawImage(tmp, 0, 0, srcSide, srcSide, 0, 0, SPECIES_SIZE, SPECIES_SIZE);
       return c;
     });
-    const out = { idle: cut(st.idle[view]), atk: def.atk ? cut(st.atk[view]) : null };
+    const out = { idle: cut(st.idle[view]), atk: def.atk && st.atk[view].length ? cut(st.atk[view]) : null };
     st.sq[view] = out; return out;
   }
   // Ersatzzeichnung, falls einmal Bilder fehlen: schlichter Schattenumriss mit zwei Augen (2 Bilder)

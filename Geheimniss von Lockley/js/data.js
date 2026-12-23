@@ -14,7 +14,8 @@
     licht:   { name: 'Licht',   color: '#fff2b0', dark: '#7a6a2a' },
     geist:   { name: 'Geist',   color: '#8fe0d6', dark: '#1f5a5e' },
     gift:    { name: 'Gift',    color: '#c0e060', dark: '#475a18' },
-    drache:  { name: 'Drache',  color: '#ff7d9c', dark: '#6b1f3c' }
+    drache:  { name: 'Drache',  color: '#ff7d9c', dark: '#6b1f3c' },
+    normal:  { name: 'Normal',  color: '#c8c8d0', dark: '#5a5a66' }
   };
 
   // Angriffstyp -> Verteidigungstyp: 1.5 = sehr effektiv, 0.67 = nicht sehr effektiv
@@ -29,18 +30,22 @@
     licht:    { schatten: 1.5, geist: 1.5, licht: 0.67, drache: 0.67 },
     geist:    { geist: 1.5, licht: 0.67, schatten: 0.67 },
     gift:     { pflanze: 1.5, geist: 0.67, stein: 0.67, gift: 0.67 },
-    drache:   { drache: 1.5, stein: 0.67, licht: 0.67 }
+    drache:   { drache: 1.5, stein: 0.67, licht: 0.67 },
+    normal:   {}
   };
 
-  const STAT_KEYS = ['hp', 'atk', 'spa', 'def', 'spd'];
-  const STAT_NAMES = { hp: 'Leben', atk: 'Angriff', spa: 'Spezialangriff', def: 'Verteidigung', spd: 'Geschwindigkeit' };
-  const STAT_SHORT = { hp: 'LEB', atk: 'ANG', spa: 'SPA', def: 'VER', spd: 'INI' };
+  const STAT_KEYS = ['hp', 'atk', 'spa', 'def', 'mdef', 'spd', 'mana'];
+  const STAT_NAMES = { hp: 'Leben', atk: 'Angriff', spa: 'Magischer Angriff', def: 'Verteidigung', mdef: 'Magische Abwehr', spd: 'Geschwindigkeit', mana: 'Mana' };
+  const STAT_SHORT = { hp: 'LEB', atk: 'ANG', spa: 'MAG', def: 'VER', mdef: 'M-ABW', spd: 'INI', mana: 'MANA' };
 
   /* ---------- Attacken ---------- */
-  // cat: phys (Angriff gegen Verteidigung), spec (Spezialangriff gegen Verteidigung), status
+  // cat: phys = physischer Spezialangriff (Angriff gegen Verteidigung), spec = magischer Spezialangriff (Magischer Angriff gegen Magische Abwehr), status = Statusattacke
+  // Der Normale Angriff (basic) kostet kein Mana. Alle anderen Attacken kosten Mana; die Kosten werden aus der Stärke abgeleitet.
   const M = {};
   function mv(id, name, type, cat, power, acc, desc, extra) {
-    M[id] = Object.assign({ id, name, type, cat, power: power || 0, acc: acc == null ? 100 : acc, priority: 0, desc }, extra || {});
+    const m = Object.assign({ id, name, type, cat, power: power || 0, acc: acc == null ? 100 : acc, priority: 0, desc }, extra || {});
+    if (m.cost == null) m.cost = m.basic ? 0 : Math.max(4, Math.round(m.power / 6) + (m.cat === 'status' ? 2 : 0));
+    M[id] = m;
   }
 
   // Feuer
@@ -140,14 +145,19 @@
   mv('seelenfrass', 'Seelenfraß', 'schatten', 'spec', 62, 100, 'Verschlingt ein Stück Lebenskraft und heilt den Anwender.', { effect: { drain: 0.5 } });
   mv('schattenkrone', 'Schattenkrone', 'schatten', 'status', 0, 100, 'Die Krone sammelt finstere Kraft. Heilt 30 % der maximalen Leben.', { effect: { heal: 0.3 } });
 
-  // Basisangriff, wenn ein Monster kein Mana mehr für Spezialattacken hat
-  mv('notstoss', 'Notstoß', 'typ', 'phys', 30, 100, 'Ein verzweifelter Hieb, wenn das Mana nicht reicht.', { basic: true });
+  // Normaler Angriff: kostenlos, physisch, von jedem Monster nutzbar
+  mv('normaler_angriff', 'Normaler Angriff', 'normal', 'phys', 45, 100, 'Ein kräftiger physischer Angriff. Kostet kein Mana.', { basic: true });
 
   NB.Data = { TYPES, TYPE_CHART, STAT_KEYS, STAT_NAMES, STAT_SHORT, MOVES: M, SPECIES: {}, ITEMS: {}, SHOPS: {}, QUESTS: {}, MAIN: [], NPCS: {}, ZONES: {}, TOWNS: {}, SIGNS: [], STORY: {} };
 
   /* ===== SPECIES ===== */
   const S = NB.Data.SPECIES;
   function sp(id, nr, name, type, rarity, habitat, lore, base, growth, learnset) {
+    // Magische Abwehr und Mana ergänzen, falls eine Art sie nicht ausdrücklich angibt.
+    if (base.mdef == null) base.mdef = Math.max(5, Math.round(base.def * 0.62 + base.spa * 0.42));
+    if (growth.mdef == null) growth.mdef = Math.max(1, Math.round(growth.def * 0.6 + growth.spa * 0.5));
+    if (base.mana == null) base.mana = 14;
+    if (growth.mana == null) growth.mana = 3;
     const total = STAT_KEYS.reduce((sum, k) => sum + base[k], 0);
     S[id] = { id, nr, name, type, rarity, habitat, lore, base, growth, learnset: learnset.map(([lvl, move]) => ({ lvl, move })), baseTotal: total };
   }
@@ -277,6 +287,54 @@
     { hp: 58, atk: 17, spa: 23, def: 13, spd: 17 }, { hp: 6, atk: 2, spa: 4, def: 2, spd: 2 },
     [[1, 'splitterodem'], [1, 'irrlicht'], [6, 'glanzklaue'], [10, 'alpdruecken'], [14, 'blizzard'], [18, 'kristallsturm'], [22, 'donnerhall']]);
 
+  /* ===== STARTER & EVOLUTIONSBAUM ===== */
+  sp('drache', 26, 'Starter Drache', 'drache', 'common', 'Begleiter des Hüters',
+    'Ein junger Drache mit schuppigem roten Panzer und kleinen Flügeln. Er hat dich gewählt, noch bevor du Lockley betreten hast, und weicht dir seither nicht von der Seite. Sein Feuer ist noch klein, doch sein Wille ist größer als seine Flügelspannweite.',
+    { hp: 28, atk: 12, spa: 12, def: 8, mdef: 8, spd: 10, mana: 16 }, { hp: 5, atk: 2, spa: 2, def: 2, mdef: 2, spd: 2, mana: 3 },
+    [[1, 'drachenklaue'], [1, 'glutfunke'], [4, 'splitterodem'], [8, 'flammenwirbel'], [12, 'glanzklaue'], [16, 'feuersturm'], [20, 'kristallsturm']]);
+
+  sp('starter2', 27, 'Starter Drache 2. Entwicklung', 'drache', 'rare', 'Erste Evolutionsstufe',
+    'Die erste Entwicklung des Starters: Größer, schlanker und deutlich angriffslustiger als zuvor. Die Schuppen sind dunkler geworden, die Krallen länger, und aus seinen Nüstern steigt beständig warmer Rauch.',
+    { hp: 44, atk: 16, spa: 17, def: 12, mdef: 12, spd: 13, mana: 20 }, { hp: 6, atk: 2, spa: 3, def: 2, mdef: 2, spd: 2, mana: 3 },
+    [[1, 'drachenklaue'], [1, 'glutfunke'], [1, 'splitterodem'], [6, 'flammenwirbel'], [10, 'glanzklaue'], [14, 'feuersturm'], [18, 'kristallsturm'], [22, 'erdbeben']]);
+
+  sp('auroradrache', 28, 'Auroradrache', 'drache', 'boss', 'Ende des Zweigs Nordlicht',
+    'Ein erwachter Drache, dessen Schuppen das Nordlicht eingefangen haben. Jeder Flügelschlag malt grüne, violette und goldene Bänder an den Himmel, und sein Blick lässt selbst alte Drachen still werden.',
+    { hp: 60, atk: 18, spa: 23, def: 14, mdef: 15, spd: 17, mana: 24 }, { hp: 6, atk: 2, spa: 3, def: 2, mdef: 2, spd: 2, mana: 3 },
+    [[1, 'splitterodem'], [1, 'irrlicht'], [6, 'glanzklaue'], [10, 'blizzard'], [14, 'sonnenlanze'], [18, 'kristallsturm'], [22, 'donnerhall']]);
+
+  sp('knochendrache', 29, 'Knochendrache', 'geist', 'boss', 'Zweite Stufe des Zweigs Knochen',
+    'Ein Drachengerippe, das noch immer durch die Lüfte zieht, als hätte der Tod es nie eingeholt. Zwischen den Rippen flackert grünes Geisterlicht, und seine leeren Augenhöhlen verfolgen jedes lebende Wesen.',
+    { hp: 56, atk: 17, spa: 19, def: 14, mdef: 15, spd: 12, mana: 22 }, { hp: 6, atk: 2, spa: 3, def: 2, mdef: 2, spd: 1, mana: 3 },
+    [[1, 'drachenklaue'], [1, 'spuk'], [6, 'splitterodem'], [10, 'seelenraub'], [14, 'totenruf'], [18, 'kristallsturm'], [22, 'alptraum']]);
+
+  sp('todesdrache', 30, 'Todesdrache', 'schatten', 'boss', 'Ende des Zweigs Knochen',
+    'Ein Drache aus Ruß und schwarzer Flamme, dessen Schwingen die Farbe des Lichts verschlucken. Violette Geisterflammen züngeln an seinem Hals, und wo er landet, verstummen die Schatten.',
+    { hp: 62, atk: 19, spa: 21, def: 15, mdef: 16, spd: 14, mana: 24 }, { hp: 7, atk: 2, spa: 3, def: 2, mdef: 2, spd: 2, mana: 3 },
+    [[1, 'drachenklaue'], [1, 'schattenkuss'], [8, 'finsterklaue'], [12, 'schattensturm'], [16, 'weltenriss'], [20, 'kristallsturm'], [24, 'seelenfrass']]);
+
+  sp('sturmdrache', 31, 'Sturmdrache', 'blitz', 'uncommon', 'Erste Stufe des Zweigs Sturm',
+    'Ein junger Drache mit kobaltblauen Schuppen und gelben Blitzhörnern. Er ist schneller als der Wind über der Heide und so ungeduldig, dass Funken aus seinen Krallen springen.',
+    { hp: 34, atk: 13, spa: 14, def: 9, mdef: 9, spd: 14, mana: 18 }, { hp: 5, atk: 2, spa: 2, def: 2, mdef: 2, spd: 2, mana: 3 },
+    [[1, 'blitzschnabel'], [1, 'funkenschlag'], [4, 'sturmflug'], [8, 'donnerkeil'], [12, 'drachenklaue'], [16, 'donnerhall']]);
+
+  sp('gewitterdrache', 32, 'Gewitterdrache', 'blitz', 'boss', 'Zweite Stufe des Zweigs Sturm',
+    'Ein ausgewachsener Sturm-Drache, um dessen ausgebreitete Schwingen gelbe Blitze tanzen. Sein Brüllen klingt wie rollender Donner über den Dächern von Lockley.',
+    { hp: 52, atk: 17, spa: 20, def: 13, mdef: 14, spd: 16, mana: 22 }, { hp: 6, atk: 2, spa: 3, def: 2, mdef: 2, spd: 2, mana: 3 },
+    [[1, 'blitzschnabel'], [1, 'funkenschlag'], [4, 'sturmflug'], [8, 'donnerkeil'], [12, 'glanzklaue'], [16, 'donnerhall'], [20, 'kristallsturm']]);
+
+  // Evolutionsbaum: Starter links, vier Zweige mit je drei Stufen. Freischaltung ab Level 10 / 20 / 30.
+  NB.Data.EVOLUTION = {
+    starter: 'drache',
+    unlockLevels: [10, 20, 30],
+    branches: [
+      { id: 'glut', name: 'Glut', desc: 'Weg des Feuers', species: ['starter2', 'rotdrache', 'tiamat'] },
+      { id: 'nordlicht', name: 'Nordlicht', desc: 'Weg des Lichts', species: ['regenbogen', 'sternstaub', 'auroradrache'] },
+      { id: 'knochen', name: 'Knochen', desc: 'Weg der Geister', species: ['skelettdrache', 'knochendrache', 'todesdrache'] },
+      { id: 'sturm', name: 'Sturm', desc: 'Weg des Blitzes', species: ['sturmdrache', 'gewitterdrache', 'ugin'] }
+    ]
+  };
+
   /* ===== ITEMS & SHOPS ===== */
   const IT = NB.Data.ITEMS;
   IT.heiltrank = { id: 'heiltrank', name: 'Kleiner Heiltrank', price: 28, kind: 'heal', value: 35, battle: true, field: true, desc: 'Heilt 35 Leben eines Monsters.' };
@@ -290,84 +348,43 @@
   NB.Data.SHOPS = {
     nebelhain: {
       keeper: 'Krämerin Wilma',
-      greeting: 'Willkommen in meiner Krambude! Frische kleine Heiltränke, Manaflaschen und zwei hungrige kleine Kerle suchen ein Zuhause.',
-      items: ['heiltrank', 'manaflasche', 'nebelkraut'],
-      monsters: [
-        { species: 'eule', level: 5, price: 110 },
-        { species: 'ninetails', level: 5, price: 130 }
-      ]
+      greeting: 'Willkommen in meiner Krambude! Frische kleine Heiltränke, Manaflaschen und Kräuter für deinen Drachen.',
+      items: ['heiltrank', 'manaflasche', 'nebelkraut']
     },
     kiefernklamm: {
       keeper: 'Apotheker Bert',
-      greeting: 'Waldkräuter, große Heiltränke und ein paar Nachtfalter, die aus meinem Schuppen flattern. Alles legal, fast alles wirksam.',
-      items: ['heiltrank', 'grosser_heiltrank', 'manaflasche', 'wutkraut'],
-      monsters: [
-        { species: 'waldbaer', level: 6, price: 190 },
-        { species: 'werwolf', level: 7, price: 240 },
-        { species: 'ninetails', level: 7, price: 320 }
-      ]
+      greeting: 'Waldkräuter, große Heiltränke und Manaflaschen aus meinem Schuppen. Alles legal, fast alles wirksam.',
+      items: ['heiltrank', 'grosser_heiltrank', 'manaflasche', 'wutkraut']
     },
     moorfurt: {
       keeper: 'Moorhändlerin Ines',
-      greeting: 'Aus dem Moor kommt nichts Gutes – außer meiner Ware. Große Heiltränke, große Manaflaschen und Wesen, die das Dunkel lieben.',
-      items: ['grosser_heiltrank', 'manaflasche', 'grosse_manaflasche', 'schutzstein', 'nebelkraut'],
-      monsters: [
-        { species: 'reaper', level: 12, price: 430 },
-        { species: 'skelettdrache', level: 12, price: 500 },
-        { species: 'giftspinne', level: 11, price: 330 }
-      ]
+      greeting: 'Aus dem Moor kommt nichts Gutes – außer meiner Ware. Große Heiltränke, große Manaflaschen und Kräuter aus dem Schilf.',
+      items: ['grosser_heiltrank', 'manaflasche', 'grosse_manaflasche', 'schutzstein', 'nebelkraut']
     },
     graugrat: {
       keeper: 'Gipfelhändler Karl',
-      greeting: 'Auf dem Gipfel zählt nur, was hält. Große Heiltränke, große Manaflaschen und hungrige Bergbewohner – greif zu, solange du noch alle Finger hast.',
-      items: ['grosser_heiltrank', 'grosse_manaflasche', 'wutkraut', 'schutzstein'],
-      monsters: [
-        { species: 'archangel', level: 13, price: 620 },
-        { species: 'odin', level: 13, price: 580 },
-        { species: 'uchchaihshravas', level: 13, price: 640 },
-        { species: 'skelettdrache', level: 13, price: 540 }
-      ]
+      greeting: 'Auf dem Gipfel zählt nur, was hält. Große Heiltränke, große Manaflaschen und starke Kräuter – greif zu, solange du noch alle Finger hast.',
+      items: ['grosser_heiltrank', 'grosse_manaflasche', 'wutkraut', 'schutzstein']
     },
     blackwater: {
       keeper: 'Hafenkrämer Piet',
-      greeting: 'Salzwasser in der Luft und Manaflaschen im Regal! Bei mir findest du alles für die Küste – und ein paar Kater, die schon zu viele Fische geklaut haben.',
-      items: ['heiltrank', 'grosser_heiltrank', 'manaflasche', 'grosse_manaflasche', 'nebelkraut'],
-      monsters: [
-        { species: 'sirfluffy', level: 11, price: 280 },
-        { species: 'eule', level: 10, price: 240 },
-        { species: 'seeschlange', level: 11, price: 420 },
-        { species: 'werwolf', level: 11, price: 380 }
-      ]
+      greeting: 'Salzwasser in der Luft und Manaflaschen im Regal! Bei mir findest du alles für die Küste – Tränke, Mana und Kräuter.',
+      items: ['heiltrank', 'grosser_heiltrank', 'manaflasche', 'grosse_manaflasche', 'nebelkraut']
     },
     thornbury: {
       keeper: 'Kräutlerin Maud',
-      greeting: 'Heidekräuter, die nach Regen und Rauch riechen. Dazu große Tränke für kalte Nächte – und ein Troll, der viel zu viel frisst.',
-      items: ['heiltrank', 'grosser_heiltrank', 'nebelkraut', 'schutzstein', 'wutkraut'],
-      monsters: [
-        { species: 'sirfluffy', level: 10, price: 260 },
-        { species: 'troll', level: 11, price: 460 },
-        { species: 'waldbaer', level: 11, price: 400 }
-      ]
+      greeting: 'Heidekräuter, die nach Regen und Rauch riechen. Dazu große Tränke und Manaflaschen für kalte Nächte.',
+      items: ['heiltrank', 'grosser_heiltrank', 'nebelkraut', 'schutzstein', 'wutkraut']
     },
     ashford: {
       keeper: 'Ofenmeister Hagen',
-      greeting: 'Alles, was durch die Esse kommt, wird hart wie Erz. Große Heiltränke, große Manaflaschen und Kreaturen, die das Feuer nicht fürchten.',
-      items: ['grosser_heiltrank', 'grosser_heiltrank', 'grosse_manaflasche', 'wutkraut', 'schutzstein'],
-      monsters: [
-        { species: 'chimare', level: 12, price: 480 },
-        { species: 'zerberus', level: 12, price: 430 },
-        { species: 'troll', level: 12, price: 450 }
-      ]
+      greeting: 'Alles, was durch die Esse kommt, wird hart wie Erz. Große Heiltränke, große Manaflaschen und Kräuter, die im Feuer nicht verderben.',
+      items: ['grosser_heiltrank', 'grosser_heiltrank', 'grosse_manaflasche', 'wutkraut', 'schutzstein']
     },
     toadwick: {
       keeper: 'Pilzhändlerin Fenna',
-      greeting: 'Leuchtende Sporen, schimmernde Tränke und ein Grinsen, das nicht von mir kommt. Die Pilze hier sind zahm – meistens.',
-      items: ['grosser_heiltrank', 'grosse_manaflasche', 'nebelkraut', 'wutkraut', 'schutzstein'],
-      monsters: [
-        { species: 'ghostofnature', level: 10, price: 450 },
-        { species: 'jester', level: 10, price: 430 },
-        { species: 'sirfluffy', level: 9, price: 240 }
-      ]
+      greeting: 'Leuchtende Sporen, schimmernde Tränke und Manaflaschen aus den Pilzkappen. Die Pilze hier sind zahm – meistens.',
+      items: ['grosser_heiltrank', 'grosse_manaflasche', 'nebelkraut', 'wutkraut', 'schutzstein']
     }
   };
 
@@ -437,11 +454,11 @@
       id: 'q_schrat', giver: 'kraeuterfrau_ida', town: 'kiefernklamm', title: 'Das Gift im Bach',
       desc: 'Kräuterfrau Ida fürchtet um den Bach. Besiege 3 wilde Giftspinnen im Flüsterwald, die ihr Gift an das Ufer tragen.',
       species: 'giftspinne', count: 3,
-      offer: ['Der Bach schmeckt faulig. Schuld sind die Giftspinnen aus dem Flüsterwald – sie tragen ihr Gift bis an das Ufer.', 'Besiege drei Giftspinnen im Flüsterwald. Ich habe hier einen alten Wald Bären, der auf einen würdigen Hüter wartet. Er ist stark – und ziemlich eigen.'],
+      offer: ['Der Bach schmeckt faulig. Schuld sind die Giftspinnen aus dem Flüsterwald – sie tragen ihr Gift bis an das Ufer.', 'Besiege drei Giftspinnen im Flüsterwald. Dafür gebe ich dir 100 Gold und zwei Große Heiltränke.'],
       progress: ['Die Giftspinnen leben im Flüsterwald. Du findest sie im hohen Gras am Whisper Trail und unter den Kiefern.'],
-      ready: ['Spürst du, wie der Bach wieder klarer wird? Du hast dir diese Belohnung verdient.', 'Nimm den Wald Bären mit. Er hört auf deine Stimme – und auf dein Herz.'],
-      done: ['Der Wald Bär sonnt sich manchmal in meinem Garten. Aber er beschützt die Pflanzen, also sei es drum.'],
-      reward: { gold: 100, monster: { species: 'waldbaer', level: 8 } }
+      ready: ['Spürst du, wie der Bach wieder klarer wird? Du hast dir diese Belohnung verdient.', 'Hier sind 100 Gold und zwei Große Heiltränke, wie versprochen.'],
+      done: ['Der Bach gluckert wieder sauber durch die Wurzeln. Danke, dass du auf den Wald aufgepasst hast.'],
+      reward: { gold: 100, items: { grosser_heiltrank: 2 } }
     },
     q_irrlichter: {
       id: 'q_irrlichter', giver: 'fischer_jan', town: 'moorfurt', title: 'Die Schnitter im Schilf',
@@ -467,11 +484,11 @@
       id: 'q_drache', giver: 'forscherin_mira', town: 'graugrat', title: 'Der Drache in der Kluft',
       desc: 'Forscherin Mira sucht Beweise für Skelettdrachen im Frostgrat. Besiege 2 wilde Skelettdrachen.',
       species: 'skelettdrache', count: 2,
-      offer: ['Im Frostgrat nördlich der Stadt leben angeblich Skelettdrachen. Ich will ihre Knochen vermessen, aber ich bin keine Kämpferin.', 'Besiege zwei Skelettdrachen im hohen Schneegras. Ich schenke dir 200 Gold und meinen Archangel. Er ist stolz, aber treu.'],
+      offer: ['Im Frostgrat nördlich der Stadt leben angeblich Skelettdrachen. Ich will ihre Knochen vermessen, aber ich bin keine Kämpferin.', 'Besiege zwei Skelettdrachen im hohen Schneegras. Ich schenke dir 200 Gold und zwei Große Manaflaschen.'],
       progress: ['Die Skelettdrachen sind selten. Bleib im hohen Schneegras auf dem Moor Ridge Way oder in den Schneegärten von Greyfell und hab Geduld.'],
-      ready: ['Du hast es wahrhaftig geschafft! Die Messwerte in meinem Kopf überschlagen sich.', 'Hier sind 200 Gold – und mein Archangel. Er mag dich jetzt schon mehr als mich.'],
-      done: ['Der Archangel schwebt summend durch deine Träume. Ich hoffe, er lässt dich nicht fallen.'],
-      reward: { gold: 200, monster: { species: 'archangel', level: 10 } }
+      ready: ['Du hast es wahrhaftig geschafft! Die Messwerte in meinem Kopf überschlagen sich.', 'Hier sind 200 Gold und zwei Große Manaflaschen. Mögen deine Kräfte lange reichen.'],
+      done: ['Die Messwerte sind ausgewertet. Der Frostgrat hat wieder ein Geheimnis weniger.'],
+      reward: { gold: 200, items: { grosse_manaflasche: 2 } }
     }
   };
 
@@ -481,7 +498,7 @@
     { title: 'Der Splitter des Moors', desc: 'Reise von Pinecliff über den Glowcap Pass, Toadwick, Ashford, Thornbury und Blackwater zurück nach Ravenshollow. Der Waldrissplitter öffnet dort das Osttor nach Mireford – besiege Hafenmeisterin Runa im Bündnisduell.' },
     { title: 'Der Splitter des Gipfels', desc: 'Reise über den Moor Ridge Way von Mireford nach Greyfell im Norden. Sprich mit Gelehrter Ilse und besiege Gipfelwächterin Sigrun im Bündnisduell.' },
     { title: 'Der Herr von Schloss Duskcrown', desc: 'Öffne den Nebelschleier vor Schloss Duskcrown im Norden von Greyfell und stelle dich Tiamat auf dem Dach.' },
-    { title: 'Lockley atmet auf', desc: 'Der Herzriss ist geschlossen. Erkunde die Welt, stelle dein Team neu zusammen und hilf den Menschen.' }
+    { title: 'Lockley atmet auf', desc: 'Der Herzriss ist geschlossen. Erkunde die Welt, entwickle deinen Drachen weiter und hilf den Menschen.' }
   ];
 
   /* ===== ZONES & TOWNS ===== */
@@ -564,7 +581,7 @@
   npc('healer_lia', { name: 'Quellhüterin Lia', role: 'healer', town: 'nebelhain', spot: 'healer', look: 'healer', facing: 'right',
     welcome: 'Die Nebelquelle heilt alle Wunden. Lass deine Gefährten ins Wasser treten – es kostet dich nichts.' });
   npc('merchant_wilma', { name: 'Krämerin Wilma', role: 'merchant', town: 'nebelhain', spot: 'merchant', look: 'merchant', facing: 'left',
-    welcome: 'Krambude Wilma – Tränke, Manaflaschen und junge Monster.' });
+    welcome: 'Krambude Wilma – Tränke, Manaflaschen und Kräuter für deinen Drachen.' });
   npc('bauer_benno', { name: 'Bauer Benno', role: 'quest', town: 'nebelhain', spot: 'quest1', look: 'farmer', facing: 'left', quest: 'q_beet', idle: ['Meine Möhren! Aber solange du da bist, fühle ich mich gleich sicherer.'] });
   npc('waescherin_martha', { name: 'Waschfrau Martha', role: 'quest', town: 'nebelhain', spot: 'quest2', look: 'washer', facing: 'right', quest: 'q_kraehen', idle: ['Frische Wäsche, keine Diebe. So soll es sein.'] });
   npc('dichter_olmo', { name: 'Dichter Olmo', role: 'lore', town: 'nebelhain', spot: 'lore1', look: 'poet', facing: 'right',
@@ -576,7 +593,7 @@
   npc('healer_iona', { name: 'Quellhüterin Iona', role: 'healer', town: 'kiefernklamm', spot: 'healer', look: 'healer', facing: 'right',
     welcome: 'Die Quelle unter den Kiefern kennt jeden Schmerz. Wasch ihn ab, Reisender.' });
   npc('merchant_bert', { name: 'Apotheker Bert', role: 'merchant', town: 'kiefernklamm', spot: 'merchant', look: 'apothecary', facing: 'left',
-    welcome: 'Waldapotheke Bert – alles aus der Natur, außer die Monster.' });
+    welcome: 'Waldapotheke Bert – alles aus der Natur, frisch gemischt.' });
   npc('foerster_knorr', { name: 'Förster Knorr', role: 'lore', town: 'kiefernklamm', spot: 'lore1', look: 'forester', facing: 'right',
     lines: ['Im Flüsterwald stehen Bäume um alte Steine. Die Monster, die jetzt auftauchen, stammen aus Welten, die wir nur aus Sagen kennen.', 'Neulich sah ich einen Skelettdrachen über den Wipfeln. Er glitt nach Nordosten, Richtung Greyfell, schätze ich.'] });
   npc('pfadfinder_timo', { name: 'Pfadfinder Timo', role: 'lore', town: 'kiefernklamm', spot: 'lore2', look: 'scout', facing: 'left',
@@ -612,7 +629,7 @@
   npc('healer_maris', { name: 'Quellhüterin Maris', role: 'healer', town: 'blackwater', spot: 'healer', look: 'healer', facing: 'right',
     welcome: 'Die Salzquelle wäscht selbst die dickste Teerjacke sauber. Bring deine Gefährten ins Wasser, sie werden wie neu.' });
   npc('merchant_piet', { name: 'Hafenkrämer Piet', role: 'merchant', town: 'blackwater', spot: 'merchant', look: 'fisher', facing: 'left',
-    welcome: 'Hafenkram Piet – Manaflaschen, Tränke und ein paar nasse Gesellen.' });
+    welcome: 'Hafenkram Piet – Manaflaschen, Tränke und Kräuter gegen die Meeresluft.' });
   npc('leuchtturmwart_bram', { name: 'Leuchtturmwärter Bram', role: 'quest', town: 'blackwater', spot: 'quest1', look: 'traveler', facing: 'left', quest: 'q_katzen', idle: ['Der Leuchtturm dreht seine Runde. Die Kater sind weg. Alles in Ordnung an der Küste.'] });
   npc('seefahrerin_alva', { name: 'Seefahrerin Alva', role: 'lore', town: 'blackwater', spot: 'lore1', look: 'fisher', facing: 'right',
     lines: ['Hinter dem Leuchtturm liegt eine Klippe, an der kein Boot anlegen kann. Die alten Seeleute sagen, dort schlafe ein Drache mit Schuppen wie Nordlicht.', 'Wer ihn weckt, soll Regenbögen sehen, bevor die Welt schwarz wird. Ich habe ihn nie gesehen – und das ist auch besser so.'] });
@@ -660,13 +677,13 @@
     lines: ['Die Kohlenmeiler brennen Tag und Nacht. Früher kam niemand hierher, heute kommen Monster aus dem Aschegrund.', 'Ein leerer Harnisch läuft nachts durch die Schlacke. Die Wachen nennen ihn den König ohne Krone.'] });
   trainer('schmiedin_brun', { name: 'Schmiedin Brun', town: 'ashford', spot: 'trainer1', look: 'guardian_ice', facing: 'right',
     team: [{ species: 'zerberus', level: 12 }, { species: 'chimare', level: 12 }], rewardGold: 300,
-    pre: ['Mein Amboss glüht, und meine Monster auch. Zeig mir, ob dein Team hart genug ist!'],
+    pre: ['Mein Amboss glüht, und meine Monster auch. Zeig mir, ob dein Begleiter hart genug ist!'],
     win: ['Prächtig! Du bist härter als mein bester Stahl.'], lose: ['Der Stahl war härter. Ruh dich an der Quelle aus und komm wieder.'],
     after: ['Im Norden führt der Sporeway nach Toadwick. Zwischen den Pilzen leuchtet es manchmal wie Sternenstaub.'] });
   trainer('kesselschmied_torben', { name: 'Kesselschmied Torben', town: 'ashford', spot: 'trainer2', look: 'mountaineer', facing: 'up',
     team: [{ species: 'kinglessknight', level: 12 }, { species: 'troll', level: 12 }], rewardGold: 320,
     pre: ['Ein leerer Harnisch folgt mir, seit ich ihn im Schlackenfeld gefunden habe. Er kämpft für mich – und heute für meine Ehre!'],
-    win: ['Der Harnisch neigt sein Haupt vor dir. Das tut er nur bei wahren Meistern.'], lose: ['Zurück an den Blasebalg! Komm wieder, wenn dein Team härter ist.'],
+    win: ['Der Harnisch neigt sein Haupt vor dir. Das tut er nur bei wahren Meistern.'], lose: ['Zurück an den Blasebalg! Komm wieder, wenn dein Begleiter stärker ist.'],
     after: ['Südlich liegt der Cinder Trail nach Thornbury.'] });
 
   npc('healer_nixe', { name: 'Quellhüterin Nixe', role: 'healer', town: 'toadwick', spot: 'healer', look: 'healer_moor', facing: 'right',
@@ -754,7 +771,7 @@
     team: [{ species: 'eule', level: 4 }, { species: 'ninetails', level: 5 }], rewardGold: 120,
     pre: ['Halt! Du betrittst den Whisper Trail. Auf diesem Felsvorsprung sehe ich jeden, der vorbeischleicht.', 'Zeig mir, ob du den Weg nach Pinecliff verdienst!'],
     win: ['Nicht übel! Der Weg gehört dir. Aber vergiss nicht: In den Gassen von Pinecliff lauern mehr als nur Bäume.'],
-    lose: ['Der Pfad ist noch nicht reif für dich. Komm wieder, wenn dein Team stärker ist.'],
+    lose: ['Der Pfad ist noch nicht reif für dich. Komm wieder, wenn dein Begleiter stärker ist.'],
     after: ['Von hier oben sieht man bis zur Abtei von Pinecliff. Ein schöner Anblick – wenn man die Schatten nicht zählt.'] });
 
   trainer('deichhueterin_agnes', { name: 'Deichhüterin Agnes', area: 'r2', pos: { x: 21, y: 10 }, look: 'scout', facing: 'down', sight: 6, biome: 'wiese',
@@ -861,7 +878,7 @@
       'Bei den alten Göttern! Du hast es wirklich gefunden – das Erwählen des Nebelbands! In ganz Lockley hat niemand mehr daran geglaubt.',
       'Die Risse werden größer. Etwas zieht die Welten gewaltsam zusammen. Im Norden, in Schloss Duskcrown, schlägt das Herz der Risse. Die Legende nennt seinen Herrn Tiamat – einen Drachen mit fünf Köpfen, der Welten verschlingt.',
       'Nur wer die drei Rissplitter trägt, kann den Nebelschleier vor dem Schloss öffnen. Waldhüterin Frey in Pinecliff hütet den ersten. Hafenmeisterin Runa in Mireford den zweiten. Und auf dem Gipfel bei Greyfell liegt der dritte.',
-      'Nimm dieses Gold und diese Manaflaschen. In Krämerin Wilmas Krambude findest du junge Monster – hol dir einen Gefährten, bevor du in die Wildnis hinausziehst. Und halte ihn nah – er ist mehr als ein Monster. Er ist der Anfang eines neuen Bandes.'
+      'Nimm dieses Gold und diese Manaflaschen. Dein junger Drache an deiner Seite ist mehr als ein Monster – er ist der Anfang eines neuen Bandes. Halte ihn nah, und achte auf die Zeichen seiner Entwicklung: Ab Level 10 kann er sich verwandeln.'
     ],
     ilseReveal: [
       'Ah, du bist die neue Hoffnung des Nebelbands. Ich habe die Zeichen gedeutet: Der Komet war kein Zufall. Er war ein Schlüssel.',
@@ -890,6 +907,6 @@
       'Die Monster aus den fremden Welten sind geblieben. Sie nisten in den Wäldern, spielen im Moor und tanzen auf dem Gipfel. Vielleicht waren sie nie Fremde – nur Reisende, die einen neuen Ort zum Ankommen brauchten.',
       'Die Menschen werden später sagen, ein junger Hüter mit einem Funken im Herzen habe die Grafschaft Lockley gerettet. Du wirst lächeln und dich an das erste Wesen erinnern, das dir vertraut hat.'
     ],
-    endingThanks: 'Lockley atmet auf. Dein Abenteuer geht weiter – erkunde die Grafschaft, stelle dein Team neu zusammen und finde die letzten Geheimnisse.'
+    endingThanks: 'Lockley atmet auf. Dein Abenteuer geht weiter – erkunde die Grafschaft, entwickle deinen Drachen weiter und finde die letzten Geheimnisse.'
   };
 })();
