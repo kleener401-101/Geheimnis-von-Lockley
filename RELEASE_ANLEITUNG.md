@@ -4,11 +4,17 @@ Diese Anleitung beschreibt, wie eine neue Version von „Geheimnis von Lockley�
 
 ## Was passiert automatisch?
 
-Im Repo liegt der Workflow `.github/workflows/release.yml`. Sobald ein Tag wie `v0.5.0` gepusht wird (oder auf GitHub ein Release mit neuem Tag veröffentlicht wird), startet GitHub Actions:
+Im Repo liegt der Workflow `.github/workflows/release.yml`. Er startet auf drei Wegen:
+
+- **Neues Release im Browser veröffentlichen** (`release: published`, auch für Vorabversionen): Das ist der normale Weg. Der Build startet von selbst und hängt EXE und APK an das vorhandene Release an.
+- **Tag pushen** (`push` auf ein Tag wie `v0.5.0`): Der Workflow legt das Release selbst als Vorabversion an und hängt EXE und APK an.
+- **Manuell** unter **Actions → Release bauen → Run workflow**: Mit Tag-Feld (z. B. `v0.5.0`) werden EXE und APK an das vorhandene Release gehängt. Ohne Tag-Feld wird nur gebaut (EXE und APK landen als Artifact beim Workflow-Lauf, nicht am Release).
+
+Dabei passiert Folgendes:
 
 1. **Windows-App (.exe):** installiert die Abhängigkeiten, prüft Version und Tag, startet den Electron-Rauchtest (ohne Fenster) und baut die portable EXE.
 2. **Android-App (APK):** nutzt das Android-SDK, das auf den GitHub-Runnern schon installiert ist (`ANDROID_HOME`), akzeptiert die Lizenzen mit `sdkmanager --licenses` und installiert nur fehlende Pakete (`platform-tools`, `platforms;android-37.0`, `build-tools;37.0.0` und `36.0.0`). Dann baut es mit Java 21 (Temurin) die Web-Dateien, kopiert sie mit Capacitor nach `android/`, prüft, dass alle Spieldateien und die Musik enthalten sind, und baut mit `gradlew assembleDebug` die APK.
-3. **Release:** Hängt beide Dateien an das GitHub Release `v0.5.0` und markiert es als Vorabversion (pre-release), solange `prerelease: true` im Workflow steht:
+3. **Release:** Hängt beide Dateien an das GitHub Release zum Tag an und markiert es als Vorabversion (pre-release). Ein vorhandenes Release wird aktualisiert (Dateien mit gleichem Namen werden ersetzt), es entsteht kein zweites Release und kein Entwurf:
    - `Geheimnis-von-Lockley-0.5.0-win-portable.exe`
    - `Geheimnis-von-Lockley-0.5.0-android.apk`
 
@@ -42,35 +48,41 @@ Das schreibt die Version in `Geheimniss von Lockley/js/version.js` (Anzeige im T
 
 ### 3. Committen und auf `main` pushen
 
-- **Mit GitHub Desktop:** Änderungen prüfen, Commit-Nachricht schreiben (z. B. `Version 0.5.0 Beta`), „Commit to main“ und danach „Push origin“.
+- **Mit GitHub Desktop:** Änderungen prüfen, Commit-Nachricht schreiben (z. B. `Version 0.5.1 Beta`), „Commit to main“ und danach „Push origin“.
 - **Mit dem Terminal:**
 
 ```bash
 git add -A
-git commit -m "Version 0.5.0 Beta"
+git commit -m "Version 0.5.1 Beta"
 git push origin main
 ```
 
-### 4. Tag setzen und pushen (startet den Build)
-
-**Weg A – im Terminal:**
-
-```bash
-git tag v0.5.0
-git push origin v0.5.0
-```
-
-Der Workflow legt das Release dann automatisch als Vorabversion (pre-release) an.
-
-**Weg B – auf GitHub im Browser (ohne Terminal):**
+### 4. Release auf GitHub anlegen und veröffentlichen (startet den Build)
 
 1. Repository auf GitHub öffnen → **Releases** → **Draft a new release**.
-2. Bei **Choose a tag** den neuen Tag eintippen: `v0.5.0` → **Create new tag: v0.5.0 on publish**.
-3. Titel z. B. `Geheimnis von Lockley v0.5.0`, kurz beschreiben, was neu ist.
+2. Bei **Choose a tag** den neuen Tag eintippen, z. B. `v0.5.1` (muss `v` + Version aus `package.json` sein) → **Create new tag: v0.5.1 on publish** (bei einem schon vorhandenen Tag diesen auswählen).
+3. Titel z. B. `Geheimnis von Lockley v0.5.1`, kurz beschreiben, was neu ist.
 4. Das Häkchen **Set as a pre-release** („Als Vorabversion markieren“) setzen.
 5. **Publish release** klicken.
 
-Damit ist der Tag erstellt und der Workflow startet. Nach wenigen Minuten hängen die EXE und die APK als Dateien („Assets“) am Release. Unter **Actions** sieht man den Fortschritt; ein rotes Kreuz bedeutet, dass ein Schritt fehlgeschlagen ist (Log dort anklicken).
+Der Workflow startet jetzt automatisch. Nach wenigen Minuten hängen die EXE und die APK als Dateien („Assets“) an genau diesem Release. Unter **Actions** sieht man den Fortschritt; ein rotes Kreuz bedeutet, dass ein Schritt fehlgeschlagen ist (Log dort anklicken).
+
+**Alternative 1 – Tag-Push (wie früher):**
+
+```bash
+git tag v0.5.1
+git push origin v0.5.1
+```
+
+Dann legt der Workflow das Release `v0.5.1` selbst als Vorabversion an und hängt EXE und APK an.
+
+**Alternative 2 – Release war schon da, Build lief aber nicht** (z. B. weil das Release vor dieser Workflow-Version angelegt wurde):
+
+1. Repository → **Actions** → links **Release bauen** anklicken → **Run workflow**.
+2. Beim Feld **Tag** den vorhandenen Tag eintragen, z. B. `v0.5.0` (der Tag muss auf GitHub existieren).
+3. **Run workflow** klicken. Der Build hängt EXE und APK an das vorhandene Release an.
+
+Oder das Release auf GitHub löschen (der Tag bleibt dabei erhalten) und mit demselben Tag neu anlegen und veröffentlichen; dann startet der Workflow wieder automatisch.
 
 ### 5. Testen
 
@@ -79,9 +91,9 @@ Damit ist der Tag erstellt und der Workflow startet. Nach wenigen Minuten hänge
 
 ## Voraussetzungen auf dem PC
 
-- **Für das Hochladen:** nur Git bzw. GitHub Desktop mit Anmeldung. Für Weg B reicht der Browser.
+- **Für das Hochladen:** nur Git bzw. GitHub Desktop mit Anmeldung. Für das Anlegen des Releases reicht der Browser.
 - **Für lokales Bauen:** Node.js 20 oder neuer (`npm install` einmalig). Android-APK lokal bauen braucht zusätzlich Android Studio (Android SDK 37, Build-Tools 36/37) und Java 21; ohne das übernimmt GitHub Actions den APK-Bau.
-- **Hinweis Git-Anmeldung:** Das Terminal-Git nutzt den Windows-Anmeldespeicher (Git Credential Manager). Ist dort kein GitHub-Konto hinterlegt, schlägt `git push` mit „could not read Username“ fehl. Dann entweder einmal `git push` im Terminal ausführen und im Browser-Fenster anmelden, oder GitHub Desktop zum Pushen nutzen (der Tag kann trotzdem per Terminal oder über Weg B gesetzt werden).
+- **Hinweis Git-Anmeldung:** Das Terminal-Git nutzt den Windows-Anmeldespeicher (Git Credential Manager). Ist dort kein GitHub-Konto hinterlegt, schlägt `git push` mit „could not read Username“ fehl. Dann entweder einmal `git push` im Terminal ausführen und im Browser-Fenster anmelden, oder GitHub Desktop zum Pushen nutzen.
 
 ## Lokal bauen und testen (optional)
 

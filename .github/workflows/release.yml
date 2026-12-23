@@ -1,23 +1,83 @@
 name: Release bauen
 
-# Baut bei jedem Tag wie v0.5.0 (oder manuell gestartet) die Windows-App und die
-# Android-APK und hängt beide Dateien an das GitHub Release (als Vorabversion).
+# Baut die Windows-App und die Android-APK und hängt beide Dateien an das GitHub Release.
+# Startet auf drei Wegen:
+#  1. Release im Browser veröffentlichen (auch Vorabversionen): "release: published"
+#  2. Tag wie v0.5.0 pushen: "push: tags: v*"
+#  3. Manuell unter Actions → „Run workflow“, optional mit Tag (z. B. v0.5.0),
+#     um Dateien an ein vorhandenes Release zu hängen (leer = nur bauen).
 
 on:
   push:
     tags:
       - 'v*'
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Vorhandener Tag, z. B. v0.5.0 (leer = nur bauen, ohne Release)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
 
 jobs:
+  prepare:
+    name: Tag ermitteln
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      has_tag: ${{ steps.tag.outputs.has_tag }}
+    steps:
+      # Liest den Tag je nach Auslöser aus:
+      #  - release: github.event.release.tag_name
+      #  - push auf ein Tag: github.ref_name
+      #  - workflow_dispatch: Eingabefeld "tag"
+      - name: Tag aus dem Auslöser lesen
+        id: tag
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          case "$EVENT_NAME" in
+            release) TAG="$RELEASE_TAG" ;;
+            workflow_dispatch) TAG="$INPUT_TAG" ;;
+            *) TAG=""; if [ "$REF_TYPE" = "tag" ]; then TAG="$REF_NAME"; fi ;;
+          esac
+          TAG="$(printf '%s' "$TAG" | tr -d '[:space:]')"
+          # "0.5.0" wird zu "v0.5.0"
+          case "$TAG" in
+            v*) ;;
+            ?*) TAG="v$TAG" ;;
+          esac
+          if [ -n "$TAG" ]; then
+            if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$'; then
+              echo "FEHLER: Ungültiger Tag '$TAG' (erwartet z. B. v0.5.0)."
+              exit 1
+            fi
+            echo "has_tag=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_tag=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Auslöser: $EVENT_NAME – Tag: '${TAG}'"
+
   windows:
     name: Windows-App (.exe)
+    needs: prepare
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
 
       - uses: actions/setup-node@v4
         with:
@@ -28,8 +88,8 @@ jobs:
         run: npm ci
 
       - name: Version prüfen (Tag = package.json)
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: node scripts/check-version.mjs "${{ github.ref_name }}"
+        if: needs.prepare.outputs.has_tag == 'true'
+        run: node scripts/check-version.mjs "${{ needs.prepare.outputs.tag }}"
 
       - name: Electron-Rauchtest (ohne Fenster)
         run: npm run test:electron
@@ -48,9 +108,12 @@ jobs:
 
   android:
     name: Android-App (APK)
+    needs: prepare
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
 
       - uses: actions/setup-node@v4
         with:
@@ -154,8 +217,8 @@ jobs:
 
   release:
     name: GitHub Release veröffentlichen
-    needs: [windows, android]
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [prepare, windows, android]
+    if: needs.prepare.outputs.has_tag == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Artifacts herunterladen
@@ -164,14 +227,21 @@ jobs:
           path: artifacts
           merge-multiple: true
 
-      - name: Release anlegen und Dateien anhängen
+      # Hängt EXE und APK an das Release zum Tag an. Ein vorhandenes Release
+      # (Release-Event oder manueller Start) wird dabei aktualisiert, es entsteht
+      # kein zweites Release und kein Entwurf. Gibt es noch keins (Tag-Push),
+      # wird es neu angelegt. Dateien mit gleichem Namen werden ersetzt.
+      - name: Release aktualisieren und Dateien anhängen
         uses: softprops/action-gh-release@v2
         with:
-          name: Geheimnis von Lockley ${{ github.ref_name }}
-          generate_release_notes: true
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          name: Geheimnis von Lockley ${{ needs.prepare.outputs.tag }}
           prerelease: true
+          draft: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
           body: |
-            Vorabversion (Beta) – automatisch gebaut aus dem Tag `${{ github.ref_name }}`.
+            Vorabversion (Beta) – automatisch gebaut aus dem Tag `${{ needs.prepare.outputs.tag }}`.
 
             - **Windows:** `Geheimnis-von-Lockley-…-win-portable.exe` – einfach doppelklicken, keine Installation und kein Internet nötig.
             - **Android:** `Geheimnis-von-Lockley-…-android.apk` – aufs Handy kopieren, antippen und die Installation aus unbekannten Quellen erlauben. Das ganze Spiel inklusive Musik ist in der APK enthalten, sie läuft ohne Internet.

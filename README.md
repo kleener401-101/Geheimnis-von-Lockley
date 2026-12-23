@@ -12,7 +12,7 @@ Das Spiel liegt im Ordner `Geheimniss von Lockley/`. Die Verpackung für Windows
 | --- | --- |
 | Spiel (Browser / lokaler Server) | `Geheimniss von Lockley/index.html`, Start mit `npm start` → <http://127.0.0.1:3000> |
 | Windows-App (portable .exe) | `release/windows/Geheimnis-von-Lockley-0.5.0-win-portable.exe` (lokal gebaut, nicht im Git) |
-| Android-App (APK) | baut GitHub Actions bei jedem Tag → Datei am GitHub Release `v0.5.0` (als Vorabversion markiert) |
+| Android-App (APK) | baut GitHub Actions bei jedem neuen Release oder Tag → Datei am GitHub Release `v0.5.0` (als Vorabversion markiert) |
 | iPhone / Web-App (PWA) | Manifest + Service Worker im Spielordner, siehe unten |
 | Version | steht in `package.json` (`version` und `versionLabel`) und wird im Titelbildschirm und im Spielmenü angezeigt, z. B. `Version v0.5.0 Beta` |
 | Anleitung für neue Versionen | [RELEASE_ANLEITUNG.md](RELEASE_ANLEITUNG.md) |
@@ -61,10 +61,12 @@ npm run dist:win     # Windows-exe nach release/windows/
 
 ## Neues Release hochladen (Kurzfassung)
 
-1. Version in `package.json` ändern (z. B. `"version": "0.5.0"`). Für eine Beta `"versionLabel": "Beta"` setzen; für eine fertige Version die Zeile entfernen.
+1. Version in `package.json` ändern (z. B. `"version": "0.5.1"`). Für eine Beta `"versionLabel": "Beta"` setzen; für eine fertige Version die Zeile entfernen.
 2. `npm run build:web` ausführen (aktualisiert `js/version.js`, `sw.js` und Android-`versionName`/`versionCode`).
 3. Alles committen und auf `main` pushen.
-4. Tag setzen und pushen: `git tag v0.5.0` und `git push origin v0.5.0`.
-5. GitHub Actions baut `.exe` und `.apk` und hängt sie automatisch an das Release `v0.5.0`. Das Release wird als Vorabversion (pre-release) angelegt, solange `prerelease: true` im Workflow steht.
+4. Auf GitHub → **Releases** → **Draft a new release**: neuen Tag eintippen (z. B. `v0.5.1`, passend zu `version`), **Set as a pre-release** anhaken und **Publish release** klicken.
+5. Der Build startet automatisch. GitHub Actions baut `.exe` und `.apk` und hängt beide an dieses Release an. Kein manueller Actions-Start und kein Tag-Push nötig.
+
+Alternativ geht weiterhin der Tag-Push (`git tag v0.5.1` und `git push origin v0.5.1`); dann legt der Workflow das Release selbst als Vorabversion an. Mit **Actions → Release bauen → Run workflow** und Tag-Feld (z. B. `v0.5.0`) lassen sich `.exe` und `.apk` auch nachträglich an ein vorhandenes Release hängen (Tag-Feld leer = nur bauen).
 
 Ausführlich und mit Klick-Anleitung für GitHub Desktop/Website: [RELEASE_ANLEITUNG.md](RELEASE_ANLEITUNG.md).
