@@ -1,0 +1,109 @@
+{
+  "group_id": "6c709bd8-fee5-4a6c-8ba6-2e8bb1e6114b",
+  "states": [
+    {
+      "character": {
+        "id": "c43168a3-add2-4ab7-a5e7-ddc5c0e0a82a",
+        "name": "Idle",
+        "prompt": "A full-body knight standing in a firm, grounded stance, clad in weathered, rusted plate armor with visible pitting and oxidation stains. He wears a tattered, dark-toned woolen surcoat layered over the armor, held by a worn leather belt. He holds a heavy, notched longsword in one hand and a spiked iron morning star in the other. The armor features classic, noble silhouette elements reminiscent of Arthurian heraldry, with detailed pauldrons and a closed, visor-less helm. The composition is a side-profile view, highlighting the weight of the weaponry and the aged, grimy texture of the metal surfaces.",
+        "size": {
+          "width": 128,
+          "height": 128
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-23T01:22:44.817413+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "The_right_hand_draws_the_sword_back_to_the_shoulde": {
+            "north": [
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/north/frame_000.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/north/frame_001.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/north/frame_002.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/north/frame_003.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/north/frame_004.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/north/frame_005.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/north/frame_006.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/north/frame_007.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/north/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/south/frame_000.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/south/frame_001.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/south/frame_002.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/south/frame_003.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/south/frame_004.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/south/frame_005.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/south/frame_006.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/south/frame_007.png",
+              "Idle/animations/The_right_hand_draws_the_sword_back_to_the_shoulde/south/frame_008.png"
+            ]
+          },
+          "idle_stand": {
+            "north": [
+              "Idle/animations/idle_stand/north/frame_000.png",
+              "Idle/animations/idle_stand/north/frame_001.png",
+              "Idle/animations/idle_stand/north/frame_002.png",
+              "Idle/animations/idle_stand/north/frame_003.png",
+              "Idle/animations/idle_stand/north/frame_004.png",
+              "Idle/animations/idle_stand/north/frame_005.png",
+              "Idle/animations/idle_stand/north/frame_006.png",
+              "Idle/animations/idle_stand/north/frame_007.png",
+              "Idle/animations/idle_stand/north/frame_008.png",
+              "Idle/animations/idle_stand/north/frame_009.png",
+              "Idle/animations/idle_stand/north/frame_010.png",
+              "Idle/animations/idle_stand/north/frame_011.png",
+              "Idle/animations/idle_stand/north/frame_012.png",
+              "Idle/animations/idle_stand/north/frame_013.png",
+              "Idle/animations/idle_stand/north/frame_014.png",
+              "Idle/animations/idle_stand/north/frame_015.png",
+              "Idle/animations/idle_stand/north/frame_016.png",
+              "Idle/animations/idle_stand/north/frame_017.png",
+              "Idle/animations/idle_stand/north/frame_018.png",
+              "Idle/animations/idle_stand/north/frame_019.png",
+              "Idle/animations/idle_stand/north/frame_020.png"
+            ],
+            "south": [
+              "Idle/animations/idle_stand/south/frame_000.png",
+              "Idle/animations/idle_stand/south/frame_001.png",
+              "Idle/animations/idle_stand/south/frame_002.png",
+              "Idle/animations/idle_stand/south/frame_003.png",
+              "Idle/animations/idle_stand/south/frame_004.png",
+              "Idle/animations/idle_stand/south/frame_005.png",
+              "Idle/animations/idle_stand/south/frame_006.png",
+              "Idle/animations/idle_stand/south/frame_007.png",
+              "Idle/animations/idle_stand/south/frame_008.png",
+              "Idle/animations/idle_stand/south/frame_009.png",
+              "Idle/animations/idle_stand/south/frame_010.png",
+              "Idle/animations/idle_stand/south/frame_011.png",
+              "Idle/animations/idle_stand/south/frame_012.png",
+              "Idle/animations/idle_stand/south/frame_013.png",
+              "Idle/animations/idle_stand/south/frame_014.png",
+              "Idle/animations/idle_stand/south/frame_015.png",
+              "Idle/animations/idle_stand/south/frame_016.png",
+              "Idle/animations/idle_stand/south/frame_017.png",
+              "Idle/animations/idle_stand/south/frame_018.png",
+              "Idle/animations/idle_stand/south/frame_019.png",
+              "Idle/animations/idle_stand/south/frame_020.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T01:33:08.860739"
+}

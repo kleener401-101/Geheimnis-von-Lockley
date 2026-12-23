@@ -1,0 +1,85 @@
+{
+  "group_id": "17c07340-206e-40a5-8d5a-fd5b7f233c0a",
+  "states": [
+    {
+      "character": {
+        "id": "d64332f4-874b-4e34-a91f-764e7da3031d",
+        "name": "Idle",
+        "prompt": "make me a black and red dragon with Horns, Arms and wings who is looking majestic, elegant who is flying ",
+        "size": {
+          "width": 128,
+          "height": 128
+        },
+        "template_id": "custom",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-22T21:59:06.380296+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "idle_stand": {
+            "north": [
+              "Idle/animations/idle_stand/north/frame_000.png",
+              "Idle/animations/idle_stand/north/frame_001.png",
+              "Idle/animations/idle_stand/north/frame_002.png",
+              "Idle/animations/idle_stand/north/frame_003.png",
+              "Idle/animations/idle_stand/north/frame_004.png",
+              "Idle/animations/idle_stand/north/frame_005.png",
+              "Idle/animations/idle_stand/north/frame_006.png",
+              "Idle/animations/idle_stand/north/frame_007.png",
+              "Idle/animations/idle_stand/north/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/idle_stand/south/frame_000.png",
+              "Idle/animations/idle_stand/south/frame_001.png",
+              "Idle/animations/idle_stand/south/frame_002.png",
+              "Idle/animations/idle_stand/south/frame_003.png",
+              "Idle/animations/idle_stand/south/frame_004.png",
+              "Idle/animations/idle_stand/south/frame_005.png",
+              "Idle/animations/idle_stand/south/frame_006.png",
+              "Idle/animations/idle_stand/south/frame_007.png",
+              "Idle/animations/idle_stand/south/frame_008.png"
+            ]
+          },
+          "attack": {
+            "north": [
+              "Idle/animations/attack/north/frame_000.png",
+              "Idle/animations/attack/north/frame_001.png",
+              "Idle/animations/attack/north/frame_002.png",
+              "Idle/animations/attack/north/frame_003.png",
+              "Idle/animations/attack/north/frame_004.png",
+              "Idle/animations/attack/north/frame_005.png",
+              "Idle/animations/attack/north/frame_006.png",
+              "Idle/animations/attack/north/frame_007.png",
+              "Idle/animations/attack/north/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/attack/south/frame_000.png",
+              "Idle/animations/attack/south/frame_001.png",
+              "Idle/animations/attack/south/frame_002.png",
+              "Idle/animations/attack/south/frame_003.png",
+              "Idle/animations/attack/south/frame_004.png",
+              "Idle/animations/attack/south/frame_005.png",
+              "Idle/animations/attack/south/frame_006.png",
+              "Idle/animations/attack/south/frame_007.png",
+              "Idle/animations/attack/south/frame_008.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T01:34:04.246266"
+}

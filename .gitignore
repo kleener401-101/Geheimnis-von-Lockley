@@ -1,0 +1,26 @@
+# Secrets / local config
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Dependencies / build output
+node_modules/
+dist/
+build/
+out/
+*.log
+
+# System / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Interna von Freebuff Desktop
+.freebuff/project-id
+.freebuff/.gitignore

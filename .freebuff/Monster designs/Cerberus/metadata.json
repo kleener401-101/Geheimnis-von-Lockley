@@ -1,0 +1,85 @@
+{
+  "group_id": "3f08f5ea-a4e9-4a60-8a6d-498ca4fd9e3d",
+  "states": [
+    {
+      "character": {
+        "id": "3375956e-2592-43cd-9c1c-9957212ae58d",
+        "name": "Idle",
+        "prompt": "make Cerberus Dog with tow heads a spiked chain around the two necks and fire at his tail ",
+        "size": {
+          "width": 128,
+          "height": 128
+        },
+        "template_id": "dog",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-22T14:50:39.073222+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "idle_animation": {
+            "north": [
+              "Idle/animations/idle_animation/north/frame_000.png",
+              "Idle/animations/idle_animation/north/frame_001.png",
+              "Idle/animations/idle_animation/north/frame_002.png",
+              "Idle/animations/idle_animation/north/frame_003.png",
+              "Idle/animations/idle_animation/north/frame_004.png",
+              "Idle/animations/idle_animation/north/frame_005.png",
+              "Idle/animations/idle_animation/north/frame_006.png",
+              "Idle/animations/idle_animation/north/frame_007.png",
+              "Idle/animations/idle_animation/north/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/idle_animation/south/frame_000.png",
+              "Idle/animations/idle_animation/south/frame_001.png",
+              "Idle/animations/idle_animation/south/frame_002.png",
+              "Idle/animations/idle_animation/south/frame_003.png",
+              "Idle/animations/idle_animation/south/frame_004.png",
+              "Idle/animations/idle_animation/south/frame_005.png",
+              "Idle/animations/idle_animation/south/frame_006.png",
+              "Idle/animations/idle_animation/south/frame_007.png",
+              "Idle/animations/idle_animation/south/frame_008.png"
+            ]
+          },
+          "attacking": {
+            "north": [
+              "Idle/animations/attacking/north/frame_000.png",
+              "Idle/animations/attacking/north/frame_001.png",
+              "Idle/animations/attacking/north/frame_002.png",
+              "Idle/animations/attacking/north/frame_003.png",
+              "Idle/animations/attacking/north/frame_004.png",
+              "Idle/animations/attacking/north/frame_005.png",
+              "Idle/animations/attacking/north/frame_006.png",
+              "Idle/animations/attacking/north/frame_007.png",
+              "Idle/animations/attacking/north/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/attacking/south/frame_000.png",
+              "Idle/animations/attacking/south/frame_001.png",
+              "Idle/animations/attacking/south/frame_002.png",
+              "Idle/animations/attacking/south/frame_003.png",
+              "Idle/animations/attacking/south/frame_004.png",
+              "Idle/animations/attacking/south/frame_005.png",
+              "Idle/animations/attacking/south/frame_006.png",
+              "Idle/animations/attacking/south/frame_007.png",
+              "Idle/animations/attacking/south/frame_008.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-22T15:19:06.529144"
+}

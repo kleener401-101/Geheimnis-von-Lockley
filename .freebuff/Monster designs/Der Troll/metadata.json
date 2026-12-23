@@ -1,0 +1,89 @@
+{
+  "group_id": "05d849bf-7769-48ad-b514-41eeca5c103f",
+  "states": [
+    {
+      "character": {
+        "id": "57dca6a2-7159-4b49-b660-ea289f8360c1",
+        "name": "Idle",
+        "prompt": "A full-body depiction of a hulking troll, standing in a steady side-profile stance. The right side of the body is composed of dense, grey-toned muscular tissue, wielding a massive, heavy iron war hammer with a pitted, weathered texture. The left side of the body is decayed, showing exposed bone, rotting flesh textures, and deep crimson bloodstains pooling around the skeletal protrusions. The character features a fierce, snarling expression with uneven, jagged teeth, rendered with selective black outlines to emphasize the contrast between the sturdy grey muscle and the mangled, decaying anatomy.",
+        "size": {
+          "width": 128,
+          "height": 128
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-23T01:07:31.611872+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "idle_stand": {
+            "south": [
+              "Idle/animations/idle_stand/south/frame_000.png",
+              "Idle/animations/idle_stand/south/frame_001.png",
+              "Idle/animations/idle_stand/south/frame_002.png",
+              "Idle/animations/idle_stand/south/frame_003.png",
+              "Idle/animations/idle_stand/south/frame_004.png",
+              "Idle/animations/idle_stand/south/frame_005.png",
+              "Idle/animations/idle_stand/south/frame_006.png",
+              "Idle/animations/idle_stand/south/frame_007.png",
+              "Idle/animations/idle_stand/south/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/idle_stand/north/frame_000.png",
+              "Idle/animations/idle_stand/north/frame_001.png",
+              "Idle/animations/idle_stand/north/frame_002.png",
+              "Idle/animations/idle_stand/north/frame_003.png",
+              "Idle/animations/idle_stand/north/frame_004.png",
+              "Idle/animations/idle_stand/north/frame_005.png",
+              "Idle/animations/idle_stand/north/frame_006.png",
+              "Idle/animations/idle_stand/north/frame_007.png",
+              "Idle/animations/idle_stand/north/frame_008.png"
+            ]
+          },
+          "attack": {
+            "north": [
+              "Idle/animations/attack/north/frame_000.png",
+              "Idle/animations/attack/north/frame_001.png",
+              "Idle/animations/attack/north/frame_002.png",
+              "Idle/animations/attack/north/frame_003.png",
+              "Idle/animations/attack/north/frame_004.png",
+              "Idle/animations/attack/north/frame_005.png",
+              "Idle/animations/attack/north/frame_006.png",
+              "Idle/animations/attack/north/frame_007.png",
+              "Idle/animations/attack/north/frame_008.png",
+              "Idle/animations/attack/north/frame_009.png",
+              "Idle/animations/attack/north/frame_010.png",
+              "Idle/animations/attack/north/frame_011.png",
+              "Idle/animations/attack/north/frame_012.png"
+            ],
+            "south": [
+              "Idle/animations/attack/south/frame_000.png",
+              "Idle/animations/attack/south/frame_001.png",
+              "Idle/animations/attack/south/frame_002.png",
+              "Idle/animations/attack/south/frame_003.png",
+              "Idle/animations/attack/south/frame_004.png",
+              "Idle/animations/attack/south/frame_005.png",
+              "Idle/animations/attack/south/frame_006.png",
+              "Idle/animations/attack/south/frame_007.png",
+              "Idle/animations/attack/south/frame_008.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T01:33:11.284220"
+}

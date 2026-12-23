@@ -1,0 +1,85 @@
+{
+  "group_id": "88fed6bd-f2ec-4aeb-bc32-47198e84c3d1",
+  "states": [
+    {
+      "character": {
+        "id": "218fc1d5-5cf0-485e-82c3-b70711154a3e",
+        "name": "Idle",
+        "prompt": "A full-body depiction of a trickster clown wearing a cracked, expressionless white porcelain mask with jagged edges. The character is posed in a wide, menacing stance, clad in a tattered, two-toned checkered jester suit with loose, oversized ruffles at the collar and cuffs. Both hands grip serrated knives stained with deep crimson blood, held at the ready. The outfit features intricate button details and frayed fabric textures, rendered with crisp black outlines and a high-contrast palette of muted primary colors and stark white.",
+        "size": {
+          "width": 128,
+          "height": 128
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-23T00:13:13.751245+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "attack": {
+            "south": [
+              "Idle/animations/attack/south/frame_000.png",
+              "Idle/animations/attack/south/frame_001.png",
+              "Idle/animations/attack/south/frame_002.png",
+              "Idle/animations/attack/south/frame_003.png",
+              "Idle/animations/attack/south/frame_004.png",
+              "Idle/animations/attack/south/frame_005.png",
+              "Idle/animations/attack/south/frame_006.png",
+              "Idle/animations/attack/south/frame_007.png",
+              "Idle/animations/attack/south/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/attack/north/frame_000.png",
+              "Idle/animations/attack/north/frame_001.png",
+              "Idle/animations/attack/north/frame_002.png",
+              "Idle/animations/attack/north/frame_003.png",
+              "Idle/animations/attack/north/frame_004.png",
+              "Idle/animations/attack/north/frame_005.png",
+              "Idle/animations/attack/north/frame_006.png",
+              "Idle/animations/attack/north/frame_007.png",
+              "Idle/animations/attack/north/frame_008.png"
+            ]
+          },
+          "idle_stand": {
+            "north": [
+              "Idle/animations/idle_stand/north/frame_000.png",
+              "Idle/animations/idle_stand/north/frame_001.png",
+              "Idle/animations/idle_stand/north/frame_002.png",
+              "Idle/animations/idle_stand/north/frame_003.png",
+              "Idle/animations/idle_stand/north/frame_004.png",
+              "Idle/animations/idle_stand/north/frame_005.png",
+              "Idle/animations/idle_stand/north/frame_006.png",
+              "Idle/animations/idle_stand/north/frame_007.png",
+              "Idle/animations/idle_stand/north/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/idle_stand/south/frame_000.png",
+              "Idle/animations/idle_stand/south/frame_001.png",
+              "Idle/animations/idle_stand/south/frame_002.png",
+              "Idle/animations/idle_stand/south/frame_003.png",
+              "Idle/animations/idle_stand/south/frame_004.png",
+              "Idle/animations/idle_stand/south/frame_005.png",
+              "Idle/animations/idle_stand/south/frame_006.png",
+              "Idle/animations/idle_stand/south/frame_007.png",
+              "Idle/animations/idle_stand/south/frame_008.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T01:33:51.124856"
+}

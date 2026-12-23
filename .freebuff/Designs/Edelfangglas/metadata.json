@@ -1,0 +1,22 @@
+{
+  "group_id": "27caabd4-91f2-49bf-a5df-e9692419f9d1",
+  "objects": [
+    {
+      "id": "97a5cb55-ca8f-4ca3-b41e-05c9e1714059",
+      "name": "base",
+      "prompt": "make A really luxury Bottle with purple liquor in it and Gold ornaments take the Reference picture as the basic form of the item and develop a more luxury version ",
+      "size": {
+        "width": 48,
+        "height": 48
+      },
+      "directions": 1,
+      "view": "low top-down",
+      "rotations": {
+        "unknown": "rotations/Edelfangglas.png"
+      },
+      "animations": {}
+    }
+  ],
+  "export_version": "1.1",
+  "export_date": "2026-12-23T12:13:09.109461"
+}

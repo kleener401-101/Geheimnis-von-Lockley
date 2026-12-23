@@ -1,0 +1,22 @@
+{
+  "group_id": "94469dcf-6acc-4339-90a1-faa79df6ab2c",
+  "objects": [
+    {
+      "id": "21291cd7-028f-4e93-8fe8-7323e9905393",
+      "name": "base",
+      "prompt": "Ein Glas mit dem Man Monster fangen kann das Glas hat eine blau shimmernde Aura",
+      "size": {
+        "width": 48,
+        "height": 48
+      },
+      "directions": 1,
+      "view": "low top-down",
+      "rotations": {
+        "unknown": "rotations/Ein_Glas_mit_dem_Man_Monster_f.png"
+      },
+      "animations": {}
+    }
+  ],
+  "export_version": "1.1",
+  "export_date": "2026-12-22T16:57:09.568768"
+}

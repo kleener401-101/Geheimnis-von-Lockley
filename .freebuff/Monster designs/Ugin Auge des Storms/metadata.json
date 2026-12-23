@@ -1,0 +1,137 @@
+{
+  "group_id": "6ceafb93-2c17-4106-bff4-0cb358bb52e4",
+  "states": [
+    {
+      "character": {
+        "id": "9a59053d-1e64-4f16-b5e8-965ac8c5c1fa",
+        "name": "Idle",
+        "prompt": "create a dragon who looks majestic and elegant hovering in the air with open wings and an Blue Aura around him make him thin but muscular  and holding a Blue lightning in one hand ",
+        "size": {
+          "width": 128,
+          "height": 128
+        },
+        "template_id": "custom",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-22T18:02:44.735044+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "attack": {
+            "south": [
+              "Idle/animations/attack/south/frame_000.png",
+              "Idle/animations/attack/south/frame_001.png",
+              "Idle/animations/attack/south/frame_002.png",
+              "Idle/animations/attack/south/frame_003.png",
+              "Idle/animations/attack/south/frame_004.png",
+              "Idle/animations/attack/south/frame_005.png",
+              "Idle/animations/attack/south/frame_006.png",
+              "Idle/animations/attack/south/frame_007.png",
+              "Idle/animations/attack/south/frame_008.png",
+              "Idle/animations/attack/south/frame_009.png",
+              "Idle/animations/attack/south/frame_010.png",
+              "Idle/animations/attack/south/frame_011.png",
+              "Idle/animations/attack/south/frame_012.png",
+              "Idle/animations/attack/south/frame_013.png",
+              "Idle/animations/attack/south/frame_014.png",
+              "Idle/animations/attack/south/frame_015.png",
+              "Idle/animations/attack/south/frame_016.png",
+              "Idle/animations/attack/south/frame_017.png",
+              "Idle/animations/attack/south/frame_018.png",
+              "Idle/animations/attack/south/frame_019.png",
+              "Idle/animations/attack/south/frame_020.png",
+              "Idle/animations/attack/south/frame_021.png",
+              "Idle/animations/attack/south/frame_022.png",
+              "Idle/animations/attack/south/frame_023.png",
+              "Idle/animations/attack/south/frame_024.png",
+              "Idle/animations/attack/south/frame_025.png",
+              "Idle/animations/attack/south/frame_026.png",
+              "Idle/animations/attack/south/frame_027.png",
+              "Idle/animations/attack/south/frame_028.png"
+            ],
+            "north": [
+              "Idle/animations/attack/north/frame_000.png",
+              "Idle/animations/attack/north/frame_001.png",
+              "Idle/animations/attack/north/frame_002.png",
+              "Idle/animations/attack/north/frame_003.png",
+              "Idle/animations/attack/north/frame_004.png",
+              "Idle/animations/attack/north/frame_005.png",
+              "Idle/animations/attack/north/frame_006.png",
+              "Idle/animations/attack/north/frame_007.png",
+              "Idle/animations/attack/north/frame_008.png",
+              "Idle/animations/attack/north/frame_009.png",
+              "Idle/animations/attack/north/frame_010.png",
+              "Idle/animations/attack/north/frame_011.png",
+              "Idle/animations/attack/north/frame_012.png",
+              "Idle/animations/attack/north/frame_013.png",
+              "Idle/animations/attack/north/frame_014.png",
+              "Idle/animations/attack/north/frame_015.png",
+              "Idle/animations/attack/north/frame_016.png",
+              "Idle/animations/attack/north/frame_017.png",
+              "Idle/animations/attack/north/frame_018.png",
+              "Idle/animations/attack/north/frame_019.png",
+              "Idle/animations/attack/north/frame_020.png",
+              "Idle/animations/attack/north/frame_021.png",
+              "Idle/animations/attack/north/frame_022.png",
+              "Idle/animations/attack/north/frame_023.png",
+              "Idle/animations/attack/north/frame_024.png",
+              "Idle/animations/attack/north/frame_025.png",
+              "Idle/animations/attack/north/frame_026.png",
+              "Idle/animations/attack/north/frame_027.png",
+              "Idle/animations/attack/north/frame_028.png",
+              "Idle/animations/attack/north/frame_029.png",
+              "Idle/animations/attack/north/frame_030.png",
+              "Idle/animations/attack/north/frame_031.png",
+              "Idle/animations/attack/north/frame_032.png",
+              "Idle/animations/attack/north/frame_033.png",
+              "Idle/animations/attack/north/frame_034.png",
+              "Idle/animations/attack/north/frame_035.png",
+              "Idle/animations/attack/north/frame_036.png",
+              "Idle/animations/attack/north/frame_037.png",
+              "Idle/animations/attack/north/frame_038.png",
+              "Idle/animations/attack/north/frame_039.png",
+              "Idle/animations/attack/north/frame_040.png"
+            ]
+          },
+          "idle_stand": {
+            "north": [
+              "Idle/animations/idle_stand/north/frame_000.png",
+              "Idle/animations/idle_stand/north/frame_001.png",
+              "Idle/animations/idle_stand/north/frame_002.png",
+              "Idle/animations/idle_stand/north/frame_003.png",
+              "Idle/animations/idle_stand/north/frame_004.png",
+              "Idle/animations/idle_stand/north/frame_005.png",
+              "Idle/animations/idle_stand/north/frame_006.png",
+              "Idle/animations/idle_stand/north/frame_007.png",
+              "Idle/animations/idle_stand/north/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/idle_stand/south/frame_000.png",
+              "Idle/animations/idle_stand/south/frame_001.png",
+              "Idle/animations/idle_stand/south/frame_002.png",
+              "Idle/animations/idle_stand/south/frame_003.png",
+              "Idle/animations/idle_stand/south/frame_004.png",
+              "Idle/animations/idle_stand/south/frame_005.png",
+              "Idle/animations/idle_stand/south/frame_006.png",
+              "Idle/animations/idle_stand/south/frame_007.png",
+              "Idle/animations/idle_stand/south/frame_008.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-22T18:25:15.924275"
+}

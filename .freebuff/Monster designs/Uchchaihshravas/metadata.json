@@ -1,0 +1,85 @@
+{
+  "group_id": "ed04f291-023e-45ac-93fe-ea6301668bea",
+  "states": [
+    {
+      "character": {
+        "id": "fd7bbfa6-14ee-46ca-b069-47e1f3ffef42",
+        "name": "Idle",
+        "prompt": "a seven headed white horse with blood in her hair",
+        "size": {
+          "width": 128,
+          "height": 128
+        },
+        "template_id": "horse",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-22T15:37:37.488911+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "attack": {
+            "south": [
+              "Idle/animations/attack/south/frame_000.png",
+              "Idle/animations/attack/south/frame_001.png",
+              "Idle/animations/attack/south/frame_002.png",
+              "Idle/animations/attack/south/frame_003.png",
+              "Idle/animations/attack/south/frame_004.png",
+              "Idle/animations/attack/south/frame_005.png",
+              "Idle/animations/attack/south/frame_006.png",
+              "Idle/animations/attack/south/frame_007.png",
+              "Idle/animations/attack/south/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/attack/north/frame_000.png",
+              "Idle/animations/attack/north/frame_001.png",
+              "Idle/animations/attack/north/frame_002.png",
+              "Idle/animations/attack/north/frame_003.png",
+              "Idle/animations/attack/north/frame_004.png",
+              "Idle/animations/attack/north/frame_005.png",
+              "Idle/animations/attack/north/frame_006.png",
+              "Idle/animations/attack/north/frame_007.png",
+              "Idle/animations/attack/north/frame_008.png"
+            ]
+          },
+          "The_central_head_and_all_surrounding_heads_bob_rhy": {
+            "north": [
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/north/frame_000.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/north/frame_001.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/north/frame_002.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/north/frame_003.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/north/frame_004.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/north/frame_005.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/north/frame_006.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/north/frame_007.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/north/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/south/frame_000.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/south/frame_001.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/south/frame_002.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/south/frame_003.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/south/frame_004.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/south/frame_005.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/south/frame_006.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/south/frame_007.png",
+              "Idle/animations/The_central_head_and_all_surrounding_heads_bob_rhy/south/frame_008.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-22T15:52:21.878076"
+}

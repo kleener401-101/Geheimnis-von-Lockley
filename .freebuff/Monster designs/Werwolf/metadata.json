@@ -1,0 +1,85 @@
+{
+  "group_id": "a17d1da6-bce7-4bee-a4c8-66a8f85b6028",
+  "states": [
+    {
+      "character": {
+        "id": "9ae668f1-8ce6-4f56-af44-d27c79a8d1e2",
+        "name": "Idle",
+        "prompt": "A muscular werewolf standing in a powerful side profile, fur matted and coarse with deep charcoal and umber tones. The creature features a snarling expression with an open, gaping mouth revealing sharp, serrated fangs and streaks of crimson blood. The anatomy is emphasized with dense muscle definition, visible clawed hands held in a tense, ready-to-pounce posture, and tattered remnants of shredded cloth clinging to the waist. The composition utilizes crisp, defined edges to highlight the jagged silhouette and predatory intensity.",
+        "size": {
+          "width": 128,
+          "height": 128
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-22T14:41:55.074196+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "idle_stand": {
+            "south": [
+              "Idle/animations/idle_stand/south/frame_000.png",
+              "Idle/animations/idle_stand/south/frame_001.png",
+              "Idle/animations/idle_stand/south/frame_002.png",
+              "Idle/animations/idle_stand/south/frame_003.png",
+              "Idle/animations/idle_stand/south/frame_004.png",
+              "Idle/animations/idle_stand/south/frame_005.png",
+              "Idle/animations/idle_stand/south/frame_006.png",
+              "Idle/animations/idle_stand/south/frame_007.png",
+              "Idle/animations/idle_stand/south/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/idle_stand/north/frame_000.png",
+              "Idle/animations/idle_stand/north/frame_001.png",
+              "Idle/animations/idle_stand/north/frame_002.png",
+              "Idle/animations/idle_stand/north/frame_003.png",
+              "Idle/animations/idle_stand/north/frame_004.png",
+              "Idle/animations/idle_stand/north/frame_005.png",
+              "Idle/animations/idle_stand/north/frame_006.png",
+              "Idle/animations/idle_stand/north/frame_007.png",
+              "Idle/animations/idle_stand/north/frame_008.png"
+            ]
+          },
+          "Attacking": {
+            "north": [
+              "Idle/animations/Attacking/north/frame_000.png",
+              "Idle/animations/Attacking/north/frame_001.png",
+              "Idle/animations/Attacking/north/frame_002.png",
+              "Idle/animations/Attacking/north/frame_003.png",
+              "Idle/animations/Attacking/north/frame_004.png",
+              "Idle/animations/Attacking/north/frame_005.png",
+              "Idle/animations/Attacking/north/frame_006.png",
+              "Idle/animations/Attacking/north/frame_007.png",
+              "Idle/animations/Attacking/north/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/Attacking/south/frame_000.png",
+              "Idle/animations/Attacking/south/frame_001.png",
+              "Idle/animations/Attacking/south/frame_002.png",
+              "Idle/animations/Attacking/south/frame_003.png",
+              "Idle/animations/Attacking/south/frame_004.png",
+              "Idle/animations/Attacking/south/frame_005.png",
+              "Idle/animations/Attacking/south/frame_006.png",
+              "Idle/animations/Attacking/south/frame_007.png",
+              "Idle/animations/Attacking/south/frame_008.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-22T15:29:25.285026"
+}

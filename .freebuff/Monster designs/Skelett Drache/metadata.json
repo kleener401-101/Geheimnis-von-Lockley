@@ -1,0 +1,85 @@
+{
+  "group_id": "a865b758-be6f-405e-bbc1-2bada0b40b9e",
+  "states": [
+    {
+      "character": {
+        "id": "2611046f-4f80-4ab4-bc12-dbe4580f6358",
+        "name": "flying",
+        "prompt": "A skeletal Chinese dragon with exposed rib bones and patches of rotting mossy scales, wispy tattered whiskers, dynamic spiral coil pose, side view.",
+        "size": {
+          "width": 128,
+          "height": 128
+        },
+        "template_id": "custom",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-22T14:20:22.238422+00:00"
+      },
+      "folder": "flying",
+      "frames": {
+        "rotations": {
+          "south": "flying/rotations/south.png",
+          "south-east": "flying/rotations/south-east.png",
+          "east": "flying/rotations/east.png",
+          "north-east": "flying/rotations/north-east.png",
+          "north": "flying/rotations/north.png",
+          "north-west": "flying/rotations/north-west.png",
+          "west": "flying/rotations/west.png",
+          "south-west": "flying/rotations/south-west.png"
+        },
+        "animations": {
+          "attacking": {
+            "south": [
+              "flying/animations/attacking/south/frame_000.png",
+              "flying/animations/attacking/south/frame_001.png",
+              "flying/animations/attacking/south/frame_002.png",
+              "flying/animations/attacking/south/frame_003.png",
+              "flying/animations/attacking/south/frame_004.png",
+              "flying/animations/attacking/south/frame_005.png",
+              "flying/animations/attacking/south/frame_006.png",
+              "flying/animations/attacking/south/frame_007.png",
+              "flying/animations/attacking/south/frame_008.png"
+            ],
+            "north": [
+              "flying/animations/attacking/north/frame_000.png",
+              "flying/animations/attacking/north/frame_001.png",
+              "flying/animations/attacking/north/frame_002.png",
+              "flying/animations/attacking/north/frame_003.png",
+              "flying/animations/attacking/north/frame_004.png",
+              "flying/animations/attacking/north/frame_005.png",
+              "flying/animations/attacking/north/frame_006.png",
+              "flying/animations/attacking/north/frame_007.png",
+              "flying/animations/attacking/north/frame_008.png"
+            ]
+          },
+          "idle_stand": {
+            "north": [
+              "flying/animations/idle_stand/north/frame_000.png",
+              "flying/animations/idle_stand/north/frame_001.png",
+              "flying/animations/idle_stand/north/frame_002.png",
+              "flying/animations/idle_stand/north/frame_003.png",
+              "flying/animations/idle_stand/north/frame_004.png",
+              "flying/animations/idle_stand/north/frame_005.png",
+              "flying/animations/idle_stand/north/frame_006.png",
+              "flying/animations/idle_stand/north/frame_007.png",
+              "flying/animations/idle_stand/north/frame_008.png"
+            ],
+            "south": [
+              "flying/animations/idle_stand/south/frame_000.png",
+              "flying/animations/idle_stand/south/frame_001.png",
+              "flying/animations/idle_stand/south/frame_002.png",
+              "flying/animations/idle_stand/south/frame_003.png",
+              "flying/animations/idle_stand/south/frame_004.png",
+              "flying/animations/idle_stand/south/frame_005.png",
+              "flying/animations/idle_stand/south/frame_006.png",
+              "flying/animations/idle_stand/south/frame_007.png",
+              "flying/animations/idle_stand/south/frame_008.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-22T15:30:09.841400"
+}
