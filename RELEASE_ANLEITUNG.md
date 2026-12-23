@@ -2,6 +2,19 @@
 
 Diese Anleitung beschreibt, wie eine neue Version von „Geheimnis von Lockley“ entsteht und wie die fertigen Dateien (Windows-EXE und Android-APK) automatisch an ein GitHub Release gehängt werden. Aktuell: **Beta 0.5**, Tag `v0.5.0`, Release als Vorabversion (pre-release).
 
+## Kurzer Ablauf: Buffy (Freebuff) macht das Release
+
+Wenn du zu Buffy sagst „Version 0.5.1 ist fertig“ (oder eine andere neue Version), erledigt Buffy alles im Terminal:
+
+1. Version in `package.json` erhöhen (z. B. `"version": "0.5.1"`, bei einer Beta mit `"versionLabel": "Beta"`).
+2. `npm run build:web` ausführen (schreibt Version, `sw.js`, `dist-web/` und Android-`versionName`/`versionCode`).
+3. Tests ausführen (`check-version.mjs`, YAML-Prüfung des Workflows, Electron-Rauchtest).
+4. Auf `main` committen.
+5. Tag setzen (`git tag v0.5.1`) und `main` sowie den Tag pushen (`git push origin main` und `git push origin v0.5.1`).
+6. Der GitHub-Workflow startet automatisch, baut EXE und APK und legt das Release `v0.5.1` als Vorabversion (pre-release) an.
+
+Dann ist kein Klick im Browser mehr nötig. Voraussetzung ist nur, dass die GitHub-Anmeldung für den Git Credential Manager einmalig eingerichtet ist (siehe „Hinweis Git-Anmeldung“ unten). Die Anmeldung von GitHub Desktop wird dafür nicht automatisch genutzt, weil GitHub Desktop eigene Zugangsdaten speichert.
+
 ## Was passiert automatisch?
 
 Im Repo liegt der Workflow `.github/workflows/release.yml`. Er startet auf drei Wegen:
@@ -93,7 +106,7 @@ Oder das Release auf GitHub löschen (der Tag bleibt dabei erhalten) und mit dem
 
 - **Für das Hochladen:** nur Git bzw. GitHub Desktop mit Anmeldung. Für das Anlegen des Releases reicht der Browser.
 - **Für lokales Bauen:** Node.js 20 oder neuer (`npm install` einmalig). Android-APK lokal bauen braucht zusätzlich Android Studio (Android SDK 37, Build-Tools 36/37) und Java 21; ohne das übernimmt GitHub Actions den APK-Bau.
-- **Hinweis Git-Anmeldung:** Das Terminal-Git nutzt den Windows-Anmeldespeicher (Git Credential Manager). Ist dort kein GitHub-Konto hinterlegt, schlägt `git push` mit „could not read Username“ fehl. Dann entweder einmal `git push` im Terminal ausführen und im Browser-Fenster anmelden, oder GitHub Desktop zum Pushen nutzen.
+- **Hinweis Git-Anmeldung:** Das Terminal-Git nutzt den Windows-Anmeldespeicher über den Git Credential Manager (GCM). Ist dort kein GitHub-Konto hinterlegt, schlägt `git push` mit „could not read Username“ fehl. Einmalig einrichten: `git-credential-manager github login --browser` ausführen und die Anmeldung im Browser bestätigen (oder einmal `git push` ausführen und im Browser-Fenster bestätigen). Danach findet das Terminal die Zugangsdaten selbst und pusht ohne Nachfrage. Die Anmeldung von GitHub Desktop reicht dafür nicht, weil GitHub Desktop die Zugangsdaten unter einem eigenen Eintrag speichert.
 
 ## Lokal bauen und testen (optional)
 
