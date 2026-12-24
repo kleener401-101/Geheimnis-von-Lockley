@@ -301,7 +301,7 @@
   // Evolutionsbaum: Starter links. Nur der Glut-Weg ist spielbar; die drei anderen Wege sind Platzhalter („Coming soon“).
   NB.Data.EVOLUTION = {
     starter: 'drache',
-    unlockLevels: [10, 20, 30],
+    unlockLevels: [10, 30, 60],
     branches: [
       { id: 'glut', name: 'Glut', desc: 'Weg des Feuers', species: ['starter2', 'rotdrache', 'tiamat'] },
       { id: 'nordlicht', name: 'Nordlicht', desc: 'Weg des Lichts', coming: true, species: [] },
@@ -481,57 +481,66 @@
     wiesen: { id: 'wiesen', name: 'Wiesen von Ravenshollow', biome: 'wiese', levels: [2, 4], encounters: [
       { species: 'eule', weight: 36 }, { species: 'ninetails', weight: 32 }, { species: 'giftspinne', weight: 14 }, { species: 'waldbaer', weight: 8 }, { species: 'sirfluffy', weight: 10 }
     ] },
-    wald: { id: 'wald', name: 'Flüsterwald', biome: 'wald', levels: [4, 6], encounters: [
+    wald: { id: 'wald', name: 'Flüsterwald', biome: 'wald', levels: [9, 12], encounters: [
       { species: 'eule', weight: 20 }, { species: 'ninetails', weight: 14 }, { species: 'giftspinne', weight: 20 },
       { species: 'werwolf', weight: 20 }, { species: 'waldbaer', weight: 14 }, { species: 'sirfluffy', weight: 8 }, { species: 'ghostofnature', weight: 8 }, { species: 'jester', weight: 4 }
     ] },
-    moor: { id: 'moor', name: 'Irrlicht-Moor', biome: 'moor', levels: [5, 8], encounters: [
+    moor: { id: 'moor', name: 'Irrlicht-Moor', biome: 'moor', levels: [48, 51], encounters: [
       { species: 'giftspinne', weight: 20 }, { species: 'werwolf', weight: 20 }, { species: 'reaper', weight: 20 },
       { species: 'eule', weight: 10 }, { species: 'ninetails', weight: 8 }, { species: 'skelettdrache', weight: 10 }, { species: 'ghostofnature', weight: 8 }, { species: 'koenigin', weight: 4 }
     ] },
-    schnee: { id: 'schnee', name: 'Frostgrat', biome: 'schnee', levels: [6, 9], encounters: [
+    schnee: { id: 'schnee', name: 'Frostgrat', biome: 'schnee', levels: [57, 60], encounters: [
       { species: 'werwolf', weight: 26 }, { species: 'reaper', weight: 22 }, { species: 'skelettdrache', weight: 20 },
       { species: 'eule', weight: 14 }, { species: 'waldbaer', weight: 10 }, { species: 'uchchaihshravas', weight: 6 }, { species: 'troll', weight: 8 }
     ] },
-    grat: { id: 'grat', name: 'Greyfell-Pässe', biome: 'grat', levels: [8, 10], encounters: [
+    grat: { id: 'grat', name: 'Greyfell-Pässe', biome: 'grat', levels: [57, 60], encounters: [
       { species: 'skelettdrache', weight: 22 }, { species: 'odin', weight: 20 }, { species: 'reaper', weight: 16 },
       { species: 'archangel', weight: 14 }, { species: 'zerberus', weight: 14 }, { species: 'uchchaihshravas', weight: 10 }, { species: 'troll', weight: 8 }, { species: 'kinglessknight', weight: 6 }
     ] },
-    kueste: { id: 'kueste', name: 'Salzige Küste', biome: 'kueste', levels: [3, 5], encounters: [
+    kueste: { id: 'kueste', name: 'Salzige Küste', biome: 'kueste', levels: [39, 42], encounters: [
       { species: 'eule', weight: 30 }, { species: 'sirfluffy', weight: 28 }, { species: 'ninetails', weight: 22 }, { species: 'giftspinne', weight: 14 }, { species: 'seeschlange', weight: 8 }, { species: 'werwolf', weight: 6 }
     ] },
-    heide: { id: 'heide', name: 'Heideflur', biome: 'heide', levels: [4, 7], encounters: [
+    heide: { id: 'heide', name: 'Heideflur', biome: 'heide', levels: [31, 34], encounters: [
       { species: 'sirfluffy', weight: 24 }, { species: 'ninetails', weight: 20 }, { species: 'eule', weight: 18 },
       { species: 'troll', weight: 16 }, { species: 'waldbaer', weight: 12 }, { species: 'werwolf', weight: 10 }
     ] },
-    asche: { id: 'asche', name: 'Aschegrund', biome: 'asche', levels: [7, 10], encounters: [
+    asche: { id: 'asche', name: 'Aschegrund', biome: 'asche', levels: [23, 26], encounters: [
       { species: 'chimare', weight: 26 }, { species: 'werwolf', weight: 18 }, { species: 'troll', weight: 16 }, { species: 'zerberus', weight: 14 },
       { species: 'reaper', weight: 12 }, { species: 'skelettdrache', weight: 8 }, { species: 'kinglessknight', weight: 6 }
     ] },
-    pilz: { id: 'pilz', name: 'Pilzwald', biome: 'pilz', levels: [5, 8], encounters: [
+    pilz: { id: 'pilz', name: 'Pilzwald', biome: 'pilz', levels: [16, 19], encounters: [
       { species: 'ghostofnature', weight: 26 }, { species: 'jester', weight: 20 }, { species: 'giftspinne', weight: 18 },
       { species: 'eule', weight: 14 }, { species: 'waldbaer', weight: 12 }, { species: 'reaper', weight: 6 }, { species: 'sirfluffy', weight: 4 }
     ] },
-    riss: { id: 'riss', name: 'Dach von Schloss Duskcrown', biome: 'schloss', levels: [11, 14], encounters: [
+    riss: { id: 'riss', name: 'Dach von Schloss Duskcrown', biome: 'schloss', levels: [80, 80], encounters: [
       { species: 'skelettdrache', weight: 22 }, { species: 'chimare', weight: 20 }, { species: 'koenigin', weight: 16 },
       { species: 'archangel', weight: 14 }, { species: 'odin', weight: 12 }, { species: 'kinglessknight', weight: 16 }
     ] },
-    schloss_eg: { id: 'schloss_eg', name: 'Schloss Duskcrown · Eingangshalle', biome: 'schloss', levels: [9, 11], encounters: [
+    schloss_eg: { id: 'schloss_eg', name: 'Schloss Duskcrown · Eingangshalle', biome: 'schloss', levels: [64, 67], encounters: [
       { species: 'eule', weight: 18 }, { species: 'sirfluffy', weight: 18 }, { species: 'giftspinne', weight: 16 }, { species: 'ghostofnature', weight: 16 },
       { species: 'reaper', weight: 14 }, { species: 'vampir', weight: 10 }, { species: 'koenigin', weight: 8 }
     ] },
-    schloss_og1: { id: 'schloss_og1', name: 'Schloss Duskcrown · Ahnengalerie', biome: 'schloss', levels: [10, 12], encounters: [
+    schloss_og1: { id: 'schloss_og1', name: 'Schloss Duskcrown · Ahnengalerie', biome: 'schloss', levels: [69, 72], encounters: [
       { species: 'jester', weight: 18 }, { species: 'ghostofnature', weight: 16 }, { species: 'vampir', weight: 18 }, { species: 'kinglessknight', weight: 16 },
       { species: 'werwolf', weight: 12 }, { species: 'reaper', weight: 12 }, { species: 'koenigin', weight: 8 }
     ] },
-    schloss_og2: { id: 'schloss_og2', name: 'Schloss Duskcrown · Thronsaal', biome: 'schloss', levels: [11, 13], encounters: [
+    schloss_og2: { id: 'schloss_og2', name: 'Schloss Duskcrown · Thronsaal', biome: 'schloss', levels: [74, 77], encounters: [
       { species: 'kinglessknight', weight: 24 }, { species: 'koenigin', weight: 18 }, { species: 'vampir', weight: 18 }, { species: 'troll', weight: 12 },
       { species: 'chimare', weight: 12 }, { species: 'jester', weight: 8 }, { species: 'reaper', weight: 8 }
     ] },
-    schloss_dach: { id: 'schloss_dach', name: 'Schloss Duskcrown · Dach', biome: 'schloss', levels: [11, 14], encounters: [
+    schloss_dach: { id: 'schloss_dach', name: 'Schloss Duskcrown · Dach', biome: 'schloss', levels: [80, 80], encounters: [
       { species: 'skelettdrache', weight: 22 }, { species: 'chimare', weight: 20 }, { species: 'koenigin', weight: 18 }, { species: 'archangel', weight: 14 },
       { species: 'odin', weight: 12 }, { species: 'kinglessknight', weight: 14 }
     ] }
+  };
+
+  // Level der wilden Monster je Karten-Gebiet in Spielfortschritts-Reihenfolge:
+  // erstes Gebiet Level 2–4, dann gleichmäßig über 8 Städte und 8 Routen bis Greyfell, danach die 4 Schloss-Etagen bis Level 80 auf dem Dach.
+  NB.Data.AREA_LEVELS = {
+    nebelhain: [2, 4], r1: [4, 8], kiefernklamm: [9, 12], r3: [13, 15], toadwick: [16, 19], r8: [20, 22],
+    ashford: [23, 26], r7: [27, 30], thornbury: [31, 34], r6: [35, 38], blackwater: [39, 42], r5: [43, 45],
+    r2: [46, 47], moorfurt: [48, 51], r4: [52, 56], graugrat: [57, 60],
+    schloss: [64, 67], schloss_1: [69, 72], schloss_2: [74, 77], schloss_dach: [80, 80]
   };
 
   // Ortsdaten: ox/oy = Lage des Orts auf der eigenen Stadtkarte (34x26), spawn = Startpunkt auf dieser Karte.
@@ -611,12 +620,12 @@
   npc('kind_tobi', { name: 'Tobi', role: 'lore', town: 'blackwater', spot: 'lore2', look: 'kid', facing: 'left',
     lines: ['Sir Fluffy hat mein Fischbrötchen geklaut! Aber er schnurrt dabei so schön, dass ich nicht böse sein kann.', 'Im Schiffswrack am Strand wohnen Monster. Meine Mama sagt, ich soll da nicht spielen. Also spiele ich nur ein kleines bisschen da.'] });
   trainer('matrosin_rieke', { name: 'Matrosin Rieke', town: 'blackwater', spot: 'trainer1', look: 'traveler', facing: 'right',
-    team: [{ species: 'sirfluffy', level: 10 }, { species: 'ninetails', level: 10 }], rewardGold: 220,
+    team: [{ species: 'sirfluffy', level: 41 }, { species: 'ninetails', level: 41 }], rewardGold: 220,
     pre: ['An Land bin ich erst zufrieden, wenn ich einen guten Kampf gesehen habe. Zeig mir deine Bestien!'],
     win: ['Donnerwetter! Du segelst ja wie ein alter Kapitän.'], lose: ['Von wegen Landratte! Übe weiter, dann klappt es.'],
     after: ['Der Leuchtturm ist mein Zuhause. Wenn du nach Norden willst, nimm die Heather Rise.'] });
   trainer('fischer_odo', { name: 'Fischer Odo', town: 'blackwater', spot: 'trainer2', look: 'fisher', facing: 'up',
-    team: [{ species: 'werwolf', level: 11 }, { species: 'sirfluffy', level: 11 }], rewardGold: 240,
+    team: [{ species: 'werwolf', level: 41 }, { species: 'sirfluffy', level: 42 }], rewardGold: 240,
     pre: ['Meine Netze sind heute leer, aber meine Monster sind hungrig. Kämpf mit mir!'],
     win: ['Respekt. Du hast mehr Zug als mein alter Kahn.'], lose: ['Zurück ins Wasser mit dir. Komm wieder, wenn du kräftiger bist.'],
     after: ['Nach Osten führt die Blackwater Road direkt nach Ravenshollow.'] });
@@ -631,12 +640,12 @@
   npc('wanderprediger_colin', { name: 'Wanderprediger Colin', role: 'lore', town: 'thornbury', spot: 'lore2', look: 'traveler', facing: 'left',
     lines: ['Im Norden wird die Heide schwarz wie Kohle. Dort liegt Ashford, die Stadt der Schmiede.', 'Und noch weiter oben, zwischen den Riesenpilzen von Toadwick, soll ein Drache aus Sternenstaub schweben. Die Leute dort nennen ihn nur den Leuchtenden.'] });
   trainer('schaefer_fen', { name: 'Schäfer Fen', town: 'thornbury', spot: 'trainer1', look: 'farmer', facing: 'right',
-    team: [{ species: 'waldbaer', level: 10 }, { species: 'sirfluffy', level: 10 }], rewardGold: 220,
+    team: [{ species: 'waldbaer', level: 33 }, { species: 'sirfluffy', level: 33 }], rewardGold: 220,
     pre: ['Mein Hirtenhund ist heute ein Wald Bär. Komisch, oder? Kämpf trotzdem mit mir!'],
     win: ['Gut gemacht. Die Schafe haben applaudiert. Ich glaube.'], lose: ['Der Wind stand gegen dich. Noch einmal!'],
     after: ['Nördlich liegt der Cinder Trail nach Ashford. Nimm warme Kleidung mit, oder ein Feuer-Monster.'] });
   trainer('heidewaechterin_tamsin', { name: 'Heidewächterin Tamsin', town: 'thornbury', spot: 'trainer2', look: 'scout', facing: 'up',
-    team: [{ species: 'troll', level: 11 }, { species: 'ninetails', level: 10 }], rewardGold: 240,
+    team: [{ species: 'troll', level: 33 }, { species: 'ninetails', level: 34 }], rewardGold: 240,
     pre: ['Auf der Heide zählt Ausdauer. Wer zuerst keucht, verliert. Also: Kämpfen!'],
     win: ['Nicht schlecht. Du hältst länger durch als der Troll.'], lose: ['Keuch! Du warst zu schnell außer Atem. Noch einmal von vorn.'],
     after: ['Südlich von hier liegt Heather Rise nach Blackwater.'] });
@@ -651,12 +660,12 @@
   npc('kohlenbrenner_jost', { name: 'Kohlenbrenner Jost', role: 'lore', town: 'ashford', spot: 'lore2', look: 'farmer', facing: 'left',
     lines: ['Die Kohlenmeiler brennen Tag und Nacht. Früher kam niemand hierher, heute kommen Monster aus dem Aschegrund.', 'Ein leerer Harnisch läuft nachts durch die Schlacke. Die Wachen nennen ihn den König ohne Krone.'] });
   trainer('schmiedin_brun', { name: 'Schmiedin Brun', town: 'ashford', spot: 'trainer1', look: 'guardian_ice', facing: 'right',
-    team: [{ species: 'zerberus', level: 12 }, { species: 'chimare', level: 12 }], rewardGold: 300,
+    team: [{ species: 'zerberus', level: 25 }, { species: 'chimare', level: 25 }], rewardGold: 300,
     pre: ['Mein Amboss glüht, und meine Monster auch. Zeig mir, ob dein Begleiter hart genug ist!'],
     win: ['Prächtig! Du bist härter als mein bester Stahl.'], lose: ['Der Stahl war härter. Ruh dich an der Quelle aus und komm wieder.'],
     after: ['Im Norden führt der Sporeway nach Toadwick. Zwischen den Pilzen leuchtet es manchmal wie Sternenstaub.'] });
   trainer('kesselschmied_torben', { name: 'Kesselschmied Torben', town: 'ashford', spot: 'trainer2', look: 'mountaineer', facing: 'up',
-    team: [{ species: 'kinglessknight', level: 12 }, { species: 'troll', level: 12 }], rewardGold: 320,
+    team: [{ species: 'kinglessknight', level: 25 }, { species: 'troll', level: 26 }], rewardGold: 320,
     pre: ['Ein leerer Harnisch folgt mir, seit ich ihn im Schlackenfeld gefunden habe. Er kämpft für mich – und heute für meine Ehre!'],
     win: ['Der Harnisch neigt sein Haupt vor dir. Das tut er nur bei wahren Meistern.'], lose: ['Zurück an den Blasebalg! Komm wieder, wenn dein Begleiter stärker ist.'],
     after: ['Südlich liegt der Cinder Trail nach Thornbury.'] });
@@ -671,12 +680,12 @@
   npc('kind_pippa', { name: 'Pippa', role: 'lore', town: 'toadwick', spot: 'lore2', look: 'kid', facing: 'left',
     lines: ['Wenn ich ganz still bin, höre ich die Pilze flüstern. Sie sagen, ein bunter Drache schläft über dem Meer.', 'Der Jester hat mich einmal angelacht. Er war gruselig, aber irgendwie auch traurig.'] });
   trainer('pilzwaechterin_juna', { name: 'Pilzwächterin Juna', town: 'toadwick', spot: 'trainer1', look: 'scout', facing: 'right',
-    team: [{ species: 'ghostofnature', level: 10 }, { species: 'giftspinne', level: 10 }], rewardGold: 240,
+    team: [{ species: 'ghostofnature', level: 18 }, { species: 'giftspinne', level: 18 }], rewardGold: 240,
     pre: ['Die Pilze sind meine Freunde. Wenn du sie nicht respektierst, spüren das meine Monster!'],
     win: ['Gut gekämpft. Die Pilze werden dein Lob singen.'], lose: ['Nicht so laut, sonst wachen die Pilze auf! Komm stärker wieder.'],
     after: ['Im Süden liegt der Sporeway nach Ashford.'] });
   trainer('sammler_balthasar', { name: 'Sammler Balthasar', town: 'toadwick', spot: 'trainer2', look: 'traveler', facing: 'up',
-    team: [{ species: 'jester', level: 10 }, { species: 'waldbaer', level: 10 }], rewardGold: 260,
+    team: [{ species: 'jester', level: 18 }, { species: 'waldbaer', level: 19 }], rewardGold: 260,
     pre: ['Ich sammle seltene Pilze und noch seltenere Kämpfe. Also los, zeig mir deinen!'],
     win: ['Was für ein Glanz in den Augen deiner Monster! Das kommt in meine Sammlung.'], lose: ['Der Jester lacht zuletzt. Noch einmal!'],
     after: ['Hinter dem Hain im Norden liegt der Leuchtende Hain. Dort funkelt es wie Sternenstaub.'] });
@@ -686,56 +695,56 @@
   }
 
   trainer('trainer_fynn', { name: 'Junge Fynn', town: 'nebelhain', spot: 'trainer1', look: 'kid', facing: 'right',
-    team: [{ species: 'eule', level: 4 }, { species: 'ninetails', level: 4 }], rewardGold: 90,
+    team: [{ species: 'eule', level: 3 }, { species: 'ninetails', level: 3 }], rewardGold: 90,
     pre: ['He! Du hast auch so ein seltsames Monster! Dann kämpfen wir!', 'Wer verliert, muss dem anderen ein Geheimnis verraten.'],
     win: ['Wow, du bist stark! Mein Geheimnis: Ich habe Angst vor der Dunkelheit. Aber das bleibt unter uns!'],
     lose: ['Haha! Ich habe gewonnen! Jetzt verrate mir dein Geheimnis – nein, egal, das Kämpfen war der Spaß!'],
     after: ['Wenn ich groß bin, werde ich auch so ein Nebelband-Hüter wie du!'] });
 
   trainer('trainer_heda', { name: 'Wanderin Heda', town: 'nebelhain', spot: 'trainer2', look: 'traveler', facing: 'up',
-    team: [{ species: 'giftspinne', level: 5 }, { species: 'eule', level: 5 }], rewardGold: 110,
+    team: [{ species: 'giftspinne', level: 4 }, { species: 'eule', level: 5 }], rewardGold: 110,
     pre: ['Ich bin durch Welten gewandert, lange bevor die Risse offen waren. Zeig mir, was du auf deiner Reise gelernt hast.'],
     win: ['Gut gekämpft. Deine Monster vertrauen dir. Behalte dieses Vertrauen, egal wie dunkel der Weg wird.'],
     lose: ['Noch zu grün. Übe weiter, dann klappt es beim nächsten Mal.'],
     after: ['Ein Wanderer braucht nicht viel. Nur ein Ziel, ein Paar Stiefel und ein Monster, das an ihn glaubt.'] });
 
   trainer('trainer_lina', { name: 'Waldläuferin Lina', town: 'kiefernklamm', spot: 'trainer1', look: 'scout', facing: 'right',
-    team: [{ species: 'werwolf', level: 6 }, { species: 'eule', level: 6 }], rewardGold: 150,
+    team: [{ species: 'werwolf', level: 11 }, { species: 'eule', level: 12 }], rewardGold: 150,
     pre: ['Der Wald ist voller Schatten, die plötzlich Zähne haben. Lass sehen, ob deine Augen im Dunkeln scharf sind!'],
     win: ['Nicht schlecht! Selbst mein Werwolf hat Respekt.'],
     lose: ['Der Wald hat gewonnen. Aber er vergisst gute Kämpfer nicht.'],
           after: ['Das Osttor von Ravenshollow bleibt zu, bis du den Waldrissplitter hast. Nimm stattdessen den Glowcap Pass hinter der Abtei: Toadwick, Ashford, Thornbury, Blackwater – und dann durch Ravenshollow nach Mireford.'] });
 
   trainer('trainer_pipo', { name: 'Pilzsammler Pipo', town: 'kiefernklamm', spot: 'trainer2', look: 'herbalist', facing: 'up',
-    team: [{ species: 'giftspinne', level: 6 }, { species: 'waldbaer', level: 6 }], rewardGold: 160,
+    team: [{ species: 'giftspinne', level: 12 }, { species: 'waldbaer', level: 12 }], rewardGold: 160,
     pre: ['Vorsicht, meine Pilze sind giftig! Und meine Monster auch! Fast jedenfalls. Kämpfen wir!'],
     win: ['Aua! Meine Pilze tun mir leid. Nimm dir einen Korb voll Vertrauen mit.'],
     lose: ['Siehst du? Giftpilze sind stärker als Abenteurer!'],
     after: ['Der Wald Bär ist wählerisch. Er zieht seine Kraft nur aus dem dicksten Moos.'] });
 
   trainer('trainer_svea', { name: 'Netzlegerin Svea', town: 'moorfurt', spot: 'trainer1', look: 'fisher', facing: 'right',
-    team: [{ species: 'werwolf', level: 12 }, { species: 'giftspinne', level: 12 }], rewardGold: 250,
+    team: [{ species: 'werwolf', level: 50 }, { species: 'giftspinne', level: 50 }], rewardGold: 250,
     pre: ['Meine Netze ziehen jeden Tag neue Wesen aus dem Wasser. Die meisten beißen zurück. Zeig mir, ob du besser fischst!'],
     win: ['Respekt! Du bist glatt durch meine Netze geschlüpft.'],
     lose: ['Pech gehabt. Im Moor gewinnt man selten beim ersten Zug.'],
     after: ['Einen Skelettdrachen habe ich neulich gesehen. Er glitt nach Norden, Richtung Gipfel.'] });
 
   trainer('trainer_bodo', { name: 'Fährmann Bodo', town: 'moorfurt', spot: 'trainer2', look: 'traveler', facing: 'up',
-    team: [{ species: 'waldbaer', level: 12 }, { species: 'reaper', level: 12 }], rewardGold: 270,
+    team: [{ species: 'waldbaer', level: 50 }, { species: 'reaper', level: 51 }], rewardGold: 270,
     pre: ['Ich setze seit dreißig Jahren über das Moor. Jeder, der mitfährt, muss sich erst beweisen!'],
     win: ['Gut gekämpft! Die Überfahrt geht aufs Haus – wenn es hier denn ein Haus gäbe.'],
     lose: ['Zurück ans Ufer mit dir. Komm wieder, wenn dein Ruder fester ist.'],
     after: ['Hinter dem Moor steigt der Weg nach Greyfell hinauf. Es wird kälter, je höher du kommst.'] });
 
   trainer('trainer_kain', { name: 'Kristalliker Kain', town: 'graugrat', spot: 'trainer1', look: 'researcher', facing: 'right',
-    team: [{ species: 'skelettdrache', level: 13 }, { species: 'odin', level: 13 }], rewardGold: 330,
+    team: [{ species: 'skelettdrache', level: 59 }, { species: 'odin', level: 59 }], rewardGold: 330,
     pre: ['Diese Kristalle reagieren auf Monster! Ich muss messen, wie stark dein Band leuchtet. Kampf!'],
     win: ['Die Messwerte sind unglaublich! Deine Monster haben mehr Funken als jedes Kristall im Grat.'],
     lose: ['Die Messung ist fehlgeschlagen. Wir wiederholen sie, wenn du stärker bist.'],
     after: ['Die Kristalle im Thronsaal leuchten violett. Das bedeutet: Raum, der nicht hierher gehört.'] });
 
   trainer('trainer_astrid', { name: 'Gipfelspäherin Astrid', town: 'graugrat', spot: 'trainer2', look: 'scout', facing: 'up',
-    team: [{ species: 'werwolf', level: 13 }, { species: 'archangel', level: 13 }], rewardGold: 350,
+    team: [{ species: 'werwolf', level: 59 }, { species: 'archangel', level: 60 }], rewardGold: 350,
     pre: ['Auf dem Grat überlebt nur, wer schnell ist und kalt bleibt. Beweise, dass du beides kannst!'],
     win: ['Nicht übel. Mit dir an der Seite würde ich sogar Tiamat die Stirn bieten.'],
     lose: ['Zu langsam, zu warm. Noch einmal von vorn!'],
@@ -743,77 +752,77 @@
 
   // Späher auf Felsvorsprüngen an den Routen: Sie greifen an, sobald du ihr Blickfeld betrittst.
   trainer('spaeher_silas', { name: 'Wegwart Silas', area: 'r1', pos: { x: 11, y: 44 }, look: 'traveler', facing: 'right', sight: 6, biome: 'wiese',
-    team: [{ species: 'eule', level: 4 }, { species: 'ninetails', level: 5 }], rewardGold: 120,
+    team: [{ species: 'eule', level: 6 }, { species: 'ninetails', level: 7 }], rewardGold: 120,
     pre: ['Halt! Du betrittst den Whisper Trail. Auf diesem Felsvorsprung sehe ich jeden, der vorbeischleicht.', 'Zeig mir, ob du den Weg nach Pinecliff verdienst!'],
     win: ['Nicht übel! Der Weg gehört dir. Aber vergiss nicht: In den Gassen von Pinecliff lauern mehr als nur Bäume.'],
     lose: ['Der Pfad ist noch nicht reif für dich. Komm wieder, wenn dein Begleiter stärker ist.'],
     after: ['Von hier oben sieht man bis zur Abtei von Pinecliff. Ein schöner Anblick – wenn man die Schatten nicht zählt.'] });
 
   trainer('deichhueterin_agnes', { name: 'Deichhüterin Agnes', area: 'r2', pos: { x: 21, y: 10 }, look: 'scout', facing: 'down', sight: 6, biome: 'wiese',
-    team: [{ species: 'giftspinne', level: 10 }, { species: 'werwolf', level: 11 }], rewardGold: 240,
+    team: [{ species: 'giftspinne', level: 47 }, { species: 'werwolf', level: 48 }], rewardGold: 240,
     pre: ['He, du da unten auf dem Mire Causeway! Ich sehe dich von meinem Deich aus!', 'Das Moor frisst Fremde ohne Warnung. Also warne ich dich lieber selbst – mit einem Kampf!'],
     win: ['Gut gekämpft. Der Deich hält, und du hältst auch.'],
     lose: ['Das Moor hat dich zurückgeworfen. Ruh dich in Mireford aus.'],
     after: ['Der Mire Causeway ist nass und voller Schatten. Bleib auf dem Weg, oder werde nass.'] });
 
   trainer('wildhueter_corvin', { name: 'Wildhüter Corvin', area: 'r3', pos: { x: 46, y: 17 }, look: 'forester', facing: 'up', sight: 6, biome: 'wald',
-    team: [{ species: 'waldbaer', level: 8 }, { species: 'eule', level: 7 }], rewardGold: 210,
+    team: [{ species: 'waldbaer', level: 14 }, { species: 'eule', level: 15 }], rewardGold: 210,
     pre: ['Pst! Auf dem Glowcap Pass jagt man nicht ohne Erlaubnis. Ich bin der Wildhüter der oberen Felsen.', 'Zeig mir zuerst, ob du mit einem ausgewachsenen Bären fertig wirst!'],
     win: ['Sauberer Kampf. Der Pass gehört dir.'],
     lose: ['Der Wald verzeiht keine Fehler. Übe weiter.'],
     after: ['Der Glowcap Pass führt nach Toadwick. Je weiter du nach Westen kommst, desto heller leuchten die Pilzkappen – und desto fremder werden die Schatten.'] });
 
   trainer('nebelspaeherin_edda', { name: 'Nebelspäherin Edda', area: 'r4', pos: { x: 17, y: 16 }, look: 'scout', facing: 'left', sight: 6, biome: 'moor',
-    team: [{ species: 'reaper', level: 11 }, { species: 'werwolf', level: 11 }], rewardGold: 260,
+    team: [{ species: 'reaper', level: 55 }, { species: 'werwolf', level: 56 }], rewardGold: 260,
     pre: ['Auf diesem Felsen siehst du alles, was den Moor Ridge Way hinaufsteigt. Auch dich.', 'Der Weg nach Greyfell ist kein Spaziergang. Beweise, dass du ihn verdienst!'],
     win: ['Respekt. Geh weiter hinauf – die Eisenzitadelle wartet schon.'],
     lose: ['Zu schwach für den Grat. Komm wieder, wenn du mehr als Nebel im Kopf hast.'],
     after: ['Hinter dem nächsten Hügel beginnt Greyfell. Von hier oben wirkt die Zitadelle wie ein Zahn im Schnee.'] });
 
   trainer('klippenwart_bertram', { name: 'Klippenwart Bertram', area: 'r5', pos: { x: 28, y: 14 }, look: 'fisher', facing: 'down', sight: 6, biome: 'kueste',
-    team: [{ species: 'sirfluffy', level: 10 }, { species: 'werwolf', level: 10 }], rewardGold: 220,
+    team: [{ species: 'sirfluffy', level: 44 }, { species: 'werwolf', level: 45 }], rewardGold: 220,
     pre: ['Halt! Die Blackwater Road ist meine Küste. Ich sehe jedes Schiff – und jeden Landratten, der hier vorbeikommt.', 'Zeig mir, ob du das Salz in der Luft verträgst!'],
     win: ['Nicht übel! Die Brandung hat dich nicht umgeworfen.'],
     lose: ['Die Flut schickt dich zurück. Ruh dich in Blackwater aus.'],
     after: ['Östlich von hier beginnt Ravenshollow. Und wer genau hinsieht, entdeckt an der Klippe von Blackwater mehr als nur Möwen.'] });
 
   trainer('heidehirte_oswin', { name: 'Heidehirte Oswin', area: 'r6', pos: { x: 11, y: 28 }, look: 'farmer', facing: 'right', sight: 6, biome: 'heide',
-    team: [{ species: 'waldbaer', level: 10 }, { species: 'troll', level: 10 }], rewardGold: 230,
+    team: [{ species: 'waldbaer', level: 37 }, { species: 'troll', level: 38 }], rewardGold: 230,
     pre: ['He! Das ist meine Heide, und meine Schafe haben vor dir mehr Angst als vor dem Troll.', 'Kämpf erst gegen mich, bevor du nach Thornbury hinaufsteigst!'],
     win: ['Gut gekämpft. Die Heide gehört dir.'],
     lose: ['Der Wind hat dich umgeweht. Komm wieder, wenn du stärker bist.'],
     after: ['Nördlich von hier liegt Thornbury mit dem Steinkreis. Die Windmühle dreht sich nur, wenn der Nebel günstig steht.'] });
 
   trainer('glutwaechter_ingo', { name: 'Glutwächter Ingo', area: 'r7', pos: { x: 11, y: 44 }, look: 'mountaineer', facing: 'right', sight: 6, biome: 'asche',
-    team: [{ species: 'chimare', level: 11 }, { species: 'zerberus', level: 11 }], rewardGold: 260,
+    team: [{ species: 'chimare', level: 29 }, { species: 'zerberus', level: 30 }], rewardGold: 260,
     pre: ['Stopp! Hinter dieser Felswand beginnt der Aschegrund. Da unten brennt der Boden.', 'Wenn du nach Ashford willst, musst du erst mir standhalten!'],
     win: ['Stark! Die Glut hat dir nichts angetan.'],
     lose: ['Zu heiß für dich. Ruh dich in Thornbury aus.'],
     after: ['Ashford liegt direkt vor dir. Und tief im Glutschlund schläft etwas Rotes, über das die Schmiede nur flüstern.'] });
 
   trainer('sporenspaeher_linus', { name: 'Sporenspäher Linus', area: 'r8', pos: { x: 12, y: 28 }, look: 'researcher', facing: 'right', sight: 6, biome: 'pilz',
-    team: [{ species: 'ghostofnature', level: 10 }, { species: 'jester', level: 10 }], rewardGold: 240,
+    team: [{ species: 'ghostofnature', level: 21 }, { species: 'jester', level: 22 }], rewardGold: 240,
     pre: ['Pst! Die Sporen hier oben leuchten nur, wenn Fremde kommen. Du bist also der Fremde.', 'Beweise mir, dass du nicht nur träumst!'],
     win: ['Beeindruckend. Die Pilze werden deinen Namen flüstern.'],
     lose: ['Die Sporen haben dich eingelullt. Schlaf dich in Ashford aus.'],
     after: ['Toadwick liegt im Norden. Zwischen den Riesenpilzen dort glitzert manchmal Sternenstaub – aber nicht von den Pilzen.'] });
 
   N.waldhueterin_frey = { id: 'waldhueterin_frey', name: 'Waldhüterin Frey', role: 'guardian', town: 'kiefernklamm', spot: 'guardian', look: 'guardian_green', facing: 'down',
-    title: 'Hüterin des Waldes', team: [{ species: 'werwolf', level: 7 }, { species: 'waldbaer', level: 8 }], rewardGold: 250, flag: 'splitter_wald', splitterName: 'Waldrissplitter', splitterIcon: '🌿',
+    title: 'Hüterin des Waldes', team: [{ species: 'werwolf', level: 12 }, { species: 'waldbaer', level: 13 }], rewardGold: 250, flag: 'splitter_wald', splitterName: 'Waldrissplitter', splitterIcon: '🌿',
     pre: ['Du trägst den Funken des Nebelbands? Dann zeig mir, ob deine Monster für dich kämpfen – oder ob du nur zufällig an sie geraten bist.', 'Besiege mich im Bündnisduell, dann gehört der Waldrissplitter dir.'],
     win: ['Genug. Du kämpfst mit ihnen, nicht über sie hinweg. Das ist der Unterschied.', 'Nimm den Waldrissplitter. Frey, Hüterin des Waldes, erkennt dein Band an. Und hüte dich vor Tiamat – ihr Schatten zog zuletzt nach Westen.'],
     lose: ['Deine Monster sind stark, aber noch nicht bereit. Komm wieder, wenn du sie besser kennst.'],
     after: ['Der Waldrissplitter hat seinen Platz gefunden. Zwei weitere Splitter warten im Moor und auf dem Gipfel.'] };
 
   N.hafenmeisterin_runa = { id: 'hafenmeisterin_runa', name: 'Hafenmeisterin Runa', role: 'guardian', town: 'moorfurt', spot: 'guardian', look: 'guardian_blue', facing: 'down',
-    title: 'Hüterin des Moors', team: [{ species: 'reaper', level: 11 }, { species: 'skelettdrache', level: 12 }], rewardGold: 320, flag: 'splitter_moor', splitterName: 'Moorrissplitter', splitterIcon: '🌊',
+    title: 'Hüterin des Moors', team: [{ species: 'reaper', level: 51 }, { species: 'skelettdrache', level: 52 }], rewardGold: 320, flag: 'splitter_moor', splitterName: 'Moorrissplitter', splitterIcon: '🌊',
     pre: ['Ich bin Runa, Hafenmeisterin von Mireford. Das Moor hat viele Fremde angespült – und die meisten wollen Ärger machen.', 'Wenn du den Moorrissplitter willst, musst du mich im Bündnisduell besiegen. Zeig mir, was dein Band wert ist!'],
     win: ['Das Wasser hat gesprochen. Du bist des Moors würdig.', 'Nimm den Moorrissplitter. Die Flut hat Tiamats Schatten nach Nordwesten gespült – zur Steintreppe von Greyfell. Beeil dich.'],
     lose: ['Das Moor verschlingt Ungeduld. Kühl deine Knochen im Krankenbett der Quelle und komm wieder.'],
     after: ['Tiamats Schatten stieg nach Greyfell. Gelehrte Ilse weiß sicher mehr.'] };
 
   N.gipfelwaechterin_sigrun = { id: 'gipfelwaechterin_sigrun', name: 'Gipfelwächterin Sigrun', role: 'guardian', town: 'graugrat', spot: 'guardian', look: 'guardian_ice', facing: 'down',
-    title: 'Hüterin des Gipfels', team: [{ species: 'odin', level: 13 }, { species: 'archangel', level: 14 }], rewardGold: 450, flag: 'splitter_gipfel', splitterName: 'Gipfelrissplitter', splitterIcon: '❄',
+    title: 'Hüterin des Gipfels', team: [{ species: 'odin', level: 60 }, { species: 'archangel', level: 61 }], rewardGold: 450, flag: 'splitter_gipfel', splitterName: 'Gipfelrissplitter', splitterIcon: '❄',
     needFlag: 'ilseTalked', needText: ['Sprich zuerst mit Gelehrter Ilse drüben an der Quelle. Sie weiß, was auf dem Gipfel vor sich geht. Ich kämpfe nicht gegen Unwissende.'],
     pre: ['Ilse sagt, du seist der Neue des Nebelbands. Am Gipfel zählt nicht, was der Nebel flüstert, sondern was dein Wille hält.', 'Besiege mich im Bündnisduell, dann erhältst du den Gipfelrissplitter!'],
     win: ['Du hältst dem Sturm stand. Das ist mehr, als die meisten von sich behaupten können.', 'Nimm den Gipfelrissplitter. Mit allen drei Splittern öffnet sich der Nebelschleier vor Schloss Duskcrown nördlich der Stadt. Geh und stelle dich Tiamat.'],

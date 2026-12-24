@@ -24,11 +24,13 @@
     for (const k of D.STAT_KEYS) out[k] = Math.floor(sp.base[k] + sp.growth[k] * (m.level - 1));
     return out;
   }
-  function xpToNext(level) { return Math.round(16 + level * 12 + level * level * 1.6); }
+  const MAX_LEVEL = 100;
+  // EP-Kurve: etwa zwei Kämpfe gegen gleich starke wilde Monster pro Level, damit Level 100 erreichbar bleibt.
+  function xpToNext(level) { return Math.round(40 + level * level * 5); }
   function xpGain(speciesId, level, mult) {
     const sp = speciesOf(speciesId);
     const rar = { common: 1, uncommon: 1.3, rare: 1.7, boss: 4 }[sp.rarity] || 1;
-    return Math.max(1, Math.round((8 + level * 4.5) * rar * (mult || 1)));
+    return Math.max(1, Math.round((10 + level * level * 2.5) * rar * (mult || 1)));
   }
   function goldGain(speciesId, level, mult) {
     const sp = speciesOf(speciesId);
@@ -54,6 +56,7 @@
   function hpColor(p) { return p > 0.5 ? '#5de06a' : p > 0.25 ? '#ffd95e' : '#ff5d5d'; }
   function statusLabel(st) { return st ? ({ burn: 'BRAND', poison: 'GIFT', sleep: 'SCHLAF' }[st.id] || '') : ''; }
   function abilityLabel(mv) { return mv.cat === 'spec' ? 'Magisch' : mv.cat === 'status' ? 'Status' : 'Physisch'; }
+  Battle.MAX_LEVEL = MAX_LEVEL;
   Battle.stats = stats; Battle.xpToNext = xpToNext; Battle.unlockedMoves = unlockedMoves; Battle.typeEff = typeEff;
   Battle.maxMana = maxMana; Battle.moveCost = moveCost;
   Battle.activeSpeciesName = function () { return battle && state.party[battle.allyIndex] ? speciesOf(state.party[battle.allyIndex].species).name : ''; };
@@ -101,7 +104,7 @@
     }
     if (ally) {
       const sp = speciesOf(ally.species), st = stats(ally), max = st.hp, p = Math.max(0, ally.hp / max);
-      const need = xpToNext(ally.level), xpP = ally.level >= 30 ? 1 : Math.max(0, Math.min(1, ally.xp / need));
+      const need = xpToNext(ally.level), xpP = ally.level >= MAX_LEVEL ? 1 : Math.max(0, Math.min(1, ally.xp / need));
       $('b-ally-name').textContent = sp.name;
       $('b-ally-lv').textContent = 'Lv ' + ally.level;
       $('b-ally-type').textContent = D.TYPES[sp.type].name;
@@ -113,7 +116,7 @@
       $('b-ally-mpbar').style.width = (aMana / aMaxMana * 100) + '%';
       $('b-ally-mp').textContent = 'Mana ' + aMana + ' / ' + aMaxMana;
       $('b-ally-xpbar').style.width = (xpP * 100) + '%';
-      $('b-ally-xp').textContent = ally.level >= 30 ? 'EP MAX' : 'EP ' + ally.xp + ' / ' + need;
+      $('b-ally-xp').textContent = ally.level >= MAX_LEVEL ? 'EP MAX' : 'EP ' + ally.xp + ' / ' + need;
     }
     if (L && L.portrait) placeHud();
   }
@@ -666,7 +669,7 @@
     m.xp += amount;
     if (announce) await say(name + ' erhält ' + amount + ' EP!', 800);
     let ups = 0;
-    while (m.level < 30 && m.xp >= xpToNext(m.level)) {
+    while (m.level < MAX_LEVEL && m.xp >= xpToNext(m.level)) {
       m.xp -= xpToNext(m.level);
       const oldMax = stats(m).hp, oldMana = maxMana(m), oldMoves = unlockedMoves(m.species, m.level);
       m.level++; const newMax = stats(m).hp, newMana = maxMana(m); m.hp = Math.min(newMax, m.hp + (newMax - oldMax)); m.mana = Math.min(newMana, (m.mana || 0) + (newMana - oldMana));
@@ -679,7 +682,7 @@
       const learned = newMoves.filter((x) => !oldMoves.includes(x));
       for (const mvId of learned) await say(name + ' erlernt ' + D.MOVES[mvId].name + '!', 950);
     }
-    if (m.level >= 30) m.xp = Math.min(m.xp, xpToNext(30) - 1);
+    if (m.level >= MAX_LEVEL) m.xp = Math.min(m.xp, xpToNext(MAX_LEVEL) - 1);
     if (ups) { updateHud(); await sleep(150); }
   }
   async function awardXp(foeSpeciesId, level, mult) {

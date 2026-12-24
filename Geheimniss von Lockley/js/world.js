@@ -18,9 +18,9 @@
   const TIAMAT_BLOCK = [[15, 6], [16, 6], [17, 6], [16, 5], [16, 7]];
   // Die drei geheimen Drachen: je eine Stadt, ein Kachelblock und ein Sieges-Flag
   const DRAGONS = {
-    regenbogen: { key: 'regenbogen', species: 'regenbogen', name: 'Regenbogendrache', town: 'blackwater', x: 25, y: 11, flag: 'dragon_regenbogen', level: 24, gold: 600, block: [[24, 11], [25, 11], [26, 11]] },
-    rotdrache: { key: 'rotdrache', species: 'rotdrache', name: 'Rotdrache Erzunterweltler', town: 'ashford', x: 8, y: 22, flag: 'dragon_rotdrache', level: 25, gold: 700, block: [[8, 21], [8, 22], [8, 23]] },
-    sternstaub: { key: 'sternstaub', species: 'sternstaub', name: 'Sternstaub-Drache', town: 'toadwick', x: 26, y: 12, flag: 'dragon_sternstaub', level: 24, gold: 600, block: [[25, 12], [26, 12], [27, 12]] }
+    regenbogen: { key: 'regenbogen', species: 'regenbogen', name: 'Regenbogendrache', town: 'blackwater', x: 25, y: 11, flag: 'dragon_regenbogen', level: 45, gold: 600, block: [[24, 11], [25, 11], [26, 11]] },
+    rotdrache: { key: 'rotdrache', species: 'rotdrache', name: 'Rotdrache Erzunterweltler', town: 'ashford', x: 8, y: 22, flag: 'dragon_rotdrache', level: 30, gold: 700, block: [[8, 21], [8, 22], [8, 23]] },
+    sternstaub: { key: 'sternstaub', species: 'sternstaub', name: 'Sternstaub-Drache', town: 'toadwick', x: 26, y: 12, flag: 'dragon_sternstaub', level: 23, gold: 600, block: [[25, 12], [26, 12], [27, 12]] }
   };
   const CASTLE_IDS = ['schloss', 'schloss_1', 'schloss_2', 'schloss_dach'];
 

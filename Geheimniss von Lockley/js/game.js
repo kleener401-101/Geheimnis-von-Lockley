@@ -32,7 +32,7 @@
   }
   function normalizeMonster(m) {
     if (!m || !D.SPECIES[m.species]) return null;
-    const level = Math.max(1, Math.min(30, Math.floor(m.level || 1)));
+    const level = Math.max(1, Math.min(Battle.MAX_LEVEL, Math.floor(m.level || 1)));
     const o = { uid: Math.floor(m.uid || 0), species: m.species, level, xp: Math.max(0, Math.floor(m.xp || 0)), moves: [], hp: 0, status: null };
     const base = Battle.unlockedMoves(o.species, level);
     o.moves = base.slice(-4);
@@ -64,7 +64,7 @@
     return br && !br.coming ? (br.species[stage - 1] || D.EVOLUTION.starter) : D.EVOLUTION.starter;
   }
   function makeStarter(level, xp) {
-    const m = makeMonster(D.EVOLUTION.starter, Math.max(1, Math.min(30, level || 5)));
+    const m = makeMonster(D.EVOLUTION.starter, Math.max(1, Math.min(Battle.MAX_LEVEL, level || 5)));
     if (xp) m.xp = Math.max(0, Math.floor(xp));
     return m;
   }
@@ -645,7 +645,8 @@
     const zone = D.ZONES[zoneId]; if (!zone) return;
     const total = zone.encounters.reduce((s, e) => s + e.weight, 0); let r = Math.random() * total, pick = zone.encounters[zone.encounters.length - 1];
     for (const e of zone.encounters) { r -= e.weight; if (r <= 0) { pick = e; break; } }
-    const lv = zone.levels[0] + Math.floor(Math.random() * (zone.levels[1] - zone.levels[0] + 1));
+    const lvlRange = (D.AREA_LEVELS && D.AREA_LEVELS[state.area]) || zone.levels;
+    const lv = lvlRange[0] + Math.floor(Math.random() * (lvlRange[1] - lvlRange[0] + 1));
     if (!state.party[state.active] || state.party[state.active].hp <= 0) { const i = state.party.findIndex((m) => m.hp > 0); if (i >= 0) state.active = i; }
     dirStack.length = 0; // Während Alarmton und Blitz steht die Spielfigur still
     Battle.start({ kind: 'wild', enemyTeam: [{ species: pick.species, level: lv }], biome: zone.biome, zone: zoneId });
@@ -863,7 +864,7 @@
     if (!state.flags.nebelschleierOpen) { await dialog(['Fünf gewaltige Schatten ragen aus dem Dachfirst. Der Nebel verwehrt dir den Blick.'], { name: 'Tiamat' }); return; }
     await dialog(D.STORY.bossIntro, { name: 'Tiamat' });
     // 0.8.0: Die Art „tiamat“ heißt im Glut-Weg „Weltenreißer“; der Endgegner behält seinen Namen Tiamat.
-    await Battle.start({ kind: 'boss', boss: true, enemyTeam: [{ species: 'tiamat', level: 15, name: 'Tiamat' }], trainerName: 'Tiamat', biome: 'schloss' });
+    await Battle.start({ kind: 'boss', boss: true, enemyTeam: [{ species: 'tiamat', level: 85, name: 'Tiamat' }], trainerName: 'Tiamat', biome: 'schloss' });
   }
 
   // Geheime Drachen: Der Regenbogendrache (Blackwater), der Rotdrache Erzunterweltler (Ashford) und der Sternstaub-Drache (Toadwick).
@@ -890,7 +891,7 @@
     ], { name: 'Verborgener Schacht', choices: [{ label: 'Kämpfen', value: 'yes' }, { label: 'Zurückweichen', value: 'no', ghost: true }] });
     if (ans !== 'yes') { await dialog(['Du weichst zurück. Aus dem Schacht dringt ein tiefes Grollen, dann wird es still.'], { name: 'Verborgener Schacht' }); return; }
     await dialog(['Ugin ist weit stärker als alles, was du bisher getroffen hast. Ohne einen starken Begleiter und viele Vorräte hast du keine Chance.'], { name: 'Warnung' });
-    await Battle.start({ kind: 'boss', boss: true, bossFlag: 'uginDefeated', enemyTeam: [{ species: 'ugin', level: 26 }], trainerName: 'Ugin', biome: 'wiese' });
+    await Battle.start({ kind: 'boss', boss: true, bossFlag: 'uginDefeated', enemyTeam: [{ species: 'ugin', level: 90 }], trainerName: 'Ugin', biome: 'wiese' });
   }
 
   /* ---------- Laden ---------- */
@@ -1131,7 +1132,7 @@
   }
   function debugLevelValue() {
     const sel = $('debug-level');
-    debugLevel = Math.max(1, Math.min(30, parseInt((sel && sel.value) || debugLevel, 10) || debugLevel));
+    debugLevel = Math.max(1, Math.min(Battle.MAX_LEVEL, parseInt((sel && sel.value) || debugLevel, 10) || debugLevel));
     return debugLevel;
   }
   function debugHTML() {
@@ -1147,7 +1148,7 @@
     h += '</div>';
     if (m && sp) {
       h += '<h3 class="sec-title">Begleiter <span class="sec-note">' + sp.name + ' · Lv ' + m.level + ' · Mana ' + (m.mana || 0) + ' / ' + Battle.maxMana(m) + '</span></h3>' +
-        '<div class="debug-bar"><label for="debug-level">Level:</label><select id="debug-level" class="debug-level">' + Array.from({ length: 30 }, (_, i) => i + 1).map((lv) => '<option value="' + lv + '"' + (lv === debugLevel ? ' selected' : '') + '>Lv ' + lv + '</option>').join('') + '</select><button type="button" class="px-btn tiny" data-act="debug-set-level">Level setzen</button><span class="muted-text">Setzt Level, Werte, Mana und Attacken neu.</span></div>';
+        '<div class="debug-bar"><label for="debug-level">Level:</label><select id="debug-level" class="debug-level">' + Array.from({ length: Battle.MAX_LEVEL }, (_, i) => i + 1).map((lv) => '<option value="' + lv + '"' + (lv === debugLevel ? ' selected' : '') + '>Lv ' + lv + '</option>').join('') + '</select><button type="button" class="px-btn tiny" data-act="debug-set-level">Level setzen</button><span class="muted-text">Setzt Level, Werte, Mana und Attacken neu.</span></div>';
       h += '<div class="stat-grid">' + D.STAT_KEYS.map((k) => '<div class="stat"><span>' + D.STAT_NAMES[k] + '</span><b>' + Battle.stats(m)[k] + '</b></div>').join('') + '</div>';
     }
     return h;
