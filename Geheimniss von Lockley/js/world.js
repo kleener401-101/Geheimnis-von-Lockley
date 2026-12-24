@@ -10,7 +10,6 @@
   const UGIN_POS = { x: 21, y: 3 };              // kleiner Hain nordöstlich des Kathedralplatzes von Ravenshollow (Gebiet nebelhain)
   const UGIN_REVEAL = 5;                         // Kacheln: Ugin taucht erst auf, wenn man sich nähert
   const UGIN_SIZE = 72, BOSS_SIZE = 80, DRAGON_SIZE = 78; // Darstellungsgröße in der Welt (logische Pixel)
-  const FOLLOWER_SIZE = 28; // Begleitdrache (0.7.0), läuft mit Laufanimation hinter dem Hauptcharakter her
   const GATE_POS = { x: 15, y: 1 };              // Nebelschleier vor dem Nordtor von Greyfell (Kacheln 15,1 und 16,1)
   const GATE_TILES = [[15, 1], [16, 1]];
   const OSTTOR_POS = { x: 31, y: 13 };           // Osttor von Ravenshollow (Kacheln 31,14 und 31,15): Nebelschleier bis zum Waldrissplitter
@@ -986,15 +985,7 @@
         }
       } else if (it.kind === 'player') {
         const sx = player.px - cam.x, sy = player.py - cam.y - 4;
-        // Begleitdrache (0.7.0): der erste Partner läuft mit seiner Laufanimation (walk-<richtung>) hinter dem Hauptcharakter her.
-        const mom = state && state.party && state.party[0], F = player.follower;
-        if (mom && mom.hp > 0 && F) {
-          const fx = (F.px == null ? player.px : F.px) - cam.x, fy = (F.py == null ? player.py : F.py) - cam.y - 4;
-          if (fx > -FOLLOWER_SIZE - 16 && fy > -FOLLOWER_SIZE - 16 && fx < VIEW_W + 24 && fy < VIEW_H + 16) {
-            drawShadow(ctx, fx + 8, fy + 18, 8, 2.5);
-            NB.Art.drawFollower(ctx, mom.species, F.dir || 'south', !!F.moving, F.walkDist || 0, t, fx, fy, FOLLOWER_SIZE);
-          }
-        }
+        // 0.8.0: Kein Begleitdrache mehr auf der Weltkarte – nur der Hauptcharakter läuft hier.
         drawShadow(ctx, sx + 8, sy + 19, 7, 2);
         NB.Art.drawHero(ctx, (state && state.character) || 'male', player.dir || 'down', player.moving ? (player.walkDist || 0) : null, sx, sy);
       }

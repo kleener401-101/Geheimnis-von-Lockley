@@ -227,7 +227,7 @@
     { hp: 70, atk: 20, spa: 24, def: 15, spd: 18 }, { hp: 6, atk: 2, spa: 2, def: 2, spd: 2 },
     [[1, 'sturmflug'], [1, 'funkenschlag'], [1, 'drachenklaue'], [6, 'glanzklaue'], [10, 'donnerkeil'], [14, 'kreischen'], [18, 'kristallsturm'], [22, 'blizzard']]);
 
-  sp('tiamat', 14, 'Tiamat', 'drache', 'boss', 'Dach von Schloss Duskcrown',
+  sp('tiamat', 14, 'Weltenreißer', 'drache', 'boss', 'Dach von Schloss Duskcrown',
     'Ein Drachengott mit fünf Köpfen in fünf Farben, die auf vier Beinen stehen und zwei gewaltige Schwingen ausbreiten. Jeder Kopf ist ein eigener Hunger, jeder Atem ein anderes Verderben. Sie ist der Ursprung des Risses – und wenn sie nicht gestoppt wird, verschlingt sie unsere Welt als Nächste.',
     { hp: 58, atk: 17, spa: 19, def: 14, spd: 13 }, { hp: 7, atk: 2, spa: 2, def: 1, spd: 1 },
     [[1, 'drachenklaue'], [1, 'splitterodem'], [1, 'glutfunke'], [1, 'wasserstrahl'], [6, 'flammenwirbel'], [8, 'gischtsturm'], [10, 'donnerkeil'], [12, 'kristallsturm'], [14, 'weltenriss']]);
@@ -277,7 +277,7 @@
     { hp: 60, atk: 18, spa: 21, def: 14, spd: 16 }, { hp: 6, atk: 3, spa: 3, def: 2, spd: 2 },
     [[1, 'drachenklaue'], [1, 'splitterodem'], [6, 'glanzklaue'], [10, 'blizzard'], [14, 'sonnenlanze'], [18, 'kristallsturm'], [22, 'donnerhall']]);
 
-  sp('rotdrache', 24, 'Rotdrache Erzunterweltler', 'drache', 'boss', 'Glutschlund bei Ashford',
+  sp('rotdrache', 24, 'Schlackenfürst', 'drache', 'boss', 'Glutschlund bei Ashford',
     'Ein uralter Drache aus geschwärztem Erz und glühender Lava. Sein Atem schmilzt Stein, und wo er landet, bleibt eine Spur aus Schlacke und Rauch. Die Schmiede von Ashford erzählen sich seinen Namen nur im Flüsterton.',
     { hp: 64, atk: 22, spa: 20, def: 15, spd: 14 }, { hp: 6, atk: 3, spa: 3, def: 2, spd: 2 },
     [[1, 'drachenklaue'], [1, 'glutfunke'], [6, 'flammenwirbel'], [10, 'glanzklaue'], [14, 'feuersturm'], [18, 'erdbeben'], [22, 'kristallsturm']]);
@@ -288,50 +288,25 @@
     [[1, 'splitterodem'], [1, 'irrlicht'], [6, 'glanzklaue'], [10, 'alpdruecken'], [14, 'blizzard'], [18, 'kristallsturm'], [22, 'donnerhall']]);
 
   /* ===== STARTER & EVOLUTIONSBAUM ===== */
-  sp('drache', 26, 'Starter Drache', 'drache', 'common', 'Begleiter des Hüters',
-    'Ein junger Drache mit schuppigem roten Panzer und kleinen Flügeln. Er hat dich gewählt, noch bevor du Lockley betreten hast, und weicht dir seither nicht von der Seite. Sein Feuer ist noch klein, doch sein Wille ist größer als seine Flügelspannweite.',
+  sp('drache', 26, 'Glutwelpe', 'drache', 'common', 'Begleiter des Hüters',
+    'Ein junger Drache mit schuppigem rotem Panzer und kleinen Flügeln, der noch nach Asche und warmem Stein riecht. Er hat dich gewählt, noch bevor du Lockley betreten hast, und weicht dir seither nicht von der Seite. Sein Feuer ist noch klein, doch sein Wille ist größer als seine Flügelspannweite.',
     { hp: 28, atk: 12, spa: 12, def: 8, mdef: 8, spd: 10, mana: 16 }, { hp: 5, atk: 2, spa: 2, def: 2, mdef: 2, spd: 2, mana: 3 },
     [[1, 'drachenklaue'], [1, 'glutfunke'], [4, 'splitterodem'], [8, 'flammenwirbel'], [12, 'glanzklaue'], [16, 'feuersturm'], [20, 'kristallsturm']]);
 
-  sp('starter2', 27, 'Starter Drache 2. Entwicklung', 'drache', 'rare', 'Erste Evolutionsstufe',
-    'Die erste Entwicklung des Starters: Größer, schlanker und deutlich angriffslustiger als zuvor. Die Schuppen sind dunkler geworden, die Krallen länger, und aus seinen Nüstern steigt beständig warmer Rauch.',
+  sp('starter2', 27, 'Brandschwinge', 'drache', 'rare', 'Erste Evolutionsstufe des Glut-Wegs',
+    'Die erste Reifestufe des Glutwelpen: größer, schlanker und deutlich angriffslustiger. Die Schuppen sind zu dunklem Brandrot gereift, die Krallen länger, und aus seinen Nüstern steigt beständig warmer Rauch.',
     { hp: 44, atk: 16, spa: 17, def: 12, mdef: 12, spd: 13, mana: 20 }, { hp: 6, atk: 2, spa: 3, def: 2, mdef: 2, spd: 2, mana: 3 },
     [[1, 'drachenklaue'], [1, 'glutfunke'], [1, 'splitterodem'], [6, 'flammenwirbel'], [10, 'glanzklaue'], [14, 'feuersturm'], [18, 'kristallsturm'], [22, 'erdbeben']]);
 
-  sp('auroradrache', 28, 'Auroradrache', 'drache', 'boss', 'Ende des Zweigs Nordlicht',
-    'Ein erwachter Drache, dessen Schuppen das Nordlicht eingefangen haben. Jeder Flügelschlag malt grüne, violette und goldene Bänder an den Himmel, und sein Blick lässt selbst alte Drachen still werden.',
-    { hp: 60, atk: 18, spa: 23, def: 14, mdef: 15, spd: 17, mana: 24 }, { hp: 6, atk: 2, spa: 3, def: 2, mdef: 2, spd: 2, mana: 3 },
-    [[1, 'splitterodem'], [1, 'irrlicht'], [6, 'glanzklaue'], [10, 'blizzard'], [14, 'sonnenlanze'], [18, 'kristallsturm'], [22, 'donnerhall']]);
-
-  sp('knochendrache', 29, 'Knochendrache', 'geist', 'boss', 'Zweite Stufe des Zweigs Knochen',
-    'Ein Drachengerippe, das noch immer durch die Lüfte zieht, als hätte der Tod es nie eingeholt. Zwischen den Rippen flackert grünes Geisterlicht, und seine leeren Augenhöhlen verfolgen jedes lebende Wesen.',
-    { hp: 56, atk: 17, spa: 19, def: 14, mdef: 15, spd: 12, mana: 22 }, { hp: 6, atk: 2, spa: 3, def: 2, mdef: 2, spd: 1, mana: 3 },
-    [[1, 'drachenklaue'], [1, 'spuk'], [6, 'splitterodem'], [10, 'seelenraub'], [14, 'totenruf'], [18, 'kristallsturm'], [22, 'alptraum']]);
-
-  sp('todesdrache', 30, 'Todesdrache', 'schatten', 'boss', 'Ende des Zweigs Knochen',
-    'Ein Drache aus Ruß und schwarzer Flamme, dessen Schwingen die Farbe des Lichts verschlucken. Violette Geisterflammen züngeln an seinem Hals, und wo er landet, verstummen die Schatten.',
-    { hp: 62, atk: 19, spa: 21, def: 15, mdef: 16, spd: 14, mana: 24 }, { hp: 7, atk: 2, spa: 3, def: 2, mdef: 2, spd: 2, mana: 3 },
-    [[1, 'drachenklaue'], [1, 'schattenkuss'], [8, 'finsterklaue'], [12, 'schattensturm'], [16, 'weltenriss'], [20, 'kristallsturm'], [24, 'seelenfrass']]);
-
-  sp('sturmdrache', 31, 'Sturmdrache', 'blitz', 'uncommon', 'Erste Stufe des Zweigs Sturm',
-    'Ein junger Drache mit kobaltblauen Schuppen und gelben Blitzhörnern. Er ist schneller als der Wind über der Heide und so ungeduldig, dass Funken aus seinen Krallen springen.',
-    { hp: 34, atk: 13, spa: 14, def: 9, mdef: 9, spd: 14, mana: 18 }, { hp: 5, atk: 2, spa: 2, def: 2, mdef: 2, spd: 2, mana: 3 },
-    [[1, 'blitzschnabel'], [1, 'funkenschlag'], [4, 'sturmflug'], [8, 'donnerkeil'], [12, 'drachenklaue'], [16, 'donnerhall']]);
-
-  sp('gewitterdrache', 32, 'Gewitterdrache', 'blitz', 'boss', 'Zweite Stufe des Zweigs Sturm',
-    'Ein ausgewachsener Sturm-Drache, um dessen ausgebreitete Schwingen gelbe Blitze tanzen. Sein Brüllen klingt wie rollender Donner über den Dächern von Lockley.',
-    { hp: 52, atk: 17, spa: 20, def: 13, mdef: 14, spd: 16, mana: 22 }, { hp: 6, atk: 2, spa: 3, def: 2, mdef: 2, spd: 2, mana: 3 },
-    [[1, 'blitzschnabel'], [1, 'funkenschlag'], [4, 'sturmflug'], [8, 'donnerkeil'], [12, 'glanzklaue'], [16, 'donnerhall'], [20, 'kristallsturm']]);
-
-  // Evolutionsbaum: Starter links, vier Zweige mit je drei Stufen. Freischaltung ab Level 10 / 20 / 30.
+  // Evolutionsbaum: Starter links. Nur der Glut-Weg ist spielbar; die drei anderen Wege sind Platzhalter („Coming soon“).
   NB.Data.EVOLUTION = {
     starter: 'drache',
     unlockLevels: [10, 20, 30],
     branches: [
       { id: 'glut', name: 'Glut', desc: 'Weg des Feuers', species: ['starter2', 'rotdrache', 'tiamat'] },
-      { id: 'nordlicht', name: 'Nordlicht', desc: 'Weg des Lichts', species: ['regenbogen', 'sternstaub', 'auroradrache'] },
-      { id: 'knochen', name: 'Knochen', desc: 'Weg der Geister', species: ['skelettdrache', 'knochendrache', 'todesdrache'] },
-      { id: 'sturm', name: 'Sturm', desc: 'Weg des Blitzes', species: ['sturmdrache', 'gewitterdrache', 'ugin'] }
+      { id: 'nordlicht', name: 'Nordlicht', desc: 'Weg des Lichts', coming: true, species: [] },
+      { id: 'knochen', name: 'Knochen', desc: 'Weg der Geister', coming: true, species: [] },
+      { id: 'sturm', name: 'Sturm', desc: 'Weg des Blitzes', coming: true, species: [] }
     ]
   };
 

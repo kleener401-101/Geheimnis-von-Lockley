@@ -67,15 +67,15 @@
   // Ansichten: south = Vorderseite (Gegner, Menüs, Starterwahl), north = Rückseite (eigenes Monster im Kampf), east/west = Laufen zur Seite.
   const DIRS4 = ['south', 'north', 'east', 'west'];
   const imgDef = (id, opt) => Object.assign({ dir: 'assets/images/monsters/' + id + '/', idleFrames: 9, idle: (v, i) => 'idle-' + v + '-' + i + '.png', atk: (v, i) => 'attack-' + v + '-' + i + '.png', atkFrames: { south: 9, north: 9 } }, opt || {});
-  // Evolutionsstufen aus je einem PixelLab-Bild: Vorderseite (süd) mit Ruhe, Angriff, Treffer und Besiegt; die Rückansicht nutzt dieselben Bilder.
-  const staticEvolutionDef = (id, hitFrames) => imgDef(id, {
-    idleFrames: 9, idle: (v, i) => 'idle-south-' + i + '.png', atk: null, atkFrames: { south: 0, north: 0 },
+  // 0.8.0: Die rote Drachenlinie (Glut-Weg) nutzt vollständige PixelLab-Charaktere aus dem Character Tool:
+  // Ruhe, normaler Angriff, Spezial physisch/magisch, Treffer, Besiegt und Evolution in Vorder- (süd) und Rückansicht (nord),
+  // dazu Laufbilder in vier Richtungen. Alle Bilder einer Ansicht werden gemeinsam zugeschnitten (gleiche Größe und Ausrichtung).
+  const dragonLineDef = (id, walkFrames, opt) => imgDef(id, Object.assign({
     anims: {
-      atk: { south: 9, north: 9, file: (v, i) => 'atk-south-' + i + '.png' },
-      hit: { south: hitFrames || 9, north: hitFrames || 9, file: (v, i) => 'hit-south-' + i + '.png' },
-      faint: { south: 9, north: 9, file: (v, i) => 'faint-south-' + i + '.png' }
+      phys: { south: 9, north: 9 }, magic: { south: 9, north: 9 }, hit: { south: 7, north: 7 }, faint: { south: 9, north: 9 },
+      evolve: { south: 9 }, walk: { south: walkFrames, north: walkFrames, east: walkFrames, west: walkFrames }
     }
-  });
+  }, opt || {}));
   const IMG_DEFS = {
     seeschlange: imgDef('seeschlange', { idle: (v, i) => 'anim-' + v + '-' + i + '.png', atk: null }),
     zerberus: imgDef('zerberus'),
@@ -89,7 +89,7 @@
     skelettdrache: imgDef('skelettdrache'),
     odin: imgDef('odin'),
     archangel: imgDef('archangel'),
-    tiamat: imgDef('tiamat', { atkFrames: { south: 13, north: 13 } }),
+    tiamat: dragonLineDef('tiamat', 8, { atkFrames: { south: 13, north: 13 } }),
     ugin: imgDef('ugin', { atkFrames: { south: 29, north: 41 } }),
     sirfluffy: imgDef('sirfluffy'),
     ghostofnature: imgDef('ghostofnature'),
@@ -100,31 +100,17 @@
     vampir: imgDef('vampir', { atkFrames: { south: 17, north: 17 } }),
     koenigin: imgDef('koenigin'),
     regenbogen: imgDef('regenbogen'),
-    rotdrache: imgDef('rotdrache'),
+    rotdrache: dragonLineDef('rotdrache', 8),
     sternstaub: imgDef('sternstaub'),
-    // 0.7.0: Beide Starter-Drachen mit vollem Animationssatz (Ruhe, Laufen, Angriff, Spezialangriffe physisch/magisch, Treffer, Besiegt, Evolution)
-    // und die fünf Evolutionsstufen mit Ruhe, Angriff, Treffer und Besiegt (Vorderseite; PixelLab-Animationen).
-    drache: imgDef('drache', {
-      atkFrames: { south: 0, north: 9 },
-      anims: { phys: { north: 9 }, magic: { north: 9 }, hit: { north: 7 }, faint: { north: 9 }, evolve: { south: 9 }, walk: { south: 8, north: 8, east: 8, west: 8 } },
-      rot: { east: 'rot-east.png', west: 'rot-west.png' }
-    }),
-    starter2: imgDef('starter2', {
-      atk: (v, i) => 'atk-' + v + '-' + i + '.png', atkFrames: { south: 0, north: 9 },
-      anims: { phys: { north: 9 }, magic: { north: 9 }, hit: { north: 7 }, faint: { north: 9 }, evolve: { south: 9 }, walk: { south: 17, north: 17, east: 17, west: 17 } },
-      rot: { east: 'rot-east.png', west: 'rot-west.png' }
-    }),
-    auroradrache: staticEvolutionDef('auroradrache'),
-    knochendrache: staticEvolutionDef('knochendrache', 7),
-    todesdrache: staticEvolutionDef('todesdrache'),
-    sturmdrache: staticEvolutionDef('sturmdrache'),
-    gewitterdrache: staticEvolutionDef('gewitterdrache')
+    // 0.8.0: Rote Drachenlinie (Glut-Weg): Glutwelpe → Brandschwinge → Schlackenfürst → Weltenreißer.
+    drache: dragonLineDef('drache', 8),
+    starter2: dragonLineDef('starter2', 17)
   };
   const IMG = {};
   (function loadImgSpecies() {
     // Jeder Satz wird zugeschnitten, sobald alle Bilder einer Ansicht geladen sind (Süden zuerst für Titel, Karten, HUD).
     for (const id of Object.keys(IMG_DEFS)) {
-      const def = IMG_DEFS[id], st = { idle: { south: [], north: [] }, atk: { south: [], north: [] }, parts: {}, anims: {}, rot: {}, broken: {}, sq: {}, urls: {}, fail: false };
+      const def = IMG_DEFS[id], st = { idle: { south: [], north: [] }, atk: { south: [], north: [] }, parts: {}, anims: {}, broken: {}, sq: {}, urls: {}, fail: false };
       IMG[id] = st;
       const ensure = (anim, view) => { if (!st.parts[anim]) st.parts[anim] = {}; if (!st.parts[anim][view]) st.parts[anim][view] = []; return st.parts[anim][view]; };
       const add = (anim, view, idx, file, optional) => {
@@ -149,9 +135,6 @@
           const n = spec[v] || 0;
           for (let i = 0; i < n; i++) add(name, v, i, spec.file ? spec.file(v, i) : name + '-' + v + '-' + i + '.png', true);
         }
-      }
-      if (def.rot) for (const d of Object.keys(def.rot)) {
-        const im = new Image(); im.onload = () => { st.rot[d + 'Ok'] = true; }; im.src = def.dir + def.rot[d]; st.rot[d] = im;
       }
       st.idle = { south: ensure('idle', 'south'), north: ensure('idle', 'north') };
       st.atk = { south: ensure('atk', 'south'), north: ensure('atk', 'north') };
@@ -313,31 +296,6 @@
   Art.drawSpecies = function (ctx, id, frame, x, y, size, back, attack) {
     Art.drawSpeciesAnim(ctx, id, attack ? 'atk' : 'idle', frame, x, y, size, back);
   };
-  // Begleitdrache auf der Weltkarte: moving = true zeigt den Laufzyklus (walk-<richtung>-<nr>.png), sonst das Standbild
-  // (Seitenansicht rot-<richtung>.png, sonst Ruheanimation). Füße unten mittig auf der Kachel (sx+8, sy+18).
-  Art.drawFollower = function (ctx, id, dir, moving, walkDist, t, sx, sy, size) {
-    ctx.imageSmoothingEnabled = false;
-    const st = IMG[id], px = Math.round(size);
-    if (!IMG_DEFS[id] || !st || st.fail) return false;
-    const dk = DIRS4.indexOf(dir) >= 0 ? dir : 'south';
-    if (moving) {
-      const sqd = imgView(id, dk), walk = sqd && sqd.anims.walk;
-      if (walk && walk.length) {
-        const n = walk.length, idx = ((Math.floor((walkDist || 0) * n / 16) % n) + n) % n;
-        ctx.drawImage(walk[idx], Math.round(sx + 8 - px / 2), Math.round(sy + 18 - px), px, px);
-        return true;
-      }
-    } else if ((dk === 'east' || dk === 'west') && st.rot[dk + 'Ok']) {
-      const im = st.rot[dk], dh = px, dw = Math.max(1, Math.round(px * im.naturalWidth / Math.max(1, im.naturalHeight)));
-      ctx.drawImage(im, Math.round(sx + 8 - dw / 2), Math.round(sy + 18 - dh), dw, dh);
-      return true;
-    }
-    const sq = sqOf(id, dk), idle = sq && sq.idle; if (!idle || !idle.length) return false;
-    const n = idle.length, idx = n > 2 ? Math.floor(t / 140) % n : Math.floor(t / 380) % 2;
-    ctx.drawImage(idle[idx], Math.round(sx + 8 - px / 2), Math.round(sy + 18 - px), px, px);
-    return true;
-  };
-
   /* ===== KACHELN ===== */
   const T = (Art.T = { GRASS: 0, TALL: 1, PATH: 2, WATER: 3, TREE: 4, ROCK: 5, SNOW: 6, SNOW_TALL: 7, SNOW_PATH: 8, MARSH: 9, MARSH_TALL: 10, RIFT: 11, RIFT_TALL: 12, CLIFF: 13, FLOWER: 14, PLAZA: 15, SNOW_TREE: 16, BRIDGE: 17, DARKGRASS: 18, RIFT_PATH: 19, SNOW_PLAZA: 20, BUILDING: 21, RUIN: 22, ICE: 23 });
 

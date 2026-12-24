@@ -740,7 +740,8 @@
   /* ===== BATTLE3: Start, Ablauf, Ende ===== */
   function makeFoe(entry) {
     const id = entry.species, lvl = entry.level;
-    const foe = { species: id, name: speciesOf(id).name, level: lvl, xp: 0, hp: 0, moves: unlockedMoves(id, lvl), status: null };
+    // 0.8.0: Gegner wie Tiamat oder der Rotdrache Erzunterweltler behalten ihren Namen, auch wenn die Art im Glut-Weg anders heißt.
+    const foe = { species: id, name: entry.name || speciesOf(id).name, level: lvl, xp: 0, hp: 0, moves: unlockedMoves(id, lvl), status: null };
     foe.hp = stats(foe).hp;
     foe.mana = maxMana(foe);
     return foe;

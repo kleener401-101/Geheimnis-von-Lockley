@@ -181,54 +181,21 @@
       ['curse.ogg', 0.8, 0.7, 0.56, 1.4, { s: 0.2 }],
       ['shriek1.ogg', 1.3, 0.8, 0.36, 1.0]
     ] },
-    /* ===== 0.7.0: Eigene Schreie für die Starter-Drachen und die fünf Evolutionsstufen (Freesound CC0, Dateien fs-*.ogg) ===== */
-    /* Starter Drache: kleiner, heller Baby-Drachenruf mit kurzem Funkeln */
+    /* ===== 0.7.0/0.8.0: Eigene Schreie für die rote Drachenlinie (Glutwelpe, Brandschwinge, Schlackenfürst, Weltenreißer; Freesound CC0, Dateien fs-*.ogg) ===== */
+    /* Glutwelpe: kleiner, heller Baby-Drachenruf mit kurzem Funkeln */
     drache: { fx: { rev: 0.16, revLen: 1.2, drive: 0.18, lp: 5200, gain: 1.1 }, lay: [
       ['fs-drache-roar.ogg', 0, 1.32, 0.9, 0.95, { s: 0.05, hp: 220, lp: 5200, re: 1.12, fo: 0.3 }],
       ['fs-drache-growl-short.ogg', 0.16, 1.45, 0.55, 0.7, { s: 0.02, hp: 300, att: 0.04 }],
       ['fs-twinkle.ogg', 0.3, 1.5, 0.16, 0.6, { lp: 6000 }]
     ] },
-    /* Starter Drache 2. Entwicklung: dunklerer, kräftigerer Drachenruf */
+    /* Brandschwinge: dunklerer, kräftigerer Drachenruf */
     starter2: { fx: { rev: 0.2, revLen: 1.4, drive: 0.3, lp: 4200, gain: 1.08, sub: [50, 0.18, 0.9] }, lay: [
       ['fs-drache-growl-intimidating.ogg', 0, 1.02, 0.9, 1.35, { s: 0.1, lp: 4400, fo: 0.4 }],
       ['fs-drache-roar-slow.ogg', 0.22, 0.92, 0.62, 1.5, { s: 0.05, lp: 3600, att: 0.08 }],
       ['fs-beast-growl1.ogg', 0.5, 0.78, 0.34, 1.0, { s: 0.1, lp: 2600 }]
     ] },
-    /* Sturmdrache: schneller Ruf mit elektrischem Knacken */
-    sturmdrache: { fx: { rev: 0.14, revLen: 1.1, drive: 0.34, lp: 5600, gain: 1.06 }, lay: [
-      ['fs-beast-growl9.ogg', 0, 1.25, 0.85, 0.95, { s: 0.05, hp: 200, lp: 5200, re: 1.3 }],
-      ['fs-electric-combo.ogg', 0.05, 1.1, 0.55, 1.0, { s: 0.0, hp: 400 }],
-      ['fs-short-circuit.ogg', 0.3, 1.3, 0.34, 0.8, { s: 0.1, hp: 500 }],
-      ['fs-beast-growl8.ogg', 0.42, 1.18, 0.42, 0.7, { s: 0.1, lp: 4200 }]
-    ] },
-    /* Gewitterdrache: mächtiges Drachenbrüllen über rollendem Donner */
-    gewitterdrache: { fx: { rev: 0.26, revLen: 1.8, drive: 0.34, lp: 4200, gain: 1.06, sub: [44, 0.28, 1.5] }, lay: [
-      ['fs-dragon-roar1.ogg', 0, 0.86, 0.85, 1.8, { s: 0.2, lp: 4200, att: 0.06, fo: 0.5 }],
-      ['fs-thunder5.ogg', 0.05, 0.9, 0.5, 1.7, { s: 0.2, lp: 3600, att: 0.02, fo: 0.6 }],
-      ['fs-dragon-roar-frasbr.ogg', 0.5, 0.82, 0.42, 1.5, { s: 0.4, lp: 3200 }]
-    ] },
-    /* Knochendrache: rasselnde Knochen, hohles Ächzen und ein kalter Geisterhauch */
-    knochendrache: { fx: { rev: 0.32, revLen: 1.8, drive: 0.24, lp: 4800, gain: 1.04 }, lay: [
-      ['fs-rattling-bones.ogg', 0, 0.95, 0.85, 1.2, { s: 0.1, hp: 250, lp: 5200 }],
-      ['fs-skeleton-gasp.ogg', 0.1, 0.92, 0.8, 1.3, { s: 0.05, lp: 4200 }],
-      ['fs-beast-growl8.ogg', 0.3, 1.15, 0.45, 0.85, { s: 0.1, lp: 3600, re: 0.9 }],
-      ['fs-rattling-bones.ogg', 0.75, 1.2, 0.5, 0.7, { s: 1.2, hp: 350 }]
-    ] },
-    /* Todesdrache: todbringendes Ausatmen, dunkles Grollen und ein Fluch-Streicher */
-    todesdrache: { fx: { rev: 0.36, revLen: 2.0, drive: 0.4, lp: 3200, gain: 1.06, sub: [40, 0.3, 1.6] }, lay: [
-      ['fs-drache-dying-breath.ogg', 0, 0.8, 0.88, 1.7, { s: 0.2, lp: 3200, att: 0.08, fo: 0.5 }],
-      ['fs-drache-growl-ominous.ogg', 0.25, 0.72, 0.62, 1.7, { s: 0.4, lp: 2600 }],
-      ['fs-dark-stinger.ogg', 0.85, 0.9, 0.42, 1.0, { s: 0.05, lp: 4200 }]
-    ] },
-    /* Auroradrache: schimmernder, heller Gesang mit Glocken und funkelndem Licht */
-    auroradrache: { fx: { rev: 0.36, revLen: 2.2, drive: 0.1, lp: 7200, gain: 1.02 }, lay: [
-      ['fs-drache-sing.ogg', 0, 1.0, 0.8, 1.9, { s: 0.1, lp: 7000, att: 0.1, fo: 0.6 }],
-      ['fs-holy-light.ogg', 0.15, 1.0, 0.5, 2.2, { s: 0.2, lp: 6000, att: 0.25, fo: 0.8 }],
-      ['fs-shine-chime.ogg', 0.55, 1.0, 0.42, 1.4, { s: 0.1 }],
-      ['fs-beast-growl9.ogg', 0.3, 1.55, 0.24, 0.8, { s: 0.05, hp: 400, lp: 5200 }]
-    ] },
 
-    /* ===== 0.7.0: Aktions-Klänge je Art =====
+    /* ===== 0.7.0/0.8.0: Aktions-Klänge je Art =====
        Werden über Cries.playEvent(art, 'atk' | 'phys' | 'magic' | 'hit' | 'faint') gespielt; '*#evolve' ist der gemeinsame Evolutionseffekt.
        atk = normaler Angriff (Biss/Klaue/Feuer), phys = Spezialangriff physisch, magic = Spezialangriff magisch. */
     'drache#atk': { fx: { drive: 0.2, lp: 6000, gain: 1.15 }, lay: [
@@ -280,134 +247,63 @@
       ['fs-skeleton-gasp.ogg', 0.35, 0.85, 0.4, 0.9, { s: 0.1, lp: 3000 }],
       ['fs-hit6.ogg', 0.8, 0.62, 0.78, 0.5, { lp: 1200 }]
     ] },
-    'sturmdrache#atk': { fx: { drive: 0.26, lp: 6200, gain: 1.14 }, lay: [
-      ['fs-jaw-snap.ogg', 0, 1.0, 0.9, 0.42, { s: 0.02, hp: 200 }],
-      ['fs-short-circuit.ogg', 0.04, 1.35, 0.68, 0.75, { s: 0.1, hp: 400 }],
-      ['fs-beast-growl9.ogg', 0, 1.2, 0.42, 0.55, { s: 0.05, lp: 4600 }]
+    /* 0.8.0: Schlackenfürst (rotdrache) – schwerer Feuerdrache: Biss, Krallen, Flammenatem, tiefer Todesschrei */
+    'rotdrache#atk': { fx: { drive: 0.3, lp: 5600, gain: 1.14 }, lay: [
+      ['fs-jaw-snap.ogg', 0, 0.9, 0.9, 0.45, { hp: 150 }],
+      ['fs-bite-chomp.ogg', 0.16, 0.95, 0.72, 0.75, { s: 0.3, hp: 200 }],
+      ['fs-fire-whoosh.ogg', 0.24, 1.0, 0.5, 0.85, { lp: 5000 }]
     ] },
-    'sturmdrache#phys': { fx: { drive: 0.3, lp: 6000, gain: 1.14 }, lay: [
-      ['fs-swipe-whoosh.ogg', 0, 1.0, 0.6, 0.3, { hp: 250 }],
-      ['fs-claw-rip.ogg', 0.1, 1.1, 0.82, 0.75, { s: 0.1, hp: 180, lp: 5200 }],
-      ['fs-electric-combo.ogg', 0.16, 1.0, 0.72, 1.05, { hp: 350 }]
+    'rotdrache#phys': { fx: { drive: 0.34, lp: 5000, gain: 1.14 }, lay: [
+      ['fs-monster-growls-attack.ogg', 0, 0.86, 0.78, 0.95, { hp: 120, lp: 4800 }],
+      ['fs-swipe-whoosh.ogg', 0.08, 1.05, 0.58, 0.3, { hp: 250 }],
+      ['fs-claw-rip.ogg', 0.18, 1.05, 0.88, 0.95, { s: 0.1, hp: 160, lp: 5000 }],
+      ['fs-fire-whoosh.ogg', 0.34, 1.0, 0.5, 0.95, { s: 0.15, lp: 4800 }]
     ] },
-    'sturmdrache#magic': { fx: { rev: 0.18, revLen: 1.1, drive: 0.22, lp: 6400, gain: 1.12 }, lay: [
-      ['fs-magic-blast.ogg', 0, 1.25, 0.7, 1.0, { s: 0.25, hp: 300 }],
-      ['fs-short-circuit.ogg', 0.1, 1.1, 0.75, 0.9, { hp: 350 }],
-      ['fs-electric-combo.ogg', 0.24, 0.95, 0.7, 1.0, { s: 0.1, hp: 300 }]
+    'rotdrache#magic': { fx: { rev: 0.22, revLen: 1.4, drive: 0.26, lp: 5600, gain: 1.12 }, lay: [
+      ['fs-dragon-breath-fire.ogg', 0, 0.95, 0.92, 1.45, { s: 0.3, hp: 100, lp: 5400, att: 0.1 }],
+      ['fs-fire-breath.ogg', 0.16, 1.05, 0.58, 1.25, { s: 0.3, lp: 5000 }],
+      ['fs-fire-whoosh.ogg', 0.04, 0.95, 0.55, 1.0, { lp: 5000 }],
+      ['fs-magic-blast.ogg', 0.3, 1.2, 0.45, 0.95, { s: 0.3, hp: 250 }]
     ] },
-    'sturmdrache#hit': { fx: { drive: 0.26, lp: 5200, gain: 1.2 }, lay: [
-      ['fs-hit5.ogg', 0, 1.1, 0.95, 0.32, { hp: 120 }],
-      ['fs-short-circuit.ogg', 0.03, 1.5, 0.4, 0.45, { s: 0.2, hp: 500, fo: 0.25 }],
-      ['fs-beast-growl8.ogg', 0.06, 1.25, 0.45, 0.5, { s: 0.1, lp: 4000, fo: 0.25 }]
+    'rotdrache#hit': { fx: { drive: 0.3, lp: 4600, gain: 1.2 }, lay: [
+      ['fs-hit5.ogg', 0, 0.95, 0.95, 0.32, { hp: 100 }],
+      ['fs-hit6.ogg', 0.03, 0.9, 0.8, 0.5, { lp: 4000 }],
+      ['fs-beast-growl1.ogg', 0.05, 0.9, 0.5, 0.6, { s: 0.1, lp: 3400, fo: 0.25 }]
     ] },
-    'sturmdrache#faint': { fx: { rev: 0.16, revLen: 1.2, drive: 0.2, lp: 4400, gain: 1.08 }, lay: [
-      ['fs-beast-growl9.ogg', 0, 0.85, 0.72, 0.95, { s: 0.1, lp: 3600, re: 0.72, fo: 0.4 }],
-      ['fs-short-circuit.ogg', 0.3, 1.3, 0.34, 0.6, { s: 0.1, hp: 450, re: 0.6 }],
-      ['fs-hit6.ogg', 0.55, 0.68, 0.72, 0.5, { lp: 1200 }]
+    'rotdrache#faint': { fx: { rev: 0.3, revLen: 1.8, drive: 0.28, lp: 3600, gain: 1.08 }, lay: [
+      ['fs-drache-death.ogg', 0, 0.9, 0.8, 1.7, { s: 1.2, lp: 3400, re: 0.72, fo: 0.5 }],
+      ['fs-drache-growl-tired.ogg', 0.3, 0.8, 0.45, 1.2, { s: 0.2, lp: 2800, re: 0.66 }],
+      ['fs-hit6.ogg', 0.95, 0.58, 0.76, 0.5, { lp: 1100 }]
     ] },
-    'gewitterdrache#atk': { fx: { drive: 0.3, lp: 5600, gain: 1.14 }, lay: [
-      ['fs-bite-chomp.ogg', 0, 0.92, 0.85, 0.65, { s: 0.1, hp: 180 }],
-      ['fs-jaw-snap.ogg', 0.2, 0.8, 0.85, 0.45, { s: 0.02, hp: 150 }],
-      ['fs-thunder5.ogg', 0.05, 1.15, 0.52, 1.1, { s: 0.4, hp: 250, lp: 5200, fo: 0.4 }]
+    /* 0.8.0: Weltenreißer (tiamat) – fünfköpfiger Drachengott: alles eine Nummer größer */
+    'tiamat#atk': { fx: { drive: 0.34, lp: 5200, gain: 1.16 }, lay: [
+      ['fs-drache-growl-ominous.ogg', 0, 1.1, 0.82, 1.15, { s: 0.3, lp: 4000, fo: 0.4 }],
+      ['fs-jaw-snap.ogg', 0.12, 0.86, 0.9, 0.45, { hp: 130 }],
+      ['fs-bite-chomp.ogg', 0.24, 0.92, 0.75, 0.8, { s: 0.35, hp: 180 }],
+      ['fs-fire-whoosh.ogg', 0.3, 1.0, 0.52, 1.0, { lp: 5000 }]
     ] },
-    'gewitterdrache#phys': { fx: { drive: 0.34, lp: 5400, gain: 1.14 }, lay: [
-      ['fs-monster-growls-attack.ogg', 0, 0.86, 0.8, 0.95, { hp: 150, lp: 4800 }],
-      ['fs-claw-rip.ogg', 0.18, 1.0, 0.85, 0.9, { s: 0.1, hp: 180, lp: 5200 }],
-      ['fs-thunder5.ogg', 0.32, 1.0, 0.6, 1.25, { s: 0.7, hp: 220, lp: 5200, fo: 0.45 }]
+    'tiamat#phys': { fx: { drive: 0.38, lp: 4800, gain: 1.16, sub: [42, 0.22, 1.1] }, lay: [
+      ['fs-huge-growl.ogg', 0.04, 0.82, 0.62, 1.0, { s: 0.2, lp: 3600 }],
+      ['fs-monster-growls-attack.ogg', 0, 0.82, 0.8, 1.0, { hp: 120, lp: 4600 }],
+      ['fs-swipe-whoosh.ogg', 0.14, 1.0, 0.6, 0.3, { hp: 250 }],
+      ['fs-claw-rip.ogg', 0.24, 1.0, 0.9, 1.0, { s: 0.1, hp: 160, lp: 5000 }]
     ] },
-    'gewitterdrache#magic': { fx: { rev: 0.24, revLen: 1.5, drive: 0.26, lp: 6000, gain: 1.14 }, lay: [
-      ['fs-thunder5.ogg', 0.0, 1.0, 0.85, 1.45, { s: 0.15, lp: 6000, att: 0.02, fo: 0.5 }],
-      ['fs-magic-blast.ogg', 0.08, 1.15, 0.6, 1.1, { s: 0.3, hp: 300 }],
-      ['fs-electric-combo.ogg', 0.2, 0.9, 0.62, 1.0, { s: 0.05, hp: 300 }]
+    'tiamat#magic': { fx: { rev: 0.28, revLen: 1.6, drive: 0.26, lp: 6000, gain: 1.14 }, lay: [
+      ['fs-dragon-roar-frasbr.ogg', 0, 0.82, 0.62, 1.2, { s: 0.3, lp: 4800, att: 0.06 }],
+      ['fs-dragon-breath-fire.ogg', 0.1, 0.92, 0.9, 1.4, { s: 0.3, hp: 100, lp: 5600, att: 0.08 }],
+      ['fs-dark-stinger.ogg', 0.22, 0.9, 0.55, 1.3, { s: 0.05, lp: 6000 }],
+      ['fs-magic-blast.ogg', 0.42, 1.1, 0.58, 1.05, { s: 0.3, hp: 250 }]
     ] },
-    'gewitterdrache#hit': { fx: { drive: 0.3, lp: 5000, gain: 1.2 }, lay: [
+    'tiamat#hit': { fx: { drive: 0.32, lp: 4400, gain: 1.22 }, lay: [
       ['fs-hit5.ogg', 0, 0.9, 0.95, 0.34, { hp: 100 }],
-      ['fs-hit6.ogg', 0.03, 0.88, 0.82, 0.55, { lp: 4200 }],
-      ['fs-beast-growl9.ogg', 0.05, 0.82, 0.5, 0.6, { s: 0.1, lp: 3400, fo: 0.25 }]
+      ['fs-hit6.ogg', 0.03, 0.86, 0.82, 0.55, { lp: 3800 }],
+      ['fs-beast-growl9.ogg', 0.05, 0.8, 0.5, 0.65, { s: 0.1, lp: 3200, fo: 0.25 }]
     ] },
-    'gewitterdrache#faint': { fx: { rev: 0.2, revLen: 1.5, drive: 0.24, lp: 4000, gain: 1.08 }, lay: [
-      ['fs-beast-growl9.ogg', 0, 0.72, 0.72, 1.1, { s: 0.1, lp: 3400, re: 0.66, fo: 0.45 }],
-      ['fs-thunder5.ogg', 0.25, 1.3, 0.4, 0.95, { s: 0.2, lp: 2800, re: 0.6, fo: 0.5 }],
-      ['fs-hit6.ogg', 0.7, 0.62, 0.78, 0.5, { lp: 1200 }]
-    ] },
-    'knochendrache#atk': { fx: { drive: 0.26, lp: 6000, gain: 1.14 }, lay: [
-      ['fs-bite-chomp.ogg', 0, 1.0, 0.86, 0.65, { s: 0.2, hp: 250 }],
-      ['fs-jaw-snap.ogg', 0.1, 0.95, 0.85, 0.42, { s: 0.02, hp: 300 }],
-      ['fs-bones.ogg', 0.05, 1.3, 0.5, 0.7, { s: 0.5, hp: 350 }]
-    ] },
-    'knochendrache#phys': { fx: { drive: 0.3, lp: 5600, gain: 1.14 }, lay: [
-      ['fs-rattling-bones.ogg', 0, 1.2, 0.72, 0.8, { s: 0.2, hp: 300, lp: 5600 }],
-      ['fs-claw-rip.ogg', 0.12, 1.15, 0.85, 0.85, { s: 0.1, hp: 200, lp: 5200 }],
-      ['fs-bite-chomp.ogg', 0.4, 1.2, 0.72, 0.65, { s: 0.5, hp: 250 }]
-    ] },
-    'knochendrache#magic': { fx: { rev: 0.3, revLen: 1.5, drive: 0.2, lp: 5600, gain: 1.1 }, lay: [
-      ['fs-skeleton-gasp.ogg', 0, 0.9, 0.8, 1.3, { s: 0.05, lp: 5000 }],
-      ['fs-beast-breath.ogg', 0.2, 0.85, 0.55, 1.0, { s: 0.05, lp: 4200 }],
-      ['fs-bones.ogg', 0.15, 1.1, 0.6, 1.2, { s: 0.3, hp: 250 }],
-      ['fs-magic-blast.ogg', 0.25, 1.4, 0.5, 0.95, { s: 0.35, hp: 350 }]
-    ] },
-    'knochendrache#hit': { fx: { drive: 0.26, lp: 5200, gain: 1.2 }, lay: [
-      ['fs-hit5.ogg', 0, 1.05, 0.92, 0.32, { hp: 120 }],
-      ['fs-rattling-bones.ogg', 0.02, 1.25, 0.62, 0.5, { s: 0.4, hp: 350, fo: 0.25 }],
-      ['fs-skeleton-gasp.ogg', 0.08, 1.15, 0.42, 0.45, { s: 0.1, lp: 4000, fo: 0.25 }]
-    ] },
-    'knochendrache#faint': { fx: { rev: 0.22, revLen: 1.5, drive: 0.18, lp: 4600, gain: 1.08 }, lay: [
-      ['fs-rattling-bones.ogg', 0, 0.9, 0.82, 1.2, { s: 0.1, hp: 250, lp: 4800, re: 0.7 }],
-      ['fs-skeleton-gasp.ogg', 0.3, 0.82, 0.72, 1.2, { s: 0.05, lp: 3600, re: 0.7 }],
-      ['fs-hit6.ogg', 0.85, 0.6, 0.72, 0.5, { lp: 1100 }]
-    ] },
-    'todesdrache#atk': { fx: { drive: 0.34, lp: 4800, gain: 1.14 }, lay: [
-      ['fs-bite-chomp.ogg', 0, 0.86, 0.86, 0.7, { s: 0.1, hp: 150 }],
-      ['fs-monster-growls-attack.ogg', 0.08, 0.78, 0.62, 0.9, { s: 0.4, hp: 120, lp: 4200 }],
-      ['fs-dark-stinger.ogg', 0.12, 1.2, 0.42, 0.8, { s: 0.05, lp: 4800 }]
-    ] },
-    'todesdrache#phys': { fx: { drive: 0.36, lp: 4800, gain: 1.14 }, lay: [
-      ['fs-huge-growl.ogg', 0.05, 0.82, 0.5, 0.95, { s: 0.25, lp: 3800 }],
-      ['fs-monster-growls-attack.ogg', 0, 0.82, 0.8, 0.9, { hp: 120, lp: 4400 }],
-      ['fs-claw-rip.ogg', 0.14, 0.95, 0.88, 0.9, { s: 0.1, hp: 180, lp: 4600 }],
-      ['fs-dark-stinger.ogg', 0.3, 1.05, 0.55, 1.1, { s: 0.05, lp: 5200 }]
-    ] },
-    'todesdrache#magic': { fx: { rev: 0.3, revLen: 1.5, drive: 0.3, lp: 5000, gain: 1.12 }, lay: [
-      ['fs-dark-stinger.ogg', 0, 0.95, 0.72, 1.2, { s: 0.05, lp: 5600 }],
-      ['fs-dragon-breath-fire.ogg', 0.12, 0.88, 0.82, 1.25, { s: 0.3, hp: 100, lp: 4200, att: 0.08 }],
-      ['fs-magic-blast.ogg', 0.25, 1.05, 0.55, 1.0, { s: 0.3, hp: 250, lp: 4800 }]
-    ] },
-    'todesdrache#hit': { fx: { drive: 0.32, lp: 4600, gain: 1.2 }, lay: [
-      ['fs-hit5.ogg', 0, 0.92, 0.95, 0.34, { hp: 100 }],
-      ['fs-hit6.ogg', 0.03, 0.85, 0.82, 0.55, { lp: 3800 }],
-      ['fs-drache-growl-ominous.ogg', 0.05, 1.05, 0.48, 0.6, { s: 0.8, lp: 3200, fo: 0.25 }]
-    ] },
-    'todesdrache#faint': { fx: { rev: 0.3, revLen: 1.8, drive: 0.28, lp: 3600, gain: 1.08 }, lay: [
-      ['fs-drache-death.ogg', 0, 0.92, 0.8, 1.7, { s: 1.2, lp: 3400, re: 0.72, fo: 0.5 }],
-      ['fs-dark-stinger.ogg', 0.35, 0.75, 0.5, 1.1, { s: 0.05, lp: 3600 }],
-      ['fs-hit6.ogg', 0.95, 0.58, 0.76, 0.5, { lp: 1000 }]
-    ] },
-    'auroradrache#atk': { fx: { rev: 0.22, revLen: 1.2, drive: 0.08, lp: 7400, gain: 1.1 }, lay: [
-      ['fs-iceball.ogg', 0, 1.0, 0.85, 0.8, { hp: 250, lp: 7400 }],
-      ['fs-twinkle.ogg', 0.08, 1.0, 0.5, 0.9, { s: 0.05 }],
-      ['fs-shine-chime.ogg', 0.16, 1.1, 0.42, 0.8, { s: 0.05 }]
-    ] },
-    'auroradrache#phys': { fx: { rev: 0.2, revLen: 1.2, drive: 0.12, lp: 7000, gain: 1.12 }, lay: [
-      ['fs-swipe-whoosh.ogg', 0, 1.05, 0.62, 0.3, { hp: 300 }],
-      ['fs-claw-rip.ogg', 0.08, 1.2, 0.78, 0.75, { s: 0.15, hp: 300, lp: 6000 }],
-      ['fs-shine-chime.ogg', 0.1, 1.05, 0.4, 0.9, { s: 0.05 }],
-      ['fs-twinkle.ogg', 0.26, 1.0, 0.45, 0.8, { s: 0.05 }]
-    ] },
-    'auroradrache#magic': { fx: { rev: 0.3, revLen: 1.6, drive: 0.06, lp: 7600, gain: 1.08 }, lay: [
-      ['fs-holy-light.ogg', 0, 1.1, 0.55, 1.5, { s: 0.2, lp: 7000, att: 0.2, fo: 0.7 }],
-      ['fs-iceball.ogg', 0.1, 0.85, 0.72, 0.9, { hp: 250, lp: 7000 }],
-      ['fs-magic-blast.ogg', 0.2, 1.2, 0.55, 1.0, { s: 0.35, hp: 350 }],
-      ['fs-twinkle.ogg', 0.5, 1.0, 0.5, 1.0, { s: 0.05 }]
-    ] },
-    'auroradrache#hit': { fx: { drive: 0.14, lp: 6400, gain: 1.2 }, lay: [
-      ['fs-hit5.ogg', 0, 1.1, 0.92, 0.32, { hp: 120 }],
-      ['fs-beast-growl9.ogg', 0.04, 1.5, 0.45, 0.5, { s: 0.05, hp: 400, lp: 5200, fo: 0.25 }],
-      ['fs-shine-chime.ogg', 0.06, 0.8, 0.3, 0.5, { s: 0.1, fo: 0.3 }]
-    ] },
-    'auroradrache#faint': { fx: { rev: 0.3, revLen: 1.6, drive: 0.08, lp: 6200, gain: 1.06 }, lay: [
-      ['fs-drache-growl-tired.ogg', 0, 1.25, 0.78, 1.3, { s: 0.05, lp: 5200, re: 0.72, fo: 0.5 }],
-      ['fs-shine-chime.ogg', 0.3, 0.72, 0.45, 1.1, { s: 0.1, re: 0.8 }],
-      ['fs-hit6.ogg', 0.8, 0.6, 0.68, 0.5, { lp: 1200 }]
+    'tiamat#faint': { fx: { rev: 0.34, revLen: 2.0, drive: 0.3, lp: 3400, gain: 1.1 }, lay: [
+      ['fs-drache-death.ogg', 0, 0.86, 0.82, 1.8, { s: 1.1, lp: 3200, re: 0.68, fo: 0.5 }],
+      ['fs-huge-growl.ogg', 0.3, 0.72, 0.5, 1.1, { s: 0.4, lp: 3000, re: 0.66 }],
+      ['fs-drache-dying-breath.ogg', 0.7, 0.8, 0.5, 1.2, { s: 0.2, lp: 3000, fo: 0.6 }],
+      ['fs-hit6.ogg', 1.1, 0.55, 0.76, 0.5, { lp: 1000 }]
     ] },
     /* Gemeinsamer Evolutions-Übergang (Menü): aufsteigender Chor mit Harfe, Energie und Funkeln */
     '*#evolve': { fx: { rev: 0.3, revLen: 1.8, drive: 0.08, lp: 7600, gain: 1.08 }, lay: [
@@ -559,7 +455,7 @@
     return end - when;
   }
 
-  // 0.7.0: Starter-Drache, Starter Drache 2. Entwicklung und die fünf Evolutionsstufen haben eigene Schreie (siehe CRY).
+  // 0.8.0: Die vier Stufen der roten Drachenlinie (Glutwelpe, Brandschwinge, Schlackenfürst, Weltenreißer) haben eigene Schreie (siehe CRY).
   // CRY_ALIAS bleibt als Rückfall für künftige Arten: ein Eintrag leiht sich den Schrei einer verwandten Art.
   const CRY_ALIAS = {};
   const cryId = (id) => (CRY[id] ? id : (CRY_ALIAS[id] && CRY[CRY_ALIAS[id]] ? CRY_ALIAS[id] : id));

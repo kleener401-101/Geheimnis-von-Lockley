@@ -658,6 +658,12 @@ body.is-fullscreen #world-screen { padding-top: 0; }
 .evo-node.is-locked-level .evo-sub, .evo-node.is-locked-stage .evo-sub { color: #8a7fa3; }
 .evo-node.is-locked-branch .evo-sub { color: #b06a74; }
 .evo-node:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* 0.8.0: Platzhalter für die drei noch nicht spielbaren Evolutionswege */
+.evo-branch-label.is-coming { color: #6f6488; }
+.evo-branch-label.is-coming em { color: #5d5474; }
+.evo-coming { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 4px 10px; text-align: center; border: 1px dashed #342b4a; border-radius: 4px; background: repeating-linear-gradient(135deg, rgba(16, 12, 26, .85) 0 8px, rgba(9, 7, 15, .85) 8px 16px); color: var(--dim); cursor: not-allowed; user-select: none; }
+.evo-coming-tag { font: 800 11px/1 'Press Start 2P', monospace; letter-spacing: .5px; color: #8d80a8; text-shadow: 0 1px 0 #000; }
+.evo-coming-sub { font: 500 11px/1.25 'Pixelify Sans', sans-serif; color: #6c6086; }
 .evo-actions { position: sticky; bottom: -2px; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 2px; padding: 6px 10px; border: 1px solid #3a304e; border-radius: 3px; background: #0f0b19; box-shadow: 0 -8px 14px rgba(5, 4, 10, .7); }
 .evo-pick { flex: 1 1 260px; font: 600 13px/1.35 'Pixelify Sans', sans-serif; color: var(--cream); }
 #evo-confirm { min-width: 130px; }

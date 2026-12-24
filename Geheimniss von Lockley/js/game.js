@@ -18,10 +18,6 @@
   let charPick = null, starterPick = null, introIndex = 0, endingIdx = 0;
   // walkDist = zurückgelegte Strecke seit dem Losgehen (logische Pixel); daran hängt der Laufzyklus des Hauptcharakters.
   let P = { x: 0, y: 0, tx: 0, ty: 0, px: 0, py: 0, dir: 'up', frame: 0, moving: false, fromX: 0, fromY: 0, t0: 0, dur: 150, walkDist: 0, walkStart: 0 };
-  // Begleitdrache (0.7.0): läuft auf der Weltkarte mit Laufanimation hinter dem Hauptcharakter her.
-  // queue enthält die Kacheln, die der Spieler gerade verlassen hat; der Drache läuft sie der Reihe nach nach.
-  let F = { x: 0, y: 0, px: 0, py: 0, dir: 'south', moving: false, fromX: 0, fromY: 0, tx: 0, ty: 0, t0: 0, dur: 150, walkDist: 0, walkStart: 0, queue: [] };
-  const FOLLOWER_SIZE = 28;
 
   /* ---------- Standardzustand & Speichern ---------- */
   function defaultState() {
@@ -58,13 +54,14 @@
   function evoStateOf(s) {
     const br = evoBranch(s && s.path);
     const stage = Math.max(0, Math.min(3, Math.floor((s && s.stage) || 0)));
-    if (!br || stage === 0) return { path: null, stage: 0 };
+    // 0.8.0: Nur der Glut-Weg ist spielbar; alte Pfade gestrichener Wege (Nordlicht, Knochen, Sturm) werden zurückgesetzt.
+    if (!br || br.coming || stage === 0) return { path: null, stage: 0 };
     return { path: br.id, stage };
   }
   function evoSpeciesAt(path, stage) {
     if (!path || stage < 1) return D.EVOLUTION.starter;
     const br = evoBranch(path);
-    return br ? br.species[stage - 1] : D.EVOLUTION.starter;
+    return br && !br.coming ? (br.species[stage - 1] || D.EVOLUTION.starter) : D.EVOLUTION.starter;
   }
   function makeStarter(level, xp) {
     const m = makeMonster(D.EVOLUTION.starter, Math.max(1, Math.min(30, level || 5)));
@@ -107,8 +104,7 @@
     try { state.player = { x: P.x, y: P.y, dir: P.dir }; state.savedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* Speicher voll oder gesperrt */ }
   }
   function readSaveRaw() {
-    try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; const s = JSON.parse(raw); if (!s || s.version !== 1 || !s.flags || !(s.flags.heroChosen || s.flags.starterChosen) || !Array.isArray(s.party) || !s.party.every((m) => m && D.SPECIES[m.species])) return null; return s; } catch (e) { return null; }
-  }
+    try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; const s = JSON.parse(raw); if (!s || s.version !== 1 || !s.flags || !(s.flags.heroChosen || s.flags.starterChosen) || !Array.isArray(s.party) || !s.party.every((m) => m && typeof m.species === 'string')) return null; return s; } catch (e) { return null; } }
   function hasSave() { return !!readSaveRaw(); }
   function loadGame() {
     const s = readSaveRaw(); if (!s) return false;
@@ -126,7 +122,8 @@
     for (const k of Object.keys(st.items)) if (st.items[k] !== 0 && !D.ITEMS[k]) delete st.items[k];
     st.quests = s.quests || {}; st.defeatedTrainers = s.defeatedTrainers || {}; st.visited = s.visited || {};
     let uid = Math.max(1, Math.floor(s.nextUid || 1));
-    const fix = (arr) => (Array.isArray(arr) ? arr : []).map(normalizeMonster).filter(Boolean).map((m) => { if (!m.uid || m.uid >= 1e9) m.uid = uid++; return m; });
+    // 0.8.0: Alte Spielstände mit Arten gestrichener Evolutionswege werden als Glutwelpe gleichen Levels weitergeführt.
+    const fix = (arr) => (Array.isArray(arr) ? arr : []).map((m) => (m && !D.SPECIES[m.species] ? Object.assign({}, m, { species: D.EVOLUTION.starter }) : m)).map(normalizeMonster).filter(Boolean).map((m) => { if (!m.uid || m.uid >= 1e9) m.uid = uid++; return m; });
     const oldParty = fix(s.party);
     const evo = evoStateOf(s.evolution);
     // Neues Format (ab 0.6.0): genau ein Begleiter, Evolutionsweg und Stufe gespeichert.
@@ -558,7 +555,7 @@
     const card = $('starter-drache'), on = starterPick === 'drache';
     if (card) { card.classList.toggle('selected', on); card.setAttribute('aria-checked', on ? 'true' : 'false'); card.tabIndex = 0; }
     const btn = $('btn-starter-choose'); if (btn) btn.disabled = !on;
-    const hint = $('starter-hint'); if (hint) hint.textContent = on ? 'Starter Drache gewählt – er begleitet dich nach Ravenshollow.' : 'Wähle den Drachen in der Mitte. Die anderen Plätze kommen später.';
+    const hint = $('starter-hint'); if (hint) hint.textContent = on ? D.SPECIES[D.EVOLUTION.starter].name + ' gewählt – er begleitet dich nach Ravenshollow.' : 'Wähle den Drachen in der Mitte. Die anderen Plätze kommen später.';
   }
   function chooseStarter() {
     if (starterPick !== 'drache' || !state) return;
@@ -576,40 +573,8 @@
   let worldCanvas = null, wctx = null, warping = false;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  /* ---------- Begleitdrache auf der Weltkarte ---------- */
-  // Setzt den Drachen auf die Kachel des Spielers zurück (beim Betreten der Welt, nach Gebietswechseln und Teleports).
-  function resetFollower() {
-    F.x = P.x; F.y = P.y; F.px = P.x * 16; F.py = P.y * 16; F.tx = P.x; F.ty = P.y; F.fromX = F.px; F.fromY = F.py;
-    F.moving = false; F.walkDist = 0; F.walkStart = 0; F.queue = []; F.dir = 'south';
-  }
-  function startFollowerNext() {
-    const nx = F.queue.shift(); if (!nx) return;
-    F.fromX = F.px; F.fromY = F.py; F.tx = nx.x; F.ty = nx.y; F.t0 = performance.now(); F.dur = nx.dur; F.moving = true; F.walkStart = F.walkDist;
-    const dx = nx.x - F.x, dy = nx.y - F.y;
-    if (dx > 0) F.dir = 'east'; else if (dx < 0) F.dir = 'west'; else if (dy > 0) F.dir = 'south'; else if (dy < 0) F.dir = 'north';
-    F.x = nx.x; F.y = nx.y; // Zielkachel; px/py laufen im Tween von der alten zur neuen Position
-  }
-  // Der Spieler hat seine alte Kachel (prevX, prevY) verlassen: Der Drache läuft dorthin nach.
-  function followerStep(prevX, prevY, dur) {
-    if (F.queue.length >= 6) F.queue.shift();
-    F.queue.push({ x: prevX, y: prevY, dur: dur || 150 });
-    if (!F.moving) startFollowerNext();
-  }
-  function updateFollower() {
-    if (F.moving) {
-      const p = Math.min(1, (performance.now() - F.t0) / F.dur);
-      F.px = F.fromX + (F.tx * 16 - F.fromX) * p; F.py = F.fromY + (F.ty * 16 - F.fromY) * p;
-      F.walkDist = F.walkStart + Math.abs(F.px - F.fromX) + Math.abs(F.py - F.fromY);
-      if (p >= 1) {
-        F.px = F.tx * 16; F.py = F.ty * 16; F.walkDist = F.walkStart + 16; F.moving = false;
-        startFollowerNext();
-        if (!F.moving) { F.walkDist = 0; F.walkStart = 0; }
-      }
-    } else if (F.queue.length) startFollowerNext();
-  }
   function setPlayerTile(x, y, dir) {
     P.x = x; P.y = y; P.tx = x; P.ty = y; P.px = x * 16; P.py = y * 16; P.dir = dir || P.dir || 'up'; P.frame = 0; P.moving = false; P.walkDist = 0; P.walkStart = 0;
-    resetFollower();
     if (state) state.player = { x, y, dir: P.dir };
   }
   function enterWorld() {
@@ -695,9 +660,7 @@
         // Laufphase aus der zurückgelegten Strecke: jeder Schritt beginnt bei Bild 0 und läuft mit der Bewegung weiter.
         P.walkDist = P.walkStart + Math.abs(P.px - P.fromX) + Math.abs(P.py - P.fromY);
         if (p >= 1) {
-          const oldX = P.x, oldY = P.y, oldDur = P.dur;
           P.moving = false; P.x = P.tx; P.y = P.ty; P.px = P.x * 16; P.py = P.y * 16; P.frame = 0; P.walkDist = P.walkStart + 16;
-          followerStep(oldX, oldY, oldDur);
           onStepComplete();
           if (uiMode === 'world' && !dialogActive && !modalOpen && !warping) { const d = inputDir(); if (d) tryStep(d); else P.walkDist = 0; }
         }
@@ -706,10 +669,7 @@
       }
     } else if (P.moving) {
       P.moving = false; P.x = P.tx; P.y = P.ty; P.px = P.x * 16; P.py = P.y * 16; P.frame = 0; P.walkDist = 0;
-      resetFollower();
     }
-    updateFollower();
-    P.follower = F;
     if (uiMode === 'world' && wctx) World.draw(wctx, ts, P, state);
   }
 
@@ -902,7 +862,8 @@
     if (state.flags.bossDefeated) return;
     if (!state.flags.nebelschleierOpen) { await dialog(['Fünf gewaltige Schatten ragen aus dem Dachfirst. Der Nebel verwehrt dir den Blick.'], { name: 'Tiamat' }); return; }
     await dialog(D.STORY.bossIntro, { name: 'Tiamat' });
-    await Battle.start({ kind: 'boss', boss: true, enemyTeam: [{ species: 'tiamat', level: 15 }], trainerName: 'Tiamat', biome: 'schloss' });
+    // 0.8.0: Die Art „tiamat“ heißt im Glut-Weg „Weltenreißer“; der Endgegner behält seinen Namen Tiamat.
+    await Battle.start({ kind: 'boss', boss: true, enemyTeam: [{ species: 'tiamat', level: 15, name: 'Tiamat' }], trainerName: 'Tiamat', biome: 'schloss' });
   }
 
   // Geheime Drachen: Der Regenbogendrache (Blackwater), der Rotdrache Erzunterweltler (Ashford) und der Sternstaub-Drache (Toadwick).
@@ -917,7 +878,8 @@
     const ans = await dialog(intro, { name: dr.name, choices: [{ label: 'Kämpfen', value: 'yes' }, { label: 'Zurückweichen', value: 'no', ghost: true }] });
     if (ans !== 'yes') { await dialog(['Du weichst zurück. Der Drache senkt den Kopf – noch ist er nicht bereit für dich.'], { name: dr.name }); return; }
     await dialog([dr.name + ' ist ein uralter Drache. Ohne einen starken Begleiter und viele Vorräte hast du keine Chance.'], { name: 'Warnung' });
-    await Battle.start({ kind: 'boss', boss: true, bossFlag: dr.flag, enemyTeam: [{ species: dr.species, level: dr.level }], trainerName: dr.name, biome: biomeForTown(dr.town) });
+    // 0.8.0: Der Gegner behält seinen Weltnamen (z. B. „Rotdrache Erzunterweltler“), auch wenn die Art im Glut-Weg anders heißt.
+    await Battle.start({ kind: 'boss', boss: true, bossFlag: dr.flag, enemyTeam: [{ species: dr.species, level: dr.level, name: dr.name }], trainerName: dr.name, biome: biomeForTown(dr.town) });
   }
 
   async function handleUgin() {
@@ -1165,6 +1127,7 @@
 
   /* ---------- Evolutionsbaum (Menü-Tab „Evolution“) ---------- */
   function evoNodeState(branchId, stage) {
+    const br = evoBranch(branchId); if (!br || br.coming) return 'locked-branch';
     const e = state.evolution || { path: null, stage: 0 };
     const m = state.party[0]; const lv = m ? m.level : 1;
     const samePath = e.path === branchId;
@@ -1194,6 +1157,7 @@
       const cy = cyOfRow(bi), active = e.path === br.id;
       const cls = active ? 'on' : (e.path ? 'off' : 'base');
       lines.push('<path class="evo-line ' + cls + '" d="M' + startX + ' ' + startY + ' C ' + (startX + 30) + ' ' + startY + ', ' + (colX[0] - 30) + ' ' + cy + ', ' + colX[0] + ' ' + cy + '"/>');
+      if (br.coming) return; // Platzhalter-Weg: keine Stufen und keine Verbindungslinien
       for (let s = 0; s < 2; s++) {
         const reached = active && e.stage >= s + 2;
         const lcls = reached ? 'on' : (active ? 'next' : (e.path ? 'off' : 'base'));
@@ -1231,19 +1195,26 @@
       '<svg class="evo-lines" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + lines.join('') + '</svg>';
     h += nodeHTML(null, 0, 6, startY - nodeH / 2, true);
     D.EVOLUTION.branches.forEach((br, bi) => {
+      if (br.coming) {
+        // 0.8.0: Die drei anderen Wege sind nur noch Platzhalter und nicht wählbar.
+        h += '<div class="evo-branch-label is-coming" style="left:' + colX[0] + 'px;top:' + (bi * rowH - 2) + 'px"><b>' + br.name + '</b> <em>' + br.desc + '</em></div>';
+        h += '<div class="evo-coming" style="left:' + colX[0] + 'px;top:' + topOfRow(bi) + 'px;width:' + (colX[2] + nodeW - colX[0]) + 'px;height:' + nodeH + 'px" data-evo-coming="' + br.id + '" role="note" aria-label="' + br.name + ' – Coming soon, gesperrt"><span class="evo-coming-tag">Coming soon</span><span class="evo-coming-sub">Dieser Weg ist noch nicht freigeschaltet.</span></div>';
+        return;
+      }
       h += '<div class="evo-branch-label' + (e.path === br.id ? ' on' : '') + '" style="left:' + colX[0] + 'px;top:' + (bi * rowH - 2) + 'px"><b>' + br.name + '</b> <em>' + br.desc + '</em></div>';
       for (let s = 1; s <= 3; s++) h += nodeHTML(br.id, s, colX[s - 1], topOfRow(bi), false);
     });
     h += '</div></div>';
     const pickBr = evoPick ? evoBranch(evoPick.branch) : null;
+    if (pickBr && (pickBr.coming || !pickBr.species[evoPick.stage - 1])) evoPick = null; // Platzhalter-Weg nie auswählbar
     let pickText = 'Wähle eine freigeschaltete Stufe im Baum und drücke dann „Evolution“.';
     if (pickBr) {
       const target = D.SPECIES[pickBr.species[evoPick.stage - 1]];
       pickText = 'Ausgewählt: Stufe ' + evoPick.stage + ' · ' + target.name + ' (Zweig ' + pickBr.name + '). Mit „Evolution“ wird dieser Weg fest gewählt.';
     }
     h += '<div class="evo-actions"><div class="evo-pick" id="evo-pick-info">' + pickText + '</div><button type="button" id="evo-confirm" class="px-btn primary" ' + (pickBr ? '' : 'disabled') + '>Evolution</button></div>';
-    if (e.path && e.stage < 3) h += '<p class="evo-note">Der Weg „' + curBranch.name + '“ ist fest gewählt. Die anderen drei Zweige bleiben dauerhaft gesperrt.</p>';
-    else if (!e.path) h += '<p class="evo-note">Mit der ersten Evolution legst du deinen Zweig fest. Danach sind die anderen drei Zweige dauerhaft gesperrt.</p>';
+    if (e.path && e.stage < 3) h += '<p class="evo-note">Du folgst dem Weg „' + curBranch.name + '“. Die drei anderen Wege sind Platzhalter („Coming soon“) und nicht wählbar.</p>';
+    else if (!e.path) h += '<p class="evo-note">Spielbar ist der Weg „Glut“: Glutwelpe → Brandschwinge → Schlackenfürst → Weltenreißer. Die drei anderen Wege sind Platzhalter („Coming soon“).</p>';
     return h;
   }
   // Evolutions-Übergang (0.7.0): Der bisherige Drache löst sich in seiner Evolutionsanimation in Licht auf,
@@ -1293,7 +1264,7 @@
   async function onEvolveConfirm() {
     if (!evoPick || !state || evolving) return;
     const br = evoBranch(evoPick.branch), stage = evoPick.stage, m = state.party[0];
-    if (!br || !m) return;
+    if (!br || br.coming || !m) return;
     if (evoNodeState(br.id, stage) !== 'open') { toast('Diese Stufe ist nicht freigeschaltet.'); return; }
     const target = br.species[stage - 1], sp = D.SPECIES[target]; if (!sp) return;
     const oldName = D.SPECIES[m.species].name, fromId = m.species;
@@ -1375,8 +1346,8 @@
   function helpHTML() {
     return '<div class="help-grid">' +
       '<div class="help-card"><h3>Steuerung</h3><ul><li><kbd>W A S D</kbd> oder <kbd>Pfeiltasten</kbd>: Laufen (auf Touch: Steuerkreuz)</li><li><kbd>E</kbd> / <kbd>Leertaste</kbd> / <kbd>Enter</kbd>: Reden, Schilder lesen, Dialoge weiterblättern, bestätigen</li><li><kbd>Q</kbd> / <kbd>Esc</kbd>: Menü (Evolution, Beutel, Aufträge, Karte, Anleitung) · <kbd>M</kbd>: Karte</li><li><kbd>Shift</kbd> halten: schneller laufen · Im Kampf: <kbd>1</kbd>–<kbd>4</kbd> für Befehle, <kbd>Esc</kbd> zurück</li><li><kbd>F</kbd>: Vollbild an- und ausschalten – auf Handys und Tablets über die Vollbild-Taste oben rechts (wenn der Browser es unterstützt)</li></ul></div>' +
-      '<div class="help-card"><h3>Begleiter &amp; Kampf</h3><ul><li>Dein Starter Drache ist dein einziger Begleiter. Er hat die Attribute Leben, Angriff, Magischer Angriff, Verteidigung, Magische Abwehr, Geschwindigkeit und Mana sowie bis zu 4 Spezialangriffe.</li><li>Attacken haben einen von 12 Typen. Feuer schlägt z. B. Pflanze und Eis, Wasser schlägt Feuer und Stein, Pflanze schlägt Wasser und Stein, Licht schlägt Schatten. Sehr effektive Treffer richten 1,5-fachen Schaden an.</li><li>Statuswerte wie Brand, Gift und Schlaf schwächen Monster. Attacken mit Statuswirkung können Werte senken oder erhöhen (maximal ±2 Stufen).</li><li>Nach dem Sieg erhält dein Begleiter Erfahrung. Bei einem Levelaufstieg steigen die Attribute und auch das Mana, und neue Attacken werden gelernt.</li><li>Jedes Monster stößt beim Kampfbeginn seinen eigenen Schrei aus – echte, lokal gespeicherte Tier- und Monsteraufnahmen, zuerst der Gegner, dann dein eigener Begleiter.</li></ul></div>' +
-      '<div class="help-card"><h3>Mana, Items &amp; Evolution</h3><ul><li>Der Normale Angriff macht physischen Schaden und kostet kein Mana. Spezialangriffe kosten Mana: physische Attacken richten Schaden mit Angriff gegen Verteidigung an, magische Attacken mit Magischem Angriff gegen Magische Abwehr. Gegner nutzen dasselbe System.</li><li>Ist das Mana leer, hilft der Normale Angriff weiter – oder eine Kleine oder Große Manaflasche füllt es wieder auf. Manaflaschen wirken im Kampf (kosten einen Zug) und im Beutel außerhalb des Kampfes.</li><li>Händler verkaufen nur Items und Manaflaschen, keine Monster. Im Menü unter <b>Evolution</b> entwickelst du deinen Drachen: Ab Level 10 ist Stufe 1 frei, ab Level 20 Stufe 2, ab Level 30 Stufe 3. Mit der ersten Evolution legst du deinen Zweig fest.</li><li>Kleine Heiltränke, Große Heiltränke und Nebelkraut heilen Leben, Wutkraut und Schutzstein stärken im Kampf. Die Item-Knöpfe im Kampf zeigen das Bild des Gegenstands.</li></ul></div>' +
+      '<div class="help-card"><h3>Begleiter &amp; Kampf</h3><ul><li>Dein Drache ist dein einziger Begleiter. Auf der Weltkarte läuft er nicht mehr mit – er kämpft an deiner Seite und erscheint im Menü. Er hat die Attribute Leben, Angriff, Magischer Angriff, Verteidigung, Magische Abwehr, Geschwindigkeit und Mana sowie bis zu 4 Spezialangriffe.</li><li>Attacken haben einen von 12 Typen. Feuer schlägt z. B. Pflanze und Eis, Wasser schlägt Feuer und Stein, Pflanze schlägt Wasser und Stein, Licht schlägt Schatten. Sehr effektive Treffer richten 1,5-fachen Schaden an.</li><li>Statuswerte wie Brand, Gift und Schlaf schwächen Monster. Attacken mit Statuswirkung können Werte senken oder erhöhen (maximal ±2 Stufen).</li><li>Nach dem Sieg erhält dein Begleiter Erfahrung. Bei einem Levelaufstieg steigen die Attribute und auch das Mana, und neue Attacken werden gelernt.</li><li>Jedes Monster stößt beim Kampfbeginn seinen eigenen Schrei aus – echte, lokal gespeicherte Tier- und Monsteraufnahmen, zuerst der Gegner, dann dein eigener Begleiter.</li></ul></div>' +
+      '<div class="help-card"><h3>Mana, Items &amp; Evolution</h3><ul><li>Der Normale Angriff macht physischen Schaden und kostet kein Mana. Spezialangriffe kosten Mana: physische Attacken richten Schaden mit Angriff gegen Verteidigung an, magische Attacken mit Magischem Angriff gegen Magische Abwehr. Gegner nutzen dasselbe System.</li><li>Ist das Mana leer, hilft der Normale Angriff weiter – oder eine Kleine oder Große Manaflasche füllt es wieder auf. Manaflaschen wirken im Kampf (kosten einen Zug) und im Beutel außerhalb des Kampfes.</li><li>Händler verkaufen nur Items und Manaflaschen, keine Monster. Im Menü unter <b>Evolution</b> entwickelst du deinen Drachen auf dem Glut-Weg: Glutwelpe → Brandschwinge (ab Level 10) → Schlackenfürst (ab Level 20) → Weltenreißer (ab Level 30). Die drei anderen Wege sind Platzhalter („Coming soon“) und nicht wählbar.</li><li>Kleine Heiltränke, Große Heiltränke und Nebelkraut heilen Leben, Wutkraut und Schutzstein stärken im Kampf. Die Item-Knöpfe im Kampf zeigen das Bild des Gegenstands.</li></ul></div>' +
       '<div class="help-card"><h3>Städte, Quests &amp; Speichern</h3><ul><li>Lockley ist eine fiktive Grafschaft im Norden Englands. Jede der acht Städte hat ihre eigene Landschaft (Wiesen, Wald, Moor, Schnee, Küste, Heide, Asche, Pilz), eine kostenlose Nebelquelle (Heilung), Händler mit eigenem Angebot, Trainer und Leute mit Aufgaben.</li><li>Die Musik stellst du im Titelbildschirm unten links oder im Menü unter <b>Musik</b> leiser. Mit „Stumm“ schaltest du sie ganz aus.</li><li>Lockley besteht aus acht Städten und acht gewundenen Routen. An Ausgängen, Treppen und Toren wechselst du mit einer kurzen Schwarzblende in das nächste Gebiet.</li><li>Der Weg zum Schloss führt einmal rund durch die ganze Grafschaft: von Ravenshollow über den Whisper Trail nach Pinecliff, durch den Glowcap Pass nach Toadwick und weiter über Ashford, Thornbury und Blackwater zurück nach Ravenshollow. Erst der Waldrissplitter öffnet dort das Osttor zum Mire Causeway nach Mireford, dann geht es hinauf nach Greyfell und hinter dem Nebelschleier ins Schloss.</li><li>Schloss Duskcrown liegt hinter dem Nebelschleier am Nordtor von Greyfell. In seinen Hallen lauern auf jeder Etage Monster auf jedem freien Boden – ganz ohne Gras. Treppen führen Etage um Etage hinauf bis aufs Dach, wo Tiamat wartet.</li><li>Drei geheime Drachen verstecken sich: der Regenbogendrache bei Blackwater, der Rotdrache Erzunterweltler bei Ashford und der Sternstaub-Drache bei Toadwick. Sie sind weit stärker als wilde Monster.</li><li>Die Karte (<kbd>M</kbd>) zeigt die gesamte Lockley in HD: alle acht Städte, acht Routen und Schloss Duskcrown (alle Etagen als ein Schloss). Dein Standort ist gold umrandet und mit „Du“ markiert.</li><li>Aufträge belohnen dich mit Gold und Items. Der Fortschritt zählt besiegte wilde Monster der gesuchten Art.</li><li>Im hohen Gras (hohe Wiesen, Schilf, Schneegras, Dünengras, Heidekraut, Aschengras, Leuchtpilze) lauern wilde Monster – auch in den Gassen, Höfen und Gärten der Städte. Jede Stadt hat ein eigenes, großes Layout mit mehreren Monstergebieten. Auf den Routen stehen Späher auf Felsvorsprüngen: Kreuzt du ihr Blickfeld, fordern sie dich zum Kampf.</li><li>Das Spiel speichert automatisch im Browser. Über „Zum Titel“ und „Weiter“ setzt du dein Abenteuer fort.</li><li>Besiegst du alle Monster, wachst du in der letzten Stadt auf, wirst geheilt und verlierst 10 % deines Goldes.</li><li>Im Menü unter <b>Debug</b> bekommst du alle Items und kannst das Level deines Begleiters setzen.</li></ul></div></div>';
   }
   function openHelp() {

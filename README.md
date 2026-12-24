@@ -2,35 +2,41 @@
 
 Düsteres Pixel-Monster-Rollenspiel in der viktorianischen Grafschaft Lockley (8 Städte, 8 Routen, Schloss Duskcrown, Kämpfe, Musik, Spielstände).
 
-Aktuelle Version: **v0.7.0 Beta** (Vorabversion / pre-release).
+Aktuelle Version: **v0.8.0 Beta** (Vorabversion / pre-release).
 
 Das Spiel liegt im Ordner `Geheimniss von Lockley/`. Die Verpackung für Windows, Android und iPhone (PWA) liegt im Hauptordner.
 
-## Neu in Version 0.7.0 Beta
+## Neu in Version 0.8.0 Beta
 
-- **Animationen der beiden Starter-Drachen:** Starter Drache und Starter Drache 2. Entwicklung haben jetzt Ruhe (9 Bilder, animiert), Laufen in vier Richtungen, normalen Angriff, Spezialangriff (physisch), Spezialangriff (magisch), Treffer, Besiegt und eine Evolutionsanimation. Im Kampf zeigt der eigene Drache die Rückansicht (Norden), der Gegner die Vorderseite (Süden).
-- **Animierte Evolutionsstufen:** Sturmdrache, Gewitterdrache, Knochendrache, Todesdrache und Auroradrache haben Ruhe-, Angriffs-, Treffer- und Besiegt-Animation (Vorderseite; im Kampf für beide Seiten genutzt) statt eines starren Bildes.
+- **Rote Drachenlinie neu aufgebaut (Glut-Weg):** Die vier Stufen kommen jetzt als vollständige PixelLab-Charaktere aus dem Character Tool – mit 8 Richtungen und allen Animationen: Ruhe, Laufen in vier Richtungen, normaler Angriff, Spezialangriff physisch, Spezialangriff magisch, Treffer, Besiegt, Evolution und passenden Sounds. Alle Sprites sind transparent, vollständig im Bild und je Ansicht einheitlich zugeschnitten.
+  - Stufe 0: **Glutwelpe** (Starter)
+  - Stufe 1: **Brandschwinge** (ab Level 10)
+  - Stufe 2: **Schlackenfürst** (ab Level 20)
+  - Stufe 3: **Weltenreißer** (ab Level 30)
+- **Kampf:** Der eigene Drache zeigt die Rückansicht (Norden), der Gegner die Vorderseite (Süden) – auf allen Stufen mit allen Animationen. Die Bosse Tiamat und Rotdrache Erzunterweltler behalten ihre Namen; im Glut-Weg heißen ihre Arten Weltenreißer und Schlackenfürst.
+- **Nur noch ein Evolutionsweg:** Die drei anderen Wege (Nordlicht, Knochen, Sturm) und die fünf neu erzeugten Drachen Sturmdrache, Gewitterdrache, Knochendrache, Todesdrache und Auroradrache sind entfernt (Bilder, Sounds, Verweise). Die drei Wege stehen im Evolutionsbaum nur noch als Platzhalter „Coming soon“ und sind nicht wählbar.
+- **Kein Begleitdrache auf der Weltkarte:** Der Drache läuft nicht mehr hinter dem Helden her. Er bleibt der Begleiter in Kämpfen und im Menü.
 - **Evolutions-Übergang:** Bei der Evolution im Menü läuft ein kurzer Übergang mit Sound: Die alte Form spielt ihre Evolutionsanimation in goldenem Licht, danach erscheint die neue Form. Evolutionsbaum und aktuelle Zeile animieren ihre Ruhebilder, ebenso die Starterwahl.
-- **Begleitdrache auf der Weltkarte:** Der Starter Drache läuft als Begleiter hinter dem Helden her (Laufanimation in alle vier Richtungen, im Stand Seitenansicht).
-- **Rufe und Kampf-Sounds:** 41 neue freie Sounds (CC0, Freesound) für die Rufe beider Starter-Drachen und der fünf Evolutionsstufen sowie für Angriff (Klaue, Biss, Feuer), Spezialangriff magisch, Treffer, Besiegt und Evolution. Alle stehen mit Titel, Autor, Freesound-ID und Lizenz in `Geheimniss von Lockley/assets/audio/music/CREDITS.txt`.
+- **Spielstände:** Alte Spielstände mit Arten gestrichener Evolutionswege werden als Glutwelpe (gleiches Level, Weg zurückgesetzt) weitergeführt.
+- **Sounds:** Rufe und Aktionsklänge für alle vier Stufen der roten Linie (31 Sounds, CC0/Freesound); die nicht mehr benutzten Sounds der gestrichenen Drachen sind gelöscht. Alle stehen mit Titel, Autor, Freesound-ID und Lizenz in `Geheimniss von Lockley/assets/audio/music/CREDITS.txt`.
 
 ## Neu in Version 0.6.0 Beta
 
-- **Starterwahl:** Nach der Charakterwahl wählst du deinen Starter. In der Mitte steht der Starter Drache, links und rechts sind zwei Platzhalter („Kommt später“).
+- **Starterwahl:** Nach der Charakterwahl wählst du deinen Starter. In der Mitte steht der Glutwelpe, links und rechts sind zwei Platzhalter („Kommt später“).
 - **Neues Kampfsystem:** Jeder Kämpfer hat zusätzlich Mana (steigt mit dem Level) sowie Magischen Angriff und Magische Abwehr. Der Normale Angriff ist kostenlos und macht physischen Schaden; Spezialangriffe kosten Mana und machen physischen oder magischen Schaden. Gegner nutzen dasselbe System.
 - **Ein Begleiter statt Team:** Monster kaufen und das Team sind entfernt. Händler verkaufen nur Items und Manaflaschen. Dein Starter ist dein einziges Monster.
-- **Evolution:** Neuer Menü-Tab „Evolution“ mit Digimon-artigem Baum: Starter links, vier Zweige mit je drei Stufen (frei ab Level 10, 20 und 30). Eine Stufe wird erst nach Klick und „Evolution“ sichtbar; mit der ersten Evolution ist der Zweig fest gewählt.
-- **Spielstände:** Starter, Evolutionsweg und Stufe werden gespeichert. Alte Spielstände bleiben nutzbar: Das bisherige Leittier wird durch den Starter Drachen mit demselben Level ersetzt.
+- **Evolution:** Neuer Menü-Tab „Evolution“ mit Digimon-artigem Baum: Starter links, Zweige mit je drei Stufen (frei ab Level 10, 20 und 30). Eine Stufe wird erst nach Klick und „Evolution“ sichtbar. Seit 0.8.0 ist nur noch der Glut-Weg spielbar, die drei anderen Wege sind Platzhalter („Coming soon“).
+- **Spielstände:** Starter, Evolutionsweg und Stufe werden gespeichert. Alte Spielstände bleiben nutzbar: Das bisherige Leittier wird durch den Glutwelpen mit demselben Level ersetzt.
 
 ## Wo finde ich was?
 
 | Was | Ort |
 | --- | --- |
 | Spiel (Browser / lokaler Server) | `Geheimniss von Lockley/index.html`, Start mit `npm start` → <http://127.0.0.1:3000> |
-| Windows-App (portable .exe) | baut der Release-Workflow → Datei am GitHub Release `v0.7.0` (lokal: `npm run dist:win` → `release/windows/Geheimnis-von-Lockley-0.7.0-win-portable.exe`, nicht im Git) |
-| Android-App (APK) | baut GitHub Actions bei jedem neuen Release oder Tag → Datei am GitHub Release `v0.7.0` (als Vorabversion markiert) |
+| Windows-App (portable .exe) | baut der Release-Workflow → Datei am GitHub Release `v0.8.0` (lokal: `npm run dist:win` → `release/windows/Geheimnis-von-Lockley-0.8.0-win-portable.exe`, nicht im Git) |
+| Android-App (APK) | baut GitHub Actions bei jedem neuen Release oder Tag → Datei am GitHub Release `v0.8.0` (als Vorabversion markiert) |
 | iPhone / Web-App (PWA) | Manifest + Service Worker im Spielordner, siehe unten |
-| Version | steht in `package.json` (`version` und `versionLabel`) und wird im Titelbildschirm und im Spielmenü angezeigt, z. B. `Version v0.7.0 Beta` |
+| Version | steht in `package.json` (`version` und `versionLabel`) und wird im Titelbildschirm und im Spielmenü angezeigt, z. B. `Version v0.8.0 Beta` |
 | Anleitung für neue Versionen | [RELEASE_ANLEITUNG.md](RELEASE_ANLEITUNG.md) |
 
 Die Quellordner `Musik/`, `Charaktere/`, `Monster designs/`, `Designs/` werden nicht ins Spiel gepackt und bleiben unverändert.
@@ -52,7 +58,7 @@ Die App startet komplett offline: Alle Spieldateien (inklusive Musik) stecken in
 
 Die App ist eine Capacitor-Hülle (Projekt in `android/`), die die gebaute Web-Fassung `dist-web/` mit allen Spieldateien und Musikdateien enthält und ohne Internet läuft. Der Workflow prüft nach dem Bau, dass die Dateien in der APK stecken.
 
-- Bauen lassen: GitHub Actions (siehe [RELEASE_ANLEITUNG.md](RELEASE_ANLEITUNG.md)). Ergebnis: `Geheimnis-von-Lockley-0.7.0-android.apk` am Release `v0.7.0` (als Vorabversion markiert).
+- Bauen lassen: GitHub Actions (siehe [RELEASE_ANLEITUNG.md](RELEASE_ANLEITUNG.md)). Ergebnis: `Geheimnis-von-Lockley-0.8.0-android.apk` am Release `v0.8.0` (als Vorabversion markiert).
 - Der Workflow nutzt das Android-SDK, das auf den GitHub-Runnern schon installiert ist (`ANDROID_HOME`), akzeptiert die Lizenzen und installiert nur fehlende Pakete. Gebaut wird mit Java 21 (Temurin) und `gradlew assembleDebug`.
 - Lokal mit Android Studio / Android SDK: `npm run android:sync`, dann `cd android && ./gradlew assembleDebug`
 - Auf dem Handy: APK antippen, Installation aus unbekannten Quellen erlauben. Es ist eine Debug-APK (nicht im Play Store, ohne Play-Signatur).
@@ -83,6 +89,6 @@ npm run dist:win     # Windows-exe nach release/windows/
 4. Auf GitHub → **Releases** → **Draft a new release**: neuen Tag eintippen (z. B. `v0.5.1`, passend zu `version`), **Set as a pre-release** anhaken und **Publish release** klicken.
 5. Der Build startet automatisch. GitHub Actions baut `.exe` und `.apk` und hängt beide an dieses Release an. Kein manueller Actions-Start und kein Tag-Push nötig.
 
-Alternativ geht weiterhin der Tag-Push (`git tag v0.5.1` und `git push origin v0.5.1`); dann legt der Workflow das Release selbst als Vorabversion an. Mit **Actions → Release bauen → Run workflow** und Tag-Feld (z. B. `v0.7.0`) lassen sich `.exe` und `.apk` auch nachträglich an ein vorhandenes Release hängen (Tag-Feld leer = nur bauen).
+Alternativ geht weiterhin der Tag-Push (`git tag v0.5.1` und `git push origin v0.5.1`); dann legt der Workflow das Release selbst als Vorabversion an. Mit **Actions → Release bauen → Run workflow** und Tag-Feld (z. B. `v0.8.0`) lassen sich `.exe` und `.apk` auch nachträglich an ein vorhandenes Release hängen (Tag-Feld leer = nur bauen).
 
 Ausführlich und mit Klick-Anleitung für GitHub Desktop/Website: [RELEASE_ANLEITUNG.md](RELEASE_ANLEITUNG.md).
