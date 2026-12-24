@@ -1013,7 +1013,7 @@
   }
 
   /* ---------- Menü-Modal ---------- */
-  const MENU_TABS = [['evolution', 'Evolution'], ['bag', 'Beutel'], ['quests', 'Aufträge'], ['map', 'Karte'], ['help', 'Anleitung'], ['music', 'Musik'], ['debug', 'Debug']];
+  const MENU_TABS = [['evolution', 'Evolution'], ['bag', 'Beutel'], ['quests', 'Aufträge'], ['map', 'Karte'], ['music', 'Musik'], ['debug', 'Debug']];
   // 0.9.0: Kachel-Übersicht. Jede Kachel öffnet ein Untermenü; „Zurück zum Menü“ führt wieder hierher.
   const MENU_TILES = [
     { id: 'evolution', label: 'Evolution', sub: 'Evolutionsbaum & Begleiter', accent: 'gold', icon: () => { const m = state && state.party && state.party[0]; return m ? '<img src="' + Art.speciesURL(m.species, 0) + '" alt="" draggable="false">' : ''; } },
@@ -1021,7 +1021,6 @@
     { id: 'quests', label: 'Aufträge', sub: 'Hauptquest & Aufgaben', accent: 'crimson', icon: () => '<img src="assets/images/ui/ic_quest.png" alt="" draggable="false">' },
     { id: 'map', label: 'Karte', sub: 'Weltkarte von Lockley', accent: 'teal', icon: () => '<img src="assets/images/ui/ic_map.png" alt="" draggable="false">' },
     { id: 'music', label: 'Musik', sub: 'Lautstärke & Stumm', accent: 'violet', icon: () => '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="9" y="1" width="2" height="9"/><rect x="11" y="3" width="3" height="2"/><rect x="4" y="9" width="6" height="2"/><rect x="4" y="11" width="2" height="3"/><rect x="6" y="10" width="2" height="3"/><rect x="8" y="9" width="2" height="3"/></svg>' },
-    { id: 'help', label: 'Anleitung', sub: 'Steuerung & Tipps', accent: 'gold', icon: () => '<img src="assets/images/ui/emblem.png" alt="" draggable="false">' },
     { id: 'debug', label: 'Debug', sub: 'Items & Level setzen', accent: 'crimson', icon: () => '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="1" width="4" height="2"/><rect x="7" y="3" width="2" height="2"/><rect x="4" y="5" width="8" height="8"/><rect x="5" y="13" width="2" height="2"/><rect x="9" y="13" width="2" height="2"/><rect x="1" y="6" width="2" height="2"/><rect x="13" y="6" width="2" height="2"/><rect x="1" y="10" width="2" height="2"/><rect x="13" y="10" width="2" height="2"/><rect x="7" y="6" width="2" height="2" class="tile-ico-cut"/></svg>' }
   ];
   function openMenu(tab) {
@@ -1119,7 +1118,7 @@
     if (tab === 'map') return mapHTML();
     if (tab === 'music') return musicHTML();
     if (tab === 'debug') return debugHTML();
-    return helpHTML();
+    return '';
   }
   function musicHTML() {
     // Werte, Texte und aria-Zustände setzt updateMusicUI(), damit Titel- und Menü-Regler nie auseinanderlaufen.
@@ -1372,22 +1371,6 @@
     h += '</ul></aside></div>';
     return h;
   }
-  function helpHTML() {
-    return '<div class="help-grid">' +
-      '<div class="help-card"><h3>Steuerung</h3><ul><li><kbd>W A S D</kbd> oder <kbd>Pfeiltasten</kbd>: Laufen (auf Touch: Steuerkreuz)</li><li><kbd>E</kbd> / <kbd>Leertaste</kbd> / <kbd>Enter</kbd>: Reden, Schilder lesen, Dialoge weiterblättern, bestätigen</li><li><kbd>Q</kbd> / <kbd>Esc</kbd>: Menü (Evolution, Beutel, Aufträge, Karte, Anleitung) · <kbd>M</kbd>: Karte</li><li><kbd>Shift</kbd> halten: schneller laufen · Im Kampf: <kbd>1</kbd>–<kbd>4</kbd> für Befehle, <kbd>Esc</kbd> zurück</li><li><kbd>F</kbd>: Vollbild an- und ausschalten – auf Handys und Tablets über die Vollbild-Taste oben rechts (wenn der Browser es unterstützt)</li></ul></div>' +
-      '<div class="help-card"><h3>Begleiter &amp; Kampf</h3><ul><li>Dein Drache ist dein einziger Begleiter. Auf der Weltkarte läuft er nicht mehr mit – er kämpft an deiner Seite und erscheint im Menü. Er hat die Attribute Leben, Angriff, Magischer Angriff, Verteidigung, Magische Abwehr, Geschwindigkeit und Mana sowie bis zu 4 Spezialangriffe.</li><li>Attacken haben einen von 12 Typen. Feuer schlägt z. B. Pflanze und Eis, Wasser schlägt Feuer und Stein, Pflanze schlägt Wasser und Stein, Licht schlägt Schatten. Sehr effektive Treffer richten 1,5-fachen Schaden an.</li><li>Statuswerte wie Brand, Gift und Schlaf schwächen Monster. Attacken mit Statuswirkung können Werte senken oder erhöhen (maximal ±2 Stufen).</li><li>Nach dem Sieg erhält dein Begleiter Erfahrung. Bei einem Levelaufstieg steigen die Attribute und auch das Mana, und neue Attacken werden gelernt.</li><li>Jedes Monster stößt beim Kampfbeginn seinen eigenen Schrei aus – echte, lokal gespeicherte Tier- und Monsteraufnahmen, zuerst der Gegner, dann dein eigener Begleiter.</li></ul></div>' +
-      '<div class="help-card"><h3>Mana, Items &amp; Evolution</h3><ul><li>Der Normale Angriff macht physischen Schaden und kostet kein Mana. Spezialangriffe kosten Mana: physische Attacken richten Schaden mit Angriff gegen Verteidigung an, magische Attacken mit Magischem Angriff gegen Magische Abwehr. Gegner nutzen dasselbe System.</li><li>Ist das Mana leer, hilft der Normale Angriff weiter – oder eine Kleine oder Große Manaflasche füllt es wieder auf. Manaflaschen wirken im Kampf (kosten einen Zug) und im Beutel außerhalb des Kampfes.</li><li>Händler verkaufen nur Items und Manaflaschen, keine Monster. Im Menü unter <b>Evolution</b> entwickelst du deinen Drachen auf dem Glut-Weg: Glutwelpe → Brandschwinge (ab Level 10) → Schlackenfürst (ab Level 20) → Weltenreißer (ab Level 30). Die drei anderen Wege sind Platzhalter („Coming soon“) und nicht wählbar.</li><li>Kleine Heiltränke, Große Heiltränke und Nebelkraut heilen Leben, Wutkraut und Schutzstein stärken im Kampf. Die Item-Knöpfe im Kampf zeigen das Bild des Gegenstands.</li></ul></div>' +
-      '<div class="help-card"><h3>Städte, Quests &amp; Speichern</h3><ul><li>Lockley ist eine fiktive Grafschaft im Norden Englands. Jede der acht Städte hat ihre eigene Landschaft (Wiesen, Wald, Moor, Schnee, Küste, Heide, Asche, Pilz), eine kostenlose Nebelquelle (Heilung), Händler mit eigenem Angebot, Trainer und Leute mit Aufgaben.</li><li>Die Musik stellst du im Titelbildschirm unten links oder im Menü unter <b>Musik</b> leiser. Mit „Stumm“ schaltest du sie ganz aus.</li><li>Lockley besteht aus acht Städten und acht gewundenen Routen. An Ausgängen, Treppen und Toren wechselst du mit einer kurzen Schwarzblende in das nächste Gebiet.</li><li>Der Weg zum Schloss führt einmal rund durch die ganze Grafschaft: von Ravenshollow über den Whisper Trail nach Pinecliff, durch den Glowcap Pass nach Toadwick und weiter über Ashford, Thornbury und Blackwater zurück nach Ravenshollow. Erst der Waldrissplitter öffnet dort das Osttor zum Mire Causeway nach Mireford, dann geht es hinauf nach Greyfell und hinter dem Nebelschleier ins Schloss.</li><li>Schloss Duskcrown liegt hinter dem Nebelschleier am Nordtor von Greyfell. In seinen Hallen lauern auf jeder Etage Monster auf jedem freien Boden – ganz ohne Gras. Treppen führen Etage um Etage hinauf bis aufs Dach, wo Tiamat wartet.</li><li>Drei geheime Drachen verstecken sich: der Regenbogendrache bei Blackwater, der Rotdrache Erzunterweltler bei Ashford und der Sternstaub-Drache bei Toadwick. Sie sind weit stärker als wilde Monster.</li><li>Die Karte (<kbd>M</kbd>) zeigt die gesamte Lockley in HD: alle acht Städte, acht Routen und Schloss Duskcrown (alle Etagen als ein Schloss). Dein Standort ist gold umrandet und mit „Du“ markiert.</li><li>Aufträge belohnen dich mit Gold und Items. Der Fortschritt zählt besiegte wilde Monster der gesuchten Art.</li><li>Im hohen Gras (hohe Wiesen, Schilf, Schneegras, Dünengras, Heidekraut, Aschengras, Leuchtpilze) lauern wilde Monster – auch in den Gassen, Höfen und Gärten der Städte. Jede Stadt hat ein eigenes, großes Layout mit mehreren Monstergebieten. Auf den Routen stehen Späher auf Felsvorsprüngen: Kreuzt du ihr Blickfeld, fordern sie dich zum Kampf.</li><li>Das Spiel speichert automatisch im Browser. Über „Zum Titel“ und „Weiter“ setzt du dein Abenteuer fort.</li><li>Besiegst du alle Monster, wachst du in der letzten Stadt auf, wirst geheilt und verlierst 10 % deines Goldes.</li><li>Im Menü unter <b>Debug</b> bekommst du alle Items und kannst das Level deines Begleiters setzen.</li></ul></div></div>';
-  }
-  function openHelp() {
-    if (uiMode === 'world' && (dialogActive || modalOpen)) return;
-    openModalDom('help');
-    $('modal-title').textContent = 'Anleitung'; $('modal-tabs').innerHTML = ''; $('modal-body').innerHTML = helpHTML(); $('modal-body').scrollTop = 0;
-    const foot = $('modal-foot'); foot.innerHTML = '';
-    const close = document.createElement('button'); close.type = 'button'; close.className = 'px-btn small'; close.textContent = 'Verstanden'; close.addEventListener('click', closeModal); foot.appendChild(close);
-    focusFirstInModal();
-  }
-
   /* ---------- Vollbild-Modus ---------- */
   function fsOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function fsSupported() {
@@ -1495,7 +1478,6 @@
       else startNewGame();
     });
     $('btn-continue').addEventListener('click', () => { if (loadGame()) enterWorld(); });
-    $('btn-howto').addEventListener('click', () => openHelp());
     initFullscreen();
     wireMusicControls('title');
     $('btn-intro-next').addEventListener('click', () => nextIntro());

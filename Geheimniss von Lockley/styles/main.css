@@ -393,7 +393,7 @@ button:disabled { cursor: not-allowed; }
 .b-btn-ico { position: absolute; left: .5em; top: 50%; transform: translateY(-50%); width: clamp(18px, 1.8vw, 25px); height: auto; filter: drop-shadow(0 2px 0 #050409); }
 .b-btn:has(.b-btn-ico) .b-btn-main, .b-btn:has(.b-btn-ico) .b-btn-sub { padding-left: 1.9em; }
 
-/* ---------- Modal (Menü, Karte, Laden, Anleitung) ---------- */
+/* ---------- Modal (Menü, Karte, Laden) ---------- */
 .overlay { position: fixed; inset: 0; z-index: 70; background: rgba(3, 2, 6, .82); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 14px; }
 .modal-card {
   position: relative; width: min(980px, 97vw); height: min(780px, 93vh); display: flex; flex-direction: column; overflow: hidden;
@@ -489,9 +489,9 @@ button:disabled { cursor: not-allowed; }
 .sec-note { font: 500 12.5px 'Pixelify Sans', sans-serif; color: var(--dim); }
 .muted-text { font: 500 13.5px/1.45 'Pixelify Sans', sans-serif; color: var(--muted); margin: 0 4px 12px; }
 
-/* Team, Box, Beutel, Aufträge, Laden, Anleitung: flache dunkle Karten */
+/* Team, Box, Beutel, Aufträge, Laden: flache dunkle Karten */
 .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(256px, 1fr)); gap: 10px; margin-bottom: 14px; }
-.mon-card, .box-card, .item-row, .quest-card, .help-card, .shop-row {
+.mon-card, .box-card, .item-row, .quest-card, .shop-row {
   background: rgba(11, 9, 19, .82); border: 1px solid #2f2742; border-radius: 3px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
 }
@@ -604,13 +604,7 @@ button:disabled { cursor: not-allowed; }
 .wm-list span { font: 500 11px/1.25 'Pixelify Sans', sans-serif; color: var(--dim); }
 .wm-list em { font: 700 10.5px 'Pixelify Sans', sans-serif; font-style: normal; background: var(--crimson); color: #fff1e2; border-radius: 2px; padding: 2px 6px; }
 
-/* Anleitung, Laden, Bestätigung */
-.help-grid { display: grid; gap: 8px; padding: 0 2px; }
-.help-card { padding: 10px 12px; }
-.help-card h3 { margin: 0 0 5px; font: 700 16px/1.2 'Pixelify Sans', sans-serif; color: var(--bone); }
-.help-card p, .help-card li { font: 500 13.5px/1.5 'Pixelify Sans', sans-serif; color: #cfc4dd; margin: 0 0 4px; }
-.help-card ul { margin: 0; padding-left: 1.15em; }
-kbd { font: 400 9.5px 'Press Start 2P', monospace; background: #120e1d; border: 1px solid #40355a; border-radius: 2px; padding: 2px 5px; color: var(--gold); }
+/* Laden, Bestätigung */
 .shop-greet { font: 500 14.5px/1.5 'Pixelify Sans', sans-serif; color: var(--cream); margin: 0 4px 12px; }
 .shop-gold { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font: 700 14.5px 'Pixelify Sans', sans-serif; color: var(--gold); margin-bottom: 8px; }
 .shop-note { font: 500 12px 'Pixelify Sans', sans-serif; color: var(--dim); }
