@@ -25,12 +25,26 @@
     return out;
   }
   const MAX_LEVEL = 100;
-  // EP-Kurve: etwa zwei Kämpfe gegen gleich starke wilde Monster pro Level, damit Level 100 erreichbar bleibt.
-  function xpToNext(level) { return Math.round(40 + level * level * 5); }
+  // EP-Kurve an einer Stelle: Bedarf = base + quad·L² + cubic·L³, Gewinn = gainBase + gainQuad·L².
+  // Früh etwa 2 Kämpfe pro Level, später langsam mehr (auf Level 100 rund 3,6) – so bleibt Level 100 ohne endloses Grinden erreichbar.
+  const XP_CURVE = { base: 40, quad: 5, cubic: 0.04, gainBase: 10, gainQuad: 2.5 };
+  function xpToNext(level) { return Math.round(XP_CURVE.base + XP_CURVE.quad * level * level + XP_CURVE.cubic * level * level * level); }
   function xpGain(speciesId, level, mult) {
     const sp = speciesOf(speciesId);
     const rar = { common: 1, uncommon: 1.3, rare: 1.7, boss: 4 }[sp.rarity] || 1;
-    return Math.max(1, Math.round((10 + level * level * 2.5) * rar * (mult || 1)));
+    return Math.max(1, Math.round((XP_CURVE.gainBase + XP_CURVE.gainQuad * level * level) * rar * (mult || 1)));
+  }
+  // Level-Cap: hängt am ersten noch nicht besiegten Wegweiser-Miniboss (D.MINIBOSSES, in Reise-Reihenfolge).
+  // Nach dem letzten Miniboss ist Level 100 frei.
+  function nextMiniboss(st) {
+    const s = st || state || (NB.Game && NB.Game.state) || null;
+    const fl = (s && s.flags) || {};
+    for (const b of (D.MINIBOSSES || [])) if (!fl[b.flag]) return b;
+    return null;
+  }
+  function levelCap(st) {
+    const mb = nextMiniboss(st);
+    return Math.min(MAX_LEVEL, mb ? (mb.cap || MAX_LEVEL) : MAX_LEVEL);
   }
   function goldGain(speciesId, level, mult) {
     const sp = speciesOf(speciesId);
@@ -56,7 +70,8 @@
   function hpColor(p) { return p > 0.5 ? '#5de06a' : p > 0.25 ? '#ffd95e' : '#ff5d5d'; }
   function statusLabel(st) { return st ? ({ burn: 'BRAND', poison: 'GIFT', sleep: 'SCHLAF' }[st.id] || '') : ''; }
   function abilityLabel(mv) { return mv.cat === 'spec' ? 'Magisch' : mv.cat === 'status' ? 'Status' : 'Physisch'; }
-  Battle.MAX_LEVEL = MAX_LEVEL;
+  Battle.MAX_LEVEL = MAX_LEVEL; Battle.XP_CURVE = XP_CURVE; Battle.xpGain = xpGain;
+  Battle.levelCap = levelCap; Battle.nextMiniboss = nextMiniboss;
   Battle.stats = stats; Battle.xpToNext = xpToNext; Battle.unlockedMoves = unlockedMoves; Battle.typeEff = typeEff;
   Battle.maxMana = maxMana; Battle.moveCost = moveCost;
   Battle.activeSpeciesName = function () { return battle && state.party[battle.allyIndex] ? speciesOf(state.party[battle.allyIndex].species).name : ''; };
@@ -104,7 +119,8 @@
     }
     if (ally) {
       const sp = speciesOf(ally.species), st = stats(ally), max = st.hp, p = Math.max(0, ally.hp / max);
-      const need = xpToNext(ally.level), xpP = ally.level >= MAX_LEVEL ? 1 : Math.max(0, Math.min(1, ally.xp / need));
+      const cap = levelCap(), capped = ally.level >= cap;
+      const need = xpToNext(ally.level), xpP = capped ? 1 : Math.max(0, Math.min(1, ally.xp / need));
       $('b-ally-name').textContent = sp.name;
       $('b-ally-lv').textContent = 'Lv ' + ally.level;
       $('b-ally-type').textContent = D.TYPES[sp.type].name;
@@ -116,7 +132,7 @@
       $('b-ally-mpbar').style.width = (aMana / aMaxMana * 100) + '%';
       $('b-ally-mp').textContent = 'Mana ' + aMana + ' / ' + aMaxMana;
       $('b-ally-xpbar').style.width = (xpP * 100) + '%';
-      $('b-ally-xp').textContent = ally.level >= MAX_LEVEL ? 'EP MAX' : 'EP ' + ally.xp + ' / ' + need;
+      $('b-ally-xp').textContent = ally.level >= MAX_LEVEL ? 'EP MAX' : (capped ? 'LEVEL-CAP Lv ' + cap : 'EP ' + ally.xp + ' / ' + need);
     }
     if (L && L.portrait) placeHud();
   }
@@ -664,12 +680,23 @@
     return D.MOVES[best] || D.MOVES[ids[0]];
   }
 
+  async function capHint() {
+    if (levelCap() >= MAX_LEVEL) return '';
+    const mb = nextMiniboss();
+    return mb ? ' Besiege den Wegweiser-Boss ' + mb.name + ' (Lv ' + mb.level + ') in ' + mb.townName + ', um das Level-Cap zu erhöhen.' : '';
+  }
   async function giveXp(m, amount, announce) {
     const name = speciesOf(m.species).name;
+    const cap = levelCap();
+    if (m.level >= cap) {
+      m.xp = 0;
+      if (announce) await say(name + ' ist am Level-Cap (Lv ' + cap + ')!' + (cap >= MAX_LEVEL ? ' Höchstes Level erreicht.' : await capHint()), cap >= MAX_LEVEL ? 1200 : 2000);
+      return;
+    }
     m.xp += amount;
     if (announce) await say(name + ' erhält ' + amount + ' EP!', 800);
     let ups = 0;
-    while (m.level < MAX_LEVEL && m.xp >= xpToNext(m.level)) {
+    while (m.level < cap && m.level < MAX_LEVEL && m.xp >= xpToNext(m.level)) {
       m.xp -= xpToNext(m.level);
       const oldMax = stats(m).hp, oldMana = maxMana(m), oldMoves = unlockedMoves(m.species, m.level);
       m.level++; const newMax = stats(m).hp, newMana = maxMana(m); m.hp = Math.min(newMax, m.hp + (newMax - oldMax)); m.mana = Math.min(newMana, (m.mana || 0) + (newMana - oldMana));
@@ -682,7 +709,11 @@
       const learned = newMoves.filter((x) => !oldMoves.includes(x));
       for (const mvId of learned) await say(name + ' erlernt ' + D.MOVES[mvId].name + '!', 950);
     }
-    if (m.level >= MAX_LEVEL) m.xp = Math.min(m.xp, xpToNext(MAX_LEVEL) - 1);
+    if (m.level >= cap) {
+      m.xp = 0; updateHud();
+      if (cap < MAX_LEVEL) await say('Level-Cap Lv ' + cap + ' erreicht! Weitere EP verfallen, bis du den Miniboss der Stadt besiegst.' + await capHint(), 1800);
+      else if (m.level >= MAX_LEVEL) await say(name + ' hat das höchste Level 100 erreicht!', 1300);
+    }
     if (ups) { updateHud(); await sleep(150); }
   }
   async function awardXp(foeSpeciesId, level, mult) {

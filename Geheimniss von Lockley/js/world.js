@@ -562,6 +562,18 @@
       const npc = { id, def, x: tx, y: ty, px: tx * TILE, py: ty * TILE, dir: def.facing || 'down', look: def.look || 'traveler', name: def.name, role: def.role, sortY: (ty + 1) * TILE };
       a.npcs.push(npc); a.npcMap[tx + ',' + ty] = npc;
     }
+    // Wegweiser-Minibosse: vorhandene Monsterarten als Platzhalter, je einer pro Stadt
+    for (const mb of (D.MINIBOSSES || [])) {
+      if (mb.town !== a.id || !t) continue;
+      const [tx, ty] = mb.pos;
+      if (!inA(a, tx, ty)) continue;
+      const i = ty * w + tx, curT = a.grid[i];
+      if (TALL_IDS.has(curT) || SOLID.has(curT) || curT === T.FLOWER || curT === T.DARKGRASS) a.grid[i] = a.floor[i] || T.STREET;
+      // Das Umfeld des Bosses bleibt sicher, damit keine wilden Monster direkt daneben stören.
+      for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) { if (inA(a, tx + ox, ty + oy)) a.safe[(ty + oy) * w + tx + ox] = 1; }
+      const npc = { id: mb.id, def: mb, x: tx, y: ty, px: tx * TILE, py: ty * TILE, dir: 'down', look: 'traveler', name: mb.name, role: 'miniboss', sortY: (ty + 1) * TILE };
+      a.npcs.push(npc); a.npcMap[tx + ',' + ty] = npc;
+    }
   }
 
   /* ===== AUFBAU & GEBIETSWECHSEL ===== */
@@ -656,6 +668,12 @@
       if (dr && !fl[dr.flag]) { for (const [dx2, dy2] of dr.block) if (dx2 === x && dy2 === y) return true; }
     }
     if (cur.id === 'nebelhain' && !fl.uginDefeated && x === UGIN_POS.x && y === UGIN_POS.y) return true;
+    // Fortschritts-Ausgang einer Stadt: bleibt versperrt, bis ihr Wegweiser-Miniboss besiegt ist.
+    if (cur.town && cur.exits[key]) {
+      const ex = cur.exits[key];
+      const mb = (D.MINIBOSSES || []).find((b) => b.town === cur.id && b.nextArea === ex.area);
+      if (mb && !fl[mb.flag]) return true;
+    }
     if (cur.town && NB.Cities) { const C = NB.Cities[cur.town.id], fx = C.fountain[0], fy = C.fountain[1]; if (x >= fx && x <= fx + 1 && y >= fy && y <= fy + 1) return true; }
     if (signAtMap[x + ',' + y]) return true;
     if (npcAtMap[x + ',' + y]) return true;
@@ -835,6 +853,8 @@
       const [ex, ey] = key.split(',').map(Number);
       if (a.id === 'graugrat' && !flags.nebelschleierOpen && ey === 0) continue;
       if (a.id === 'nebelhain' && !flags.osttorOpen && ex === a.w - 1) continue;
+      // Wegweiser-Miniboss noch offen: kein Wegweiser-Pfeil am gesperrten Fortschritts-Ausgang.
+      if (a.town) { const gmb = (D.MINIBOSSES || []).find((b) => b.town === a.id); if (gmb && !flags[gmb.flag] && a.exits[key].area === gmb.nextArea) continue; }
       const sx = ex * TILE - cam.x, sy = ey * TILE - cam.y;
       if (sx < -20 || sy < -20 || sx > VIEW_W + 20 || sy > VIEW_H + 20) continue;
       const pulse = 0.55 + 0.45 * Math.sin(t / 300 + ex + ey), bob = Math.sin(t / 280) * 1.5;
@@ -952,7 +972,44 @@
         }
       } else if (it.kind === 'npc') {
         const n = it.n, sx = n.px - cam.x, sy = n.py - cam.y - 4;
-        if (sx > -24 && sy > -24 && sx < VIEW_W + 8 && sy < VIEW_H + 8) {
+        if (n.role === 'miniboss') {
+          const mb = n.def, dead = !!flags[mb.flag];
+          if (sx > -80 && sy > -80 && sx < VIEW_W + 80 && sy < VIEW_H + 40) {
+            if (dead) {
+              // Besiegt-Markierung: kleines Denkmal mit grünem Haken
+              drawShadow(ctx, sx + 8, sy + 19, 7, 2);
+              ctx.fillStyle = 'rgba(10,8,20,0.88)'; ctx.fillRect(sx + 2, sy + 3, 12, 16);
+              ctx.fillStyle = '#5d6b78'; ctx.fillRect(sx + 3, sy + 4, 10, 14);
+              ctx.fillStyle = '#8ff0c8'; ctx.fillRect(sx + 5, sy + 10, 2, 4); ctx.fillRect(sx + 7, sy + 12, 2, 2); ctx.fillRect(sx + 9, sy + 7, 2, 7);
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillStyle = 'rgba(8,6,18,0.88)'; ctx.fillRect(sx + 8 - 22, sy - 13, 44, 11);
+              ctx.strokeStyle = 'rgba(143,240,200,0.6)'; ctx.lineWidth = 1; ctx.strokeRect(sx + 8 - 21.5, sy - 12.5, 43, 10);
+              ctx.fillStyle = '#8ff0c8'; ctx.font = '700 7px "Pixelify Sans", "Trebuchet MS", sans-serif'; ctx.fillText('✓ Besiegt', sx + 8, sy - 7);
+            } else {
+              const pulse = 0.5 + 0.5 * Math.sin(t / 260);
+              ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.34 + 0.26 * pulse; ctx.drawImage(V.lightWarm, Math.round(sx + 8 - 36), Math.round(sy - 38), 72, 72); ctx.restore();
+              // Pulsierender Ring am Boden
+              ctx.save(); ctx.strokeStyle = 'rgba(255,110,120,' + (0.55 + 0.35 * pulse).toFixed(2) + ')'; ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.ellipse(sx + 8, sy + 19, 14 + pulse * 2, 5 + pulse, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+              drawShadow(ctx, sx + 8, sy + 19, 13, 3.5);
+              const f = Math.floor(t / 140) % 9;
+              NB.Art.drawSpecies(ctx, mb.species, f, sx + 8 - 25, sy + 19 - 48, 50);
+              // Namensschild: WEGWEISER-BOSS · Name · Lv
+              const l1 = 'WEGWEISER-BOSS', l2 = mb.name + ' · Lv ' + mb.level;
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.font = '700 7px "Pixelify Sans", "Trebuchet MS", sans-serif'; const w1 = ctx.measureText(l1).width;
+              ctx.font = '700 9px "Pixelify Sans", "Trebuchet MS", sans-serif'; const w2 = ctx.measureText(l2).width;
+              const pw = Math.ceil(Math.max(w1, w2)) + 12, ph = 25, px = Math.round(sx + 8 - pw / 2), py = Math.round(sy - 48);
+              ctx.fillStyle = 'rgba(8,6,20,0.9)'; ctx.fillRect(px, py, pw, ph);
+              ctx.strokeStyle = '#ffd95e'; ctx.lineWidth = 1; ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+              ctx.fillStyle = '#ffd95e'; ctx.font = '700 7px "Pixelify Sans", "Trebuchet MS", sans-serif'; ctx.fillText(l1, sx + 8, py + 8);
+              ctx.fillStyle = '#fff6e0'; ctx.font = '700 9px "Pixelify Sans", "Trebuchet MS", sans-serif'; ctx.fillText(l2, sx + 8, py + 18);
+              // Ausrufezeichen-Marke über dem Schild
+              const by = Math.round(py - 11 + Math.sin(t / 300) * 2);
+              ctx.fillStyle = 'rgba(8,6,20,0.92)'; ctx.fillRect(sx + 3, by, 10, 10); ctx.fillStyle = '#ff5d5d'; ctx.fillRect(sx + 6, by + 2, 4, 4); ctx.fillRect(sx + 7, by + 6, 2, 2);
+            }
+          }
+        } else if (sx > -24 && sy > -24 && sx < VIEW_W + 8 && sy < VIEW_H + 8) {
           const idleBob = Math.sin(t / 520 + n.x * 1.7 + n.y) > 0.65 ? -0.5 : 0;
           drawShadow(ctx, sx + 8, sy + 19, 7, 2);
           const spriteKey = (NB.WorldAssets && NB.WorldAssets.npcSprites && NB.WorldAssets.npcSprites[n.id]) ? n.id : n.look;
@@ -1104,14 +1161,17 @@
     a.wmBase = c; return c;
   }
   // Liefert die Daten für die Karten-Ansicht (Gebiete, Namen, Farben, Untertitel, aktuelle Lage)
-  World.wmMeta = function () {
+  World.wmMeta = function (st) {
+    const fl = (st && st.flags) || {};
     return {
       W: WM_W, H: WM_H, S: WM_S, current: cur.def.mapId || cur.id,
       areas: WM_ORDER.map((id) => {
         const a = areas[id], def = a.def, L = WM_LAYOUT[id];
         const sub = def.kind === 'town' ? D.TOWNS[def.town].label : def.kind === 'castle' ? 'Eingangshalle · Galerie · Thronsaal · Dach' : (WM_BIOME_LABEL[def.ax] + ' → ' + WM_BIOME_LABEL[def.bx]);
         const biome = def.kind === 'town' ? def.theme : def.kind === 'castle' ? 'schloss' : def.ax;
-        return { id, name: id === 'schloss' ? 'Schloss Duskcrown' : a.name, kind: def.kind, kindLabel: WM_KIND_LABEL[def.kind], x: L.x, y: L.y, w: L.w, h: L.h, biomeColor: WM_BIOME_DOT[biome], sub };
+        const mb = def.kind === 'town' ? (D.MINIBOSSES || []).find((b) => b.town === def.town) : null;
+        return { id, name: id === 'schloss' ? 'Schloss Duskcrown' : a.name, kind: def.kind, kindLabel: WM_KIND_LABEL[def.kind], x: L.x, y: L.y, w: L.w, h: L.h, biomeColor: WM_BIOME_DOT[biome], sub,
+          miniboss: mb ? { name: mb.name, level: mb.level, pos: mb.pos, defeated: !!fl[mb.flag] } : null };
       })
     };
   };
@@ -1192,6 +1252,33 @@
         ctx.fillStyle = 'rgba(10,8,24,.85)'; wmRR(ctx, cx - 17, cy - 13, 7, 26, 3); ctx.fill(); wmRR(ctx, cx + 10, cy - 13, 7, 26, 3); ctx.fill();
         ctx.fillStyle = col; wmRR(ctx, cx - 15, cy - 11, 5, 22, 2); ctx.fill(); wmRR(ctx, cx + 10, cy - 11, 5, 22, 2); ctx.fill();
         if (!open) { ctx.fillStyle = 'rgba(10,8,24,.85)'; wmRR(ctx, cx - 16, cy - 5, 32, 12, 3); ctx.fill(); ctx.fillStyle = col; wmRR(ctx, cx - 14, cy - 3, 28, 8, 2); ctx.fill(); }
+      }
+    }
+    // Wegweiser-Miniboss der Stadt: rot pulsierend, nach dem Sieg grau mit grünem Haken
+    if (a.town) {
+      const mb = (D.MINIBOSSES || []).find((b) => b.town === a.town.id);
+      if (mb) {
+        const cx = rx + (mb.pos[0] + 0.5) * S, cy = ry + (mb.pos[1] + 0.5) * S, dead = !!fl[mb.flag];
+        if (!dead) { const rg = ctx.createRadialGradient(cx, cy, 2, cx, cy, 34); rg.addColorStop(0, 'rgba(255,93,110,.55)'); rg.addColorStop(1, 'rgba(255,93,110,0)'); ctx.fillStyle = rg; wmCircle(ctx, cx, cy, 34); }
+        ctx.fillStyle = 'rgba(10,8,24,.9)'; wmDiamond(ctx, cx, cy, 18);
+        ctx.fillStyle = dead ? '#7c8a9a' : '#ff4f6a'; wmDiamond(ctx, cx, cy, 14);
+        ctx.fillStyle = '#fff6e0'; wmDiamond(ctx, cx, cy, 7);
+        ctx.fillStyle = dead ? '#7c8a9a' : '#ff4f6a'; wmDiamond(ctx, cx, cy, 4);
+        if (dead) {
+          ctx.strokeStyle = '#5fe0a0'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(cx - 6, cy + 1); ctx.lineTo(cx - 1.5, cy + 6); ctx.lineTo(cx + 7, cy - 6); ctx.stroke();
+        }
+        const l1 = dead ? 'WEGWEISER-BOSS · BESIEGT ✓' : 'WEGWEISER-BOSS', l2 = mb.name + ' · Lv ' + mb.level;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '700 19px "Pixelify Sans", "Trebuchet MS", sans-serif'; const w1 = ctx.measureText(l1).width;
+        ctx.font = '700 24px "Pixelify Sans", "Trebuchet MS", sans-serif'; const w2 = ctx.measureText(l2).width;
+        const bw = Math.ceil(Math.max(w1, w2)) + 22, bh = 60;
+        let by = cy + 24; if (by + bh > ry + rh - 6) by = cy - 24 - bh; if (by < ry + 6) by = ry + 6;
+        const bx = Math.max(rx + 6, Math.min(rx + rw - 6 - bw, cx - bw / 2));
+        ctx.fillStyle = 'rgba(8,6,20,.88)'; wmRR(ctx, bx, by, bw, bh, 8); ctx.fill();
+        ctx.strokeStyle = dead ? 'rgba(95,224,160,.8)' : 'rgba(255,217,94,.85)'; ctx.lineWidth = 2; wmRR(ctx, bx, by, bw, bh, 8); ctx.stroke();
+        ctx.fillStyle = dead ? '#8ff0c8' : '#ffd95e'; ctx.font = '700 19px "Pixelify Sans", "Trebuchet MS", sans-serif'; ctx.fillText(l1, bx + bw / 2, by + 19);
+        ctx.fillStyle = '#fff6e0'; ctx.font = '700 24px "Pixelify Sans", "Trebuchet MS", sans-serif'; ctx.fillText(l2, bx + bw / 2, by + 42);
       }
     }
     // Verborgener Schacht in Ravenshollow: auf der Karte erst sichtbar, wenn Ugin besiegt ist
@@ -1322,7 +1409,8 @@
     const S = WM_S, W = WM_W * S, H = WM_H * S, fl = (state && state.flags) || {};
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
     const fontsReady = !document.fonts || document.fonts.status === 'loaded';
-    const key = [cur.def.mapId || cur.id, fl.uginDefeated ? 1 : 0, fl.bossDefeated ? 1 : 0, fl.nebelschleierOpen ? 1 : 0, fl.osttorOpen ? 1 : 0, fontsReady ? 1 : 0].join('|');
+    const mbKey = (D.MINIBOSSES || []).map((b) => fl[b.flag] ? 1 : 0).join('');
+    const key = [cur.def.mapId || cur.id, fl.uginDefeated ? 1 : 0, fl.bossDefeated ? 1 : 0, fl.nebelschleierOpen ? 1 : 0, fl.osttorOpen ? 1 : 0, mbKey, fontsReady ? 1 : 0].join('|');
     if (!wmCache || wmCacheKey !== key) {
       if (!wmCache) { wmCache = document.createElement('canvas'); wmCache.width = W; wmCache.height = H; }
       wmDrawStatic(wmCache.getContext('2d'), state);

@@ -310,6 +310,52 @@
     ]
   };
 
+  /* ===== WEGWEISER-MINIBOSSE & LEVEL-CAP ===== */
+  // Jede Stadt hat einen Miniboss (Platzhalter: vorhandene Monsterarten). Er sperrt den Weg zur nächsten Stadt
+  // und bestimmt das Level-Cap: Man kann nur bis zu „cap“ leveln, bis der Boss besiegt ist. Nach dem letzten Boss ist Level 100 frei.
+  NB.Data.MINIBOSSES = [
+    { id: 'mb_nebelhain', town: 'nebelhain', townName: 'Ravenshollow', flag: 'miniboss_nebelhain', species: 'eule', name: 'Eule', level: 8, cap: 12, pos: [16, 4], nextArea: 'r1', nextName: 'Pinecliff', rewardGold: 80,
+      intro: ['Halt, Hüter! Ich bin der Wegweiser-Boss von Ravenshollow.', 'Solange ich stehe, bleibt der Weg nach Pinecliff versperrt. Besiege mich, dann ist der Weg frei – und dein Level-Cap steigt.'],
+      win: ['Gut gekämpft! Der Weg nach Pinecliff ist frei.', 'Geh nach Norden über den Whisper Trail. Und komm stärker zurück, als du gegangen bist.'],
+      lose: ['Komm wieder, wenn du mehr Kraft gesammelt hast. Die Quelle in Ravenshollow heilt deine Wunden.'],
+      after: ['Der Weg nach Pinecliff ist frei. Folge dem Whisper Trail nach Norden.'] },
+    { id: 'mb_kiefernklamm', town: 'kiefernklamm', townName: 'Pinecliff', flag: 'miniboss_kiefernklamm', species: 'werwolf', name: 'Werwolf', level: 16, cap: 20, pos: [3, 14], nextArea: 'r3', nextName: 'Toadwick', rewardGold: 160,
+      intro: ['Ich bin der Wegweiser-Boss von Pinecliff.', 'Der Glowcap Pass nach Toadwick bleibt versperrt, bis du mich besiegst. Zeig mir, was du im Flüsterwald gelernt hast!'],
+      win: ['Stark! Der Glowcap Pass nach Toadwick ist frei.', 'Folge dem Weg nach Westen. Hinter den leuchtenden Pilzen wartet die nächste Stadt.'],
+      lose: ['Der Wald verzeiht keine Schwäche. Ruh dich an der Quelle in Pinecliff aus und komm wieder.'],
+      after: ['Der Glowcap Pass nach Toadwick ist frei. Folge ihm nach Westen.'] },
+    { id: 'mb_toadwick', town: 'toadwick', townName: 'Toadwick', flag: 'miniboss_toadwick', species: 'jester', name: 'Jester', level: 24, cap: 28, pos: [16, 19], nextArea: 'r8', nextName: 'Ashford', rewardGold: 240,
+      intro: ['Hihihi! Ich bin der Wegweiser-Boss von Toadwick.', 'Der Sporeway nach Ashford bleibt zu, bis du mein Lachen zum Verstummen bringst. Versuch es doch!'],
+      win: ['Gut gespielt! Das Lachen ist vorbei – der Sporeway nach Ashford ist frei.', 'Geh nach Süden. In Ashford glüht die Esse schon.'],
+      lose: ['Hihihi! Die Pilze haben dich eingelullt. Schlaf dich an der Quelle in Toadwick aus.'],
+      after: ['Der Sporeway nach Ashford ist frei. Folge ihm nach Süden.'] },
+    { id: 'mb_ashford', town: 'ashford', townName: 'Ashford', flag: 'miniboss_ashford', species: 'chimare', name: 'Chimäre', level: 32, cap: 36, pos: [16, 19], nextArea: 'r7', nextName: 'Thornbury', rewardGold: 320,
+      intro: ['Ich bin der Wegweiser-Boss von Ashford.', 'Der Cinder Trail nach Thornbury bleibt versperrt, solange meine drei Köpfe Feuer speien. Besiege mich!'],
+      win: ['Die Glut ist bezwungen! Der Cinder Trail nach Thornbury ist frei.', 'Geh nach Süden. Auf der Heide wartet die nächste Stadt.'],
+      lose: ['Zu heiß für dich! Kühl dich an der Quelle in Ashford ab und komm wieder.'],
+      after: ['Der Cinder Trail nach Thornbury ist frei. Folge ihm nach Süden.'] },
+    { id: 'mb_thornbury', town: 'thornbury', townName: 'Thornbury', flag: 'miniboss_thornbury', species: 'troll', name: 'Der Troll', level: 40, cap: 44, pos: [16, 18], nextArea: 'r6', nextName: 'Blackwater', rewardGold: 400,
+      intro: ['Ich bin der Wegweiser-Boss von Thornbury.', 'Die Heather Rise nach Blackwater bleibt zu, bis ich im Heidekraut falle. Zeig mir, ob du stark genug bist!'],
+      win: ['Du hast mich umgeworfen! Die Heather Rise nach Blackwater ist frei.', 'Geh nach Süden. Hinter der Heide hörst du schon das Meer.'],
+      lose: ['Der Troll steht noch. Ruh dich an der Quelle in Thornbury aus und komm stärker zurück.'],
+      after: ['Die Heather Rise nach Blackwater ist frei. Folge ihr nach Süden.'] },
+    { id: 'mb_blackwater', town: 'blackwater', townName: 'Blackwater', flag: 'miniboss_blackwater', species: 'seeschlange', name: 'Seeschlange', level: 48, cap: 52, pos: [30, 14], nextArea: 'r5', nextName: 'Ravenshollow', rewardGold: 480,
+      intro: ['Ich bin der Wegweiser-Boss von Blackwater.', 'Die Blackwater Road zurück nach Ravenshollow bleibt versperrt, bis du mich besiegst. Die Flut hat dich gewarnt!'],
+      win: ['Die Brandung hat gesprochen. Die Blackwater Road nach Ravenshollow ist frei.', 'Geh nach Osten. Durch Ravenshollow führt der Weg weiter nach Mireford.'],
+      lose: ['Die Flut spült dich an den Strand zurück. Ruh dich an der Quelle in Blackwater aus.'],
+      after: ['Die Blackwater Road nach Ravenshollow ist frei. Folge ihr nach Osten.'] },
+    { id: 'mb_moorfurt', town: 'moorfurt', townName: 'Mireford', flag: 'miniboss_moorfurt', species: 'reaper', name: 'Reaper', level: 56, cap: 60, pos: [16, 3], nextArea: 'r4', nextName: 'Greyfell', rewardGold: 560,
+      intro: ['Ich bin der Wegweiser-Boss von Mireford.', 'Der Moor Ridge Way nach Greyfell bleibt versperrt, bis meine Sense ruht. Zeig mir dein Band!'],
+      win: ['Die Sense ruht. Der Moor Ridge Way nach Greyfell ist frei.', 'Geh nach Norden hinauf in den Schnee. Greyfell erwartet dich.'],
+      lose: ['Das Moor verschlingt Ungeduld. Ruh dich an der Quelle in Mireford aus und komm wieder.'],
+      after: ['Der Moor Ridge Way nach Greyfell ist frei. Folge ihm nach Norden.'] },
+    { id: 'mb_graugrat', town: 'graugrat', townName: 'Greyfell', flag: 'miniboss_graugrat', species: 'odin', name: 'Odin', level: 64, cap: 68, pos: [16, 3], nextArea: 'schloss', nextName: 'Schloss Duskcrown', rewardGold: 650,
+      intro: ['Ich bin der Wegweiser-Boss von Greyfell.', 'Das Nordtor zum Schloss Duskcrown bleibt versperrt, bis du meine Prüfung bestehst. Zeig mir, dass du bereit bist!'],
+      win: ['Du hast die Prüfung bestanden. Der Weg zum Schloss ist frei – dein Level-Cap liegt jetzt bei 100.', 'Öffne nun den Nebelschleier mit den drei Rissplittern und stelle dich Tiamat.'],
+      lose: ['Der Gipfel verzeiht keine Schwäche. Ruh dich an der Quelle in Greyfell aus und komm stärker zurück.'],
+      after: ['Die Prüfung ist bestanden. Öffne den Nebelschleier am Nordtor mit den drei Rissplittern.'] }
+  ];
+
   /* ===== ITEMS & SHOPS ===== */
   const IT = NB.Data.ITEMS;
   IT.heiltrank = { id: 'heiltrank', name: 'Kleiner Heiltrank', price: 28, kind: 'heal', value: 35, battle: true, field: true, desc: 'Heilt 35 Leben eines Monsters.' };

@@ -23,7 +23,7 @@
   function defaultState() {
     return {
       version: 1, stage: 0, character: 'male', played: 0,
-      flags: { heroChosen: false, elderTalked: false, ilseTalked: false, splitter_wald: false, splitter_moor: false, splitter_gipfel: false, osttorOpen: false, nebelschleierOpen: false, bossDefeated: false, uginDefeated: false, dragon_regenbogen: false, dragon_rotdrache: false, dragon_sternstaub: false, endingSeen: false },
+      flags: { heroChosen: false, elderTalked: false, ilseTalked: false, splitter_wald: false, splitter_moor: false, splitter_gipfel: false, osttorOpen: false, nebelschleierOpen: false, bossDefeated: false, uginDefeated: false, dragon_regenbogen: false, dragon_rotdrache: false, dragon_sternstaub: false, endingSeen: false, miniboss_nebelhain: false, miniboss_kiefernklamm: false, miniboss_toadwick: false, miniboss_ashford: false, miniboss_thornbury: false, miniboss_blackwater: false, miniboss_moorfurt: false, miniboss_graugrat: false },
       gold: 60, items: { heiltrank: 2, manaflasche: 2 }, party: [], active: 0, nextUid: 1,
       starter: null, evolution: { path: null, stage: 0 },
       quests: {}, defeatedTrainers: {}, lastTown: 'nebelhain', visited: {}, area: 'nebelhain',
@@ -599,6 +599,9 @@
   function tryStep(dir) {
     P.dir = dir; if (state) state.player.dir = dir;
     const d = DIRS[dir], nx = P.x + d[0], ny = P.y + d[1];
+    // Wegweiser-Minbosse sperren den Fortschritts-Ausgang ihrer Stadt: klare Meldung statt stummem Blockieren.
+    const gateEx = World.exitAt(nx, ny), gateMb = gateEx ? forwardMiniboss(state.area, gateEx) : null;
+    if (gateMb) { P.walkDist = 0; P.walkStart = 0; if (!dialogActive && !modalOpen) Promise.resolve(handleMinibossGate(gateMb)).catch((e) => console.error(e)); return false; }
     // Blockierter Schritt: Laufphase zurücksetzen, damit der nächste Schritt wieder bei Bild 0 beginnt.
     if (World.blocked(nx, ny, state)) { P.walkDist = 0; P.walkStart = 0; return false; }
     P.fromX = P.px; P.fromY = P.py; P.tx = nx; P.ty = ny; P.t0 = performance.now(); P.dur = runHeld ? 100 : 150; P.moving = true;
@@ -717,6 +720,7 @@
     if (def.role === 'healer') return handleHealer(npc);
     if (def.role === 'merchant') return openShop(def.town);
     if (def.role === 'guardian') return handleGuardian(npc);
+    if (npc.role === 'miniboss' || def.role === 'miniboss') return handleMiniboss(npc);
     if (def.role === 'trainer') return handleTrainer(npc);
     if (def.role === 'quest') return handleQuest(npc);
     if (def.role === 'lore') return dialog(def.lines, { name: def.name });
@@ -810,6 +814,25 @@
     await Battle.start({ kind: 'guardian', enemyTeam: def.team, trainerName: def.name, guardianId: npc.id, biome: biomeForTown(def.town) });
   }
 
+  // Wegweiser-Miniboss: sperrt den Fortschritts-Ausgang seiner Stadt, bis er besiegt ist, und hebt dann das Level-Cap an.
+  function forwardMiniboss(areaId, ex) {
+    if (!ex) return null;
+    const mb = (D.MINIBOSSES || []).find((b) => b.town === areaId && b.nextArea === ex.area);
+    return mb && !state.flags[mb.flag] ? mb : null;
+  }
+  async function handleMinibossGate(mb) {
+    if (state.flags[mb.flag]) return;
+    await dialog(['Der Weg nach ' + mb.nextName + ' ist versperrt. Ein goldener Nebel wallt über die Straße.', 'Solange der Wegweiser-Boss ' + mb.name + ' (Lv ' + mb.level + ') in ' + mb.townName + ' steht, öffnet sich der Weg nicht. Besiege ihn zuerst – er steht auf dem Weg zum Ausgang.'], { name: 'Wegsperre' });
+  }
+  async function handleMiniboss(npc) {
+    const id = npc.def && npc.def.id, mb = (D.MINIBOSSES || []).find((b) => b.id === id);
+    if (!mb) return;
+    if (state.flags[mb.flag]) { await dialog(mb.after || ['Der Weg ist frei.'], { name: mb.name }); return; }
+    if (!hasFighter()) { await dialog(['Ohne deinen Begleiter kann ich dich nicht herausfordern. Heil ihn erst an der Nebelquelle, dann sehen wir weiter!'], { name: mb.name }); return; }
+    await dialog(mb.intro || ['Beweise dich!'], { name: 'Wegweiser-Boss ' + mb.name });
+    await Battle.start({ kind: 'miniboss', minibossId: mb.id, enemyTeam: [{ species: mb.species, level: mb.level, name: mb.name }], trainerName: mb.name, biome: biomeForTown(mb.town) });
+  }
+
   async function handleQuest(npc) {
     const def = npc.def, q = D.QUESTS[def.quest]; if (!q) { await dialog(['Schöne Grüße.'], { name: def.name }); return; }
     const entry = state.quests[q.id];
@@ -847,6 +870,10 @@
   }
 
   async function handleGate() {
+    if (World.areaId === 'graugrat' && !state.flags.miniboss_graugrat) {
+      const gmb = (D.MINIBOSSES || []).find((b) => b.town === 'graugrat');
+      if (gmb) { await dialog(['Der Nebelschleier wallt vor dem Nordtor von Greyfell.', 'Zuerst musst du den Wegweiser-Boss ' + gmb.name + ' (Lv ' + gmb.level + ') auf der Hauptstraße besiegen. Erst dann kannst du den Schleier mit den drei Rissplittern öffnen.'], { name: 'Nebelschleier' }); return; }
+    }
     const missing = missingSplitters();
     if (missing.length) {
       const names = { wald: 'Waldrissplitter', moor: 'Moorrissplitter', gipfel: 'Gipfelrissplitter' };
@@ -930,7 +957,7 @@
       playMusic(musicTrackForArea(state.area));
       setPlayerTile(sp.x, sp.y, sp.dir); encCooldown = 3; grassSteps = 0; updateHud(); saveGame();
       await dialog(['Dein Begleiter ist erschöpft. Du wachst in ' + tw.name + ' an der Nebelquelle auf.', HEALERS[tid] + ' hat deinen Begleiter vollständig geheilt.' + (lost > 0 ? ' Du hast ' + lost + ' Gold verloren.' : '')], { name: tw.name });
-      const foeDef = res.kind === 'trainer' ? D.NPCS[opts.trainerId] : res.kind === 'guardian' ? D.NPCS[opts.guardianId] : null;
+      const foeDef = res.kind === 'trainer' ? D.NPCS[opts.trainerId] : res.kind === 'guardian' ? D.NPCS[opts.guardianId] : res.kind === 'miniboss' ? (D.MINIBOSSES || []).find((b) => b.id === opts.minibossId) : null;
       if (foeDef && Array.isArray(foeDef.lose) && foeDef.lose.length) await dialog(foeDef.lose, { name: foeDef.name });
       return;
     }
@@ -961,6 +988,18 @@
           syncMainStage(); updateHud(); saveGame();
           toast(def.splitterName + ' erhalten! +' + def.rewardGold + ' Gold', 3600);
           await dialog(def.win || [], { name: def.name });
+          updateHud(); saveGame();
+        }
+        return;
+      }
+      if (res.kind === 'miniboss') {
+        const mb = (D.MINIBOSSES || []).find((b) => b.id === opts.minibossId);
+        if (mb && !state.flags[mb.flag]) {
+          state.flags[mb.flag] = true; if (mb.rewardGold) state.gold += mb.rewardGold;
+          syncMainStage(); updateHud(); saveGame();
+          const newCap = Battle.levelCap();
+          toast('Wegweiser-Boss ' + mb.name + ' besiegt! Der Weg nach ' + mb.nextName + ' ist frei. Neues Level-Cap: ' + (newCap >= Battle.MAX_LEVEL ? 'Lv 100 (Maximum)' : 'Lv ' + newCap) + '.' + (mb.rewardGold ? ' +' + mb.rewardGold + ' Gold' : ''), 4600);
+          await dialog(mb.win || ['Der Weg ist frei!'], { name: 'Wegweiser-Boss ' + mb.name });
           updateHud(); saveGame();
         }
         return;
@@ -1217,9 +1256,12 @@
       return '<button type="button" class="evo-node is-' + st + (selected ? ' is-selected' : '') + '" style="left:' + left + 'px;top:' + top + 'px;width:' + width + 'px"' + (clickable ? '' : ' disabled') + ' data-evo-pick="1" data-evo-branch="' + branchId + '" data-evo-stage="' + stage + '" data-evo-species="' + speciesId + '" data-evo-state="' + st + '" aria-pressed="' + (selected ? 'true' : 'false') + '" aria-label="' + s.name + ' – ' + label + '">' + inner + '</button>';
     }
     const pathText = e.path ? 'Zweig ' + curBranch.name + ' · Stufe ' + e.stage + ' / 3' : 'Noch kein Weg gewählt';
+    const cap = Battle.levelCap(), nextMb = Battle.nextMiniboss();
+    const capText = cap >= Battle.MAX_LEVEL ? 'Level-Cap: Lv 100 (Maximum) – alle Wegweiser-Minibosse sind besiegt. Dein Begleiter kann bis Level 100 aufsteigen.' : 'Level-Cap: Lv ' + cap + ' – besiege den Wegweiser-Boss ' + nextMb.name + ' (Lv ' + nextMb.level + ') in ' + nextMb.townName + ', um weiter aufzusteigen.';
     let h = '<div class="evolution-top"><div><h3 class="sec-title">Evolutionsbaum <span class="sec-note">' + pathText + '</span></h3>' +
       '<p class="evo-current"><img src="' + Art.speciesURL(m.species, 0) + '" data-anim-species="' + m.species + '" alt=""><span>Aktuell: <b>' + sp.name + '</b> · Lv ' + lv + ' · ' + D.TYPES[sp.type].name + ' · Mana ' + (m.mana == null ? Battle.maxMana(m) : m.mana) + ' / ' + Battle.maxMana(m) + '</span></p></div>' +
-      '<div class="evo-next" id="evo-next">' + nextInfo + '</div></div>';
+      '<div class="evo-next" id="evo-next">' + nextInfo + '</div></div>' +
+      '<p class="evo-cap' + (lv >= cap ? ' at-cap' : '') + '">' + capText + '</p>';
     h += '<div class="evo-scroll"><div class="evo-tree" style="height:' + H + 'px">' +
       '<svg class="evo-lines" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + lines.join('') + '</svg>';
     h += nodeHTML(null, 0, 6, startY - nodeH / 2, true);
@@ -1340,7 +1382,7 @@
     castle: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4h2V2h2v2h2V2h2v2h2v7H8V8H4v3z"/></svg>'
   };
   function mapHTML() {
-    const meta = World.wmMeta();
+    const meta = World.wmMeta(state);
     const here = meta.areas.find((a) => a.id === meta.current) || meta.areas[0];
     const meL = ((here.x + P.px / 16 + 0.5) / meta.W * 100).toFixed(2), meT = ((here.y + P.py / 16 + 0.5) / meta.H * 100).toFixed(2);
     const box = 'left:' + (here.x / meta.W * 100).toFixed(3) + '%;top:' + (here.y / meta.H * 100).toFixed(3) + '%;width:' + (here.w / meta.W * 100).toFixed(3) + '%;height:' + (here.h / meta.H * 100).toFixed(3) + '%';
@@ -1353,6 +1395,15 @@
       const lx = ((a.x + a.w / 2) / meta.W * 100).toFixed(2), ly = ((a.kind === 'route' ? a.y + a.h / 2 : a.y + a.h) / meta.H * 100).toFixed(2);
       h += '<div class="wm-label wm-' + a.kind + (a.id === meta.current ? ' is-current' : '') + '" style="left:clamp(4.5em, ' + lx + '%, calc(100% - 4.5em));top:clamp(1.3em, ' + ly + '%, calc(100% - 1.3em))"><i class="wm-ico">' + WM_ICON[a.kind] + '</i><b>' + a.name + '</b></div>';
     });
+    // Wegweiser-Minibosse als gut lesbare Schilder über der Karte (Name, Level, nach Sieg „besiegt“)
+    meta.areas.forEach((a) => {
+      if (!a.miniboss) return;
+      const mb = a.miniboss;
+      const lx = ((a.x + mb.pos[0] + 0.5) / meta.W * 100).toFixed(2);
+      const ty = a.y + (mb.pos[1] > 12 ? mb.pos[1] - 4.4 : mb.pos[1] + 4.2);
+      const ly = (ty / meta.H * 100).toFixed(2);
+      h += '<div class="wm-boss-tag' + (mb.defeated ? ' done' : '') + '" style="left:clamp(5.6em, ' + lx + '%, calc(100% - 5.6em));top:clamp(1.8em, ' + ly + '%, calc(100% - 1.8em))" title="Wegweiser-Boss ' + mb.name + ' · Lv ' + mb.level + (mb.defeated ? ' · besiegt' : '') + '"><em>Wegweiser-Boss</em><b>' + (mb.defeated ? '✓ ' + mb.name + ' besiegt' : mb.name + ' · Lv ' + mb.level) + '</b></div>';
+    });
     h += '<div class="wm-me" style="left:' + meL + '%;top:' + meT + '%"><i class="wm-ping"></i><i class="wm-ping p2"></i><i class="wm-dot"></i><span class="wm-tag">Du</span></div></div>';
     h += '</div></div>';
     h += '<div class="wm-legend" aria-label="Legende">' +
@@ -1361,13 +1412,14 @@
       '<span><i class="lg-spring"></i>Nebelquelle</span>' +
       (state.flags.uginDefeated ? '<span><i class="lg-ugin"></i>Ugin</span>' : '') +
       '<span><i class="lg-castle"></i>Schloss &amp; Tiamat</span>' +
-      '<span><i class="lg-gate"></i>Nebelschleier</span></div>';
+      '<span><i class="lg-gate"></i>Nebelschleier</span>' +
+      '<span><i class="lg-boss"></i>Wegweiser-Boss</span></div>';
     h += '</div><aside class="worldmap-side">';
     h += '<div class="wm-here"><div class="q-kicker">Dein Standort</div><div class="wm-here-name">' + here.name + '</div><div class="wm-here-kind">' + here.kindLabel + ' · ' + here.sub + '</div><div class="wm-here-exits">' + (World.exitsText ? World.exitsText() : '') + '</div></div>';
     h += '<h4 class="wm-h">Lockley <span>' + meta.areas.length + ' Gebiete</span></h4><ul class="wm-list">';
     meta.areas.forEach((a) => {
       const cur = a.id === meta.current;
-      h += '<li class="' + (cur ? 'is-current' : '') + '"><i class="wm-biome" style="background:' + a.biomeColor + '"></i><div><b>' + a.name + '</b><span>' + a.kindLabel + ' · ' + a.sub + '</span></div>' + (cur ? '<em>Du</em>' : '') + '</li>';
+      h += '<li class="' + (cur ? 'is-current' : '') + '"><i class="wm-biome" style="background:' + a.biomeColor + '"></i><div><b>' + a.name + '</b><span>' + a.kindLabel + ' · ' + a.sub + '</span>' + (a.miniboss ? '<span class="wm-boss' + (a.miniboss.defeated ? ' done' : '') + '">Wegweiser-Boss: ' + a.miniboss.name + ' · Lv ' + a.miniboss.level + (a.miniboss.defeated ? ' · besiegt ✓' : ' · offen') + '</span>' : '') + '</div>' + (cur ? '<em>Du</em>' : '') + '</li>';
     });
     h += '</ul></aside></div>';
     return h;
