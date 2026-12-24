@@ -20,6 +20,12 @@
       ['owl-screech.ogg', 0.28, 0.82, 0.3, 0.55, { lp: 4400 }],
       ['bird.ogg', 0.55, 0.62, 0.24, 0.7, { s: 0.1 }]
     ] },
+    /* Der Kapellenchor: tiefes, chorartiges Grollen mit fernem Klagen */
+    kapellenchor: { fx: { rev: 0.4, revLen: 2.1, drive: 0.4, lp: 3600, gain: 1.0, sub: [44, 0.3, 1.7] }, lay: [
+      ['fs-huge-growl.ogg', 0, 0.85, 0.95, 1.5, { am: [21, 0.22], lp: 3200 }],
+      ['boss-roar.ogg', 0.25, 0.62, 0.72, 1.7, { s: 0.4, lp: 2800 }],
+      ['ghostmoan3.wav', 0.5, 0.8, 0.42, 1.4, { s: 0.2, lp: 2600 }]
+    ] },
     /* Ninetails: flinke Fuchsrufe mit Feuerknacken */
     ninetails: { fx: { rev: 0.12, revLen: 1.0, drive: 0.22, lp: 5400, gain: 1.2 }, lay: [
       ['bark1.ogg', 0, 0.92, 0.85, 0.5],

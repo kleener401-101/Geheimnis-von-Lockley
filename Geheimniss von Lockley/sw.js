@@ -1,7 +1,7 @@
 /* Service Worker für „Geheimnis von Lockley“ (PWA, Offline-Betrieb).
  * Diese Datei wird von scripts/build-web.mjs aus scripts/sw.template.js erzeugt. Nicht von Hand ändern.
  */
-const VERSION = '0.13.0';
+const VERSION = '0.14.0';
 const CACHE_NAME = 'lockley-v' + VERSION;
 const PRECACHE = [
   "./",
@@ -591,6 +591,18 @@ const PRECACHE = [
   "assets/images/monsters/jester/idle-south-6.png",
   "assets/images/monsters/jester/idle-south-7.png",
   "assets/images/monsters/jester/idle-south-8.png",
+  "assets/images/monsters/kapellenchor/attack-north-0.png",
+  "assets/images/monsters/kapellenchor/attack-north-1.png",
+  "assets/images/monsters/kapellenchor/attack-north-2.png",
+  "assets/images/monsters/kapellenchor/attack-north-3.png",
+  "assets/images/monsters/kapellenchor/attack-north-4.png",
+  "assets/images/monsters/kapellenchor/attack-south-0.png",
+  "assets/images/monsters/kapellenchor/attack-south-1.png",
+  "assets/images/monsters/kapellenchor/attack-south-2.png",
+  "assets/images/monsters/kapellenchor/attack-south-3.png",
+  "assets/images/monsters/kapellenchor/attack-south-4.png",
+  "assets/images/monsters/kapellenchor/idle-north-0.png",
+  "assets/images/monsters/kapellenchor/idle-south-0.png",
   "assets/images/monsters/kinglessknight/attack-north-0.png",
   "assets/images/monsters/kinglessknight/attack-north-1.png",
   "assets/images/monsters/kinglessknight/attack-north-2.png",

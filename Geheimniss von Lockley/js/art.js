@@ -104,7 +104,10 @@
     sternstaub: imgDef('sternstaub'),
     // 0.8.0: Rote Drachenlinie (Glut-Weg): Glutwelpe → Brandschwinge → Schlackenfürst → Weltenreißer.
     drache: dragonLineDef('drache', 8),
-    starter2: dragonLineDef('starter2', 17)
+    starter2: dragonLineDef('starter2', 17),
+    // 0.14.0: Der Kapellenchor (Wegweiser-Miniboss von Ravenshollow): 8 Rotationen, davon Ruhe in Süd/Nord (1 Bild)
+    // und ein Angriff in Süd/Nord (5 Bilder). Fehlende Ansichten/Animationen fallen auf Süd/Ruhe/Angriff zurück.
+    kapellenchor: imgDef('kapellenchor', { idleFrames: { south: 1, north: 1 }, atkFrames: { south: 5, north: 5 } })
   };
   const IMG = {};
   (function loadImgSpecies() {
@@ -123,9 +126,9 @@
         };
         rec.im.src = def.dir + file; ensure(anim, view)[idx] = rec;
       };
-      for (let i = 0; i < def.idleFrames; i++) {
-        add('idle', 'south', i, def.idle('south', i), false); add('idle', 'north', i, def.idle('north', i), false);
-      }
+      // idleFrames darf eine Zahl (gilt für Süd und Nord) oder ein Objekt { south, north } sein.
+      const idleN = (v) => (typeof def.idleFrames === 'number' ? def.idleFrames : ((def.idleFrames && def.idleFrames[v]) || 0));
+      for (const v of ['south', 'north']) for (let i = 0; i < idleN(v); i++) add('idle', v, i, def.idle(v, i), false);
       if (def.atk) for (const v of ['south', 'north']) for (let i = 0; i < def.atkFrames[v]; i++) add('atk', v, i, def.atk(v, i), false);
       // Zusatzanimationen: optionale Dateien, fehlende Bilder lassen nur diese eine Animation entfallen.
       const anims = def.anims || {};

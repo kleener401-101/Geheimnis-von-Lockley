@@ -287,6 +287,12 @@
     { hp: 58, atk: 17, spa: 23, def: 13, spd: 17 }, { hp: 6, atk: 2, spa: 4, def: 2, spd: 2 },
     [[1, 'splitterodem'], [1, 'irrlicht'], [6, 'glanzklaue'], [10, 'alpdruecken'], [14, 'blizzard'], [18, 'kristallsturm'], [22, 'donnerhall']]);
 
+  // 0.14.0: Wegweiser-Miniboss von Ravenshollow (kosmischer Horror, Kapellen-Bestie). Werte wie der frühere Platzhalter.
+  sp('kapellenchor', 28, 'Der Kapellenchor', 'schatten', 'boss', 'Ravenshollow (Wegweiser-Boss)',
+    'Ein gedrungener, gebeugter Leib aus blass-grauer Haut, zwischen dessen Schultern ein verdrehtes Geweih wie dürre Äste in die Nacht ragt. Der eine Arm ist viel zu groß und endet in langen, zerfetzten Krallen, der andere ist dürr und verdorrt. Zwischen aufgerissenen Fleischlappen liegen die Rippen frei, gelbe Pusteln glühen auf Rücken und Schultern, und Fetzen eines alten Kirchengewands hängen von seinen Hüften. Ein einzelnes Auge brennt in dem fast gesichtslosen Kopf, während violetter Nebel um seine Füße kriecht.',
+    { hp: 24, atk: 9, spa: 10, def: 6, spd: 13 }, { hp: 4, atk: 2, spa: 2, def: 1, spd: 2 },
+    [[1, 'schnabelhieb'], [1, 'federfluch'], [4, 'sturzflug'], [8, 'schattensturm']]);
+
   /* ===== STARTER & EVOLUTIONSBAUM ===== */
   sp('drache', 26, 'Glutwelpe', 'drache', 'common', 'Begleiter des Hüters',
     'Ein junger Drache mit schuppigem rotem Panzer und kleinen Flügeln, der noch nach Asche und warmem Stein riecht. Er hat dich gewählt, noch bevor du Lockley betreten hast, und weicht dir seither nicht von der Seite. Sein Feuer ist noch klein, doch sein Wille ist größer als seine Flügelspannweite.',
@@ -314,9 +320,9 @@
   // Jede Stadt hat einen Miniboss (Platzhalter: vorhandene Monsterarten). Er sperrt den Weg zur nächsten Stadt
   // und bestimmt das Level-Cap: Man kann nur bis zu „cap“ leveln, bis der Boss besiegt ist. Nach dem letzten Boss ist Level 100 frei.
   NB.Data.MINIBOSSES = [
-    { id: 'mb_nebelhain', town: 'nebelhain', townName: 'Ravenshollow', flag: 'miniboss_nebelhain', species: 'eule', name: 'Eule', level: 8, cap: 12, pos: [16, 4], nextArea: 'r1', nextName: 'Pinecliff', rewardGold: 80,
-      intro: ['Halt, Hüter! Ich bin der Wegweiser-Boss von Ravenshollow.', 'Solange ich stehe, bleibt der Weg nach Pinecliff versperrt. Besiege mich, dann ist der Weg frei – und dein Level-Cap steigt.'],
-      win: ['Gut gekämpft! Der Weg nach Pinecliff ist frei.', 'Geh nach Norden über den Whisper Trail. Und komm stärker zurück, als du gegangen bist.'],
+    { id: 'mb_nebelhain', town: 'nebelhain', townName: 'Ravenshollow', flag: 'miniboss_nebelhain', species: 'kapellenchor', name: 'Der Kapellenchor', level: 8, cap: 12, pos: [16, 4], nextArea: 'r1', nextName: 'Pinecliff', rewardGold: 80,
+      intro: ['Halt, Hüter! Ich bin der Kapellenchor von Ravenshollow.', 'Solange ich stehe, bleibt der Weg nach Pinecliff versperrt. Besiege mich, dann ist der Weg frei – und dein Level-Cap steigt.'],
+      win: ['Der Chor verstummt ... Gut gekämpft! Der Weg nach Pinecliff ist frei.', 'Geh nach Norden über den Whisper Trail. Und komm stärker zurück, als du gegangen bist.'],
       lose: ['Komm wieder, wenn du mehr Kraft gesammelt hast. Die Quelle in Ravenshollow heilt deine Wunden.'],
       after: ['Der Weg nach Pinecliff ist frei. Folge dem Whisper Trail nach Norden.'] },
     { id: 'mb_kiefernklamm', town: 'kiefernklamm', townName: 'Pinecliff', flag: 'miniboss_kiefernklamm', species: 'werwolf', name: 'Werwolf', level: 16, cap: 20, pos: [3, 14], nextArea: 'r3', nextName: 'Toadwick', rewardGold: 160,
