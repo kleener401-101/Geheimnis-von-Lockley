@@ -462,11 +462,16 @@
       if (!landmark) used[style] = (used[style] || 0) + 1;
       a.houses.push({ x, y, px: x * TILE, py: y * TILE, cols, rows, style, town: id, sortY: (y + rows) * TILE, offY: landmark ? 112 : 48, landmark });
     }
-    // 2b) Dächer und Turmspitzen sind fest: Hinter Häusern kann man nicht laufen.
+    // 2b) Haus-Hitbox: Nur die unterste Reihe (Sockel/Front) eines Hauses blockiert. Die Fassaden- und Dachreihen
+    // darüber sind begehbar – die Tiefensortierung blendet die Spielfigur dort hinter dem Haus aus.
+    // a.solid bleibt als reine Sichtmaske (Dach + Grundfläche) erhalten, damit keine Requisiten auf Dächern landen.
     a.solid = new Uint8Array(w * h);
+    a.houseBase = new Uint8Array(w * h);
     for (const hh of a.houses) {
       const roofRows = hh.landmark ? 7 : 3;
       for (let yy = Math.max(0, hh.y - roofRows); yy < hh.y + hh.rows; yy++) for (let xx = hh.x; xx < hh.x + hh.cols; xx++) if (xx >= 0 && xx < w) a.solid[yy * w + xx] = 1;
+      const baseY = hh.y + hh.rows - 1;
+      for (let xx = hh.x; xx < hh.x + hh.cols; xx++) if (xx >= 0 && xx < w && baseY >= 0 && baseY < h) a.houseBase[baseY * w + xx] = 1;
     }
     // 3) Gaslaternen mit Lichtkreisen
     for (const [lx, ly] of C.lamps) {
@@ -489,6 +494,7 @@
       const gAt = a.grid[ay * w + ax];
       if (gAt === T.BUILDING || gAt === T.WATER || gAt === T.LAVA || gAt === T.STREET || gAt === T.PLAZA || gAt === T.SNOW_PLAZA) continue;
       a.props.push({ type: 'prop', key, x: ax, y: ay, px: ax * TILE, py: ay * TILE, sortY: (ay + 1) * TILE });
+      a.block.add(ax + ',' + ay); // Requisiten-Hitbox: nur die Sockelkachel blockiert, nicht die ganze Bildfläche
       if (key === 'lavaVent') a.lights.push({ x: ax * TILE + 8, y: ay * TILE + 8, r: 58, a: 0.34, ph: hash(ax, ay) * 6 });
       else if (key === 'crystals' || key === 'obelisk' || key === 'standingStone' || key === 'mushroomTree') a.lights.push({ x: ax * TILE + 8, y: ay * TILE + 6, r: 46, a: 0.22, cool: true, ph: hash(ax, ay) * 6 });
       else if (key === 'scarecrow') a.lights.push({ x: ax * TILE + 12, y: ay * TILE + 4, r: 44, a: 0.26, ph: hash(ax, ay) * 6 });
@@ -653,8 +659,9 @@
   World.blocked = function (x, y, state) {
     if (!inA(cur, x, y)) return true;
     const i = y * cur.w + x, t = grid[i], key = x + ',' + y;
-    if (SOLID.has(t)) return true;
-    if (cur.solid && cur.solid[i]) return true;
+    if (cur.houseBase && cur.houseBase[i]) return true;
+    // Obere Hausreihen (Fassade/Dach) sind begehbar – dort steht die Figur hinter dem Haus und wird von ihm verdeckt.
+    if (t !== T.BUILDING && SOLID.has(t)) return true;
     if (cur.block && cur.block.has(key)) return true;
     if (x < 1 || y < 1 || x >= cur.w - 1 || y >= cur.h - 1) {
       if (!cur.exits[key]) return true;

@@ -33,7 +33,10 @@
   function rows(g) { return g.map((r) => r.join('')); }
 
   /* Hinweis zur Platzierung: Ein normales Haus ragt 3 Kacheln über seine Grundfläche (Dach), das Wahrzeichen 7 Kacheln
-     (Turmspitzen). Diese Reihen bleiben frei von Straßen, Plätzen, Gras und Figuren; die Dächer sind fest (nicht begehbar). */
+     (Turmspitzen). Diese Reihen bleiben frei von Straßen, Plätzen, Gras und Figuren.
+     Die Bewohner (spots) stehen über die ganze Stadt verteilt an Plätzen, Gassen, Läden und Wahrzeichen:
+     mit mindestens 3 Kacheln Abstand zueinander und frei von Häusern, Dächern, Ausgängen, Schild, Brunnen,
+     Wegweiser-Boss und Startpunkt. So bleibt jeder Weg offen und man kann überall vorbeikommen. */
 
   /* ===== RAVENSHOLLOW: Domstadt mit Kathedrale, großem Platz, Friedhof, Efeuhof und Ugin-Hain ===== */
   function ravenshollow() {
@@ -84,8 +87,8 @@
       spawn: { x: 15, y: 21, dir: 'up' },
       fountain: [16, 6], sign: [14, 11],
       lamps: [[11, 5], [23, 5], [18, 5], [11, 8], [24, 8], [13, 7], [19, 9], [9, 14], [21, 14], [28, 15], [12, 15], [10, 16], [22, 16], [7, 23], [19, 23], [29, 23]],
-      spots: { elder: [14, 8], healer: [12, 6], merchant: [15, 9], guardian: [20, 8], quest1: [19, 10], quest2: [12, 10],
-        trainer1: [21, 6], trainer2: [22, 8], lore1: [13, 9], lore2: [23, 10] }
+      spots: { elder: [14, 7], healer: [19, 7], merchant: [23, 8], quest1: [10, 18], quest2: [26, 17],
+        trainer1: [12, 23], trainer2: [28, 13], lore1: [10, 6], lore2: [9, 12] }
     };
   }
 
@@ -142,8 +145,8 @@
       spawn: { x: 15, y: 21, dir: 'up' },
       fountain: [16, 13], sign: [14, 16],
       lamps: [[13, 11], [20, 11], [17, 11], [18, 13], [9, 9], [11, 10], [17, 10], [21, 10], [9, 16], [22, 14], [4, 15], [10, 24], [26, 24]],
-      spots: { elder: [14, 12], healer: [14, 13], merchant: [15, 12], guardian: [19, 13], quest1: [18, 15], quest2: [13, 15],
-        trainer1: [19, 11], trainer2: [20, 12], lore1: [13, 12], lore2: [18, 11] }
+      spots: { guardian: [14, 11], healer: [19, 14], merchant: [13, 15], quest1: [7, 18],
+        trainer1: [26, 5], trainer2: [24, 19], lore1: [20, 8], lore2: [20, 19] }
     };
   }
 
@@ -196,8 +199,8 @@
       spawn: { x: 4, y: 15, dir: 'right' },
       fountain: [15, 10], sign: [18, 14],
       lamps: [[10, 8], [20, 8], [10, 13], [20, 13], [14, 10], [17, 12], [7, 14], [22, 14], [28, 14], [28, 12], [4, 11], [12, 8], [30, 15]],
-      spots: { elder: [12, 9], healer: [13, 11], merchant: [14, 12], guardian: [19, 9], quest1: [18, 12], quest2: [10, 12],
-        trainer1: [19, 11], trainer2: [11, 9], lore1: [17, 9], lore2: [12, 13] }
+      spots: { healer: [13, 12], merchant: [19, 11], guardian: [27, 18], quest1: [11, 18],
+        trainer1: [30, 16], trainer2: [29, 9], lore1: [6, 11], lore2: [18, 19] }
     };
   }
 
@@ -248,8 +251,8 @@
       spawn: { x: 15, y: 21, dir: 'up' },
       fountain: [15, 7], sign: [14, 10],
       lamps: [[10, 5], [21, 5], [10, 9], [21, 9], [13, 6], [18, 6], [14, 11], [11, 14], [21, 14], [24, 15], [23, 11], [28, 11], [7, 23], [19, 23], [27, 23]],
-      spots: { elder: [13, 8], healer: [14, 7], merchant: [14, 9], guardian: [19, 8], quest1: [20, 7], quest2: [12, 6],
-        trainer1: [20, 6], trainer2: [11, 8], lore1: [17, 9], lore2: [19, 9] }
+      spots: { elder: [14, 8], healer: [18, 8], merchant: [11, 6], guardian: [21, 8], quest1: [5, 16], quest2: [13, 16],
+        trainer1: [5, 6], trainer2: [26, 23], lore1: [24, 11], lore2: [31, 12] }
     };
   }
 
@@ -291,8 +294,8 @@
       spawn: { x: 15, y: 21, dir: 'up' },
       fountain: [16, 6], sign: [14, 11],
       lamps: [[11, 5], [23, 5], [12, 12], [22, 12], [8, 15], [24, 15], [19, 24], [29, 24], [13, 24], [11, 17], [26, 13]],
-      spots: { healer: [13, 7], merchant: [20, 7], quest1: [13, 10], lore1: [20, 10], lore2: [22, 8],
-        trainer1: [12, 9], trainer2: [19, 9] }
+      spots: { healer: [14, 6], merchant: [20, 7], quest1: [25, 10], lore1: [12, 16], lore2: [11, 19],
+        trainer1: [26, 16], trainer2: [11, 13] }
     };
   }
 
@@ -336,8 +339,8 @@
       spawn: { x: 15, y: 21, dir: 'up' },
       fountain: [12, 9], sign: [14, 11],
       lamps: [[8, 7], [20, 7], [8, 13], [20, 13], [17, 10], [10, 11], [11, 14], [20, 14], [14, 5], [20, 20], [24, 24], [30, 24], [12, 16]],
-      spots: { healer: [10, 9], merchant: [17, 9], quest1: [10, 12], lore1: [17, 12], lore2: [19, 8],
-        trainer1: [9, 8], trainer2: [16, 12] }
+      spots: { healer: [11, 9], merchant: [18, 9], quest1: [6, 16], lore1: [11, 17], lore2: [16, 6],
+        trainer1: [24, 18], trainer2: [20, 19] }
     };
   }
 
@@ -382,8 +385,8 @@
       spawn: { x: 15, y: 21, dir: 'up' },
       fountain: [12, 8], sign: [14, 11],
       lamps: [[8, 6], [20, 6], [8, 12], [20, 12], [14, 6], [11, 10], [18, 10], [10, 14], [22, 14], [12, 19], [26, 19], [19, 24], [29, 24]],
-      spots: { healer: [10, 8], merchant: [17, 8], quest1: [10, 11], lore1: [17, 11], lore2: [19, 7],
-        trainer1: [9, 7], trainer2: [16, 11] }
+      spots: { healer: [10, 8], merchant: [18, 8], quest1: [22, 17], lore1: [27, 18], lore2: [11, 16],
+        trainer1: [21, 11], trainer2: [30, 12] }
     };
   }
 
@@ -426,8 +429,8 @@
       spawn: { x: 15, y: 21, dir: 'up' },
       fountain: [10, 6], sign: [14, 11],
       lamps: [[9, 5], [17, 5], [9, 12], [17, 12], [15, 4], [9, 14], [21, 14], [12, 19], [22, 19], [19, 24], [28, 24], [32, 14]],
-      spots: { healer: [12, 8], merchant: [16, 8], quest1: [10, 10], lore1: [16, 11], lore2: [17, 6],
-        trainer1: [13, 6], trainer2: [16, 12] }
+      spots: { healer: [13, 6], merchant: [16, 9], quest1: [7, 9], lore1: [25, 12], lore2: [18, 13],
+        trainer1: [8, 4], trainer2: [9, 18] }
     };
   }
 
