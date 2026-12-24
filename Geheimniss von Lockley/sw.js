@@ -1,7 +1,7 @@
 /* Service Worker für „Geheimnis von Lockley“ (PWA, Offline-Betrieb).
  * Diese Datei wird von scripts/build-web.mjs aus scripts/sw.template.js erzeugt. Nicht von Hand ändern.
  */
-const VERSION = '0.8.0';
+const VERSION = '0.9.0';
 const CACHE_NAME = 'lockley-v' + VERSION;
 const PRECACHE = [
   "./",

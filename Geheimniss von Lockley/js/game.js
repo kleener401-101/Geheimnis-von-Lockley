@@ -1014,24 +1014,53 @@
 
   /* ---------- Menü-Modal ---------- */
   const MENU_TABS = [['evolution', 'Evolution'], ['bag', 'Beutel'], ['quests', 'Aufträge'], ['map', 'Karte'], ['help', 'Anleitung'], ['music', 'Musik'], ['debug', 'Debug']];
+  // 0.9.0: Kachel-Übersicht. Jede Kachel öffnet ein Untermenü; „Zurück zum Menü“ führt wieder hierher.
+  const MENU_TILES = [
+    { id: 'evolution', label: 'Evolution', sub: 'Evolutionsbaum & Begleiter', accent: 'gold', icon: () => { const m = state && state.party && state.party[0]; return m ? '<img src="' + Art.speciesURL(m.species, 0) + '" alt="" draggable="false">' : ''; } },
+    { id: 'bag', label: 'Beutel', sub: 'Items & Gold', accent: 'gold', icon: () => '<img src="' + Art.itemURL('heiltrank') + '" alt="" draggable="false">' },
+    { id: 'quests', label: 'Aufträge', sub: 'Hauptquest & Aufgaben', accent: 'crimson', icon: () => '<img src="assets/images/ui/ic_quest.png" alt="" draggable="false">' },
+    { id: 'map', label: 'Karte', sub: 'Weltkarte von Lockley', accent: 'teal', icon: () => '<img src="assets/images/ui/ic_map.png" alt="" draggable="false">' },
+    { id: 'music', label: 'Musik', sub: 'Lautstärke & Stumm', accent: 'violet', icon: () => '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="9" y="1" width="2" height="9"/><rect x="11" y="3" width="3" height="2"/><rect x="4" y="9" width="6" height="2"/><rect x="4" y="11" width="2" height="3"/><rect x="6" y="10" width="2" height="3"/><rect x="8" y="9" width="2" height="3"/></svg>' },
+    { id: 'help', label: 'Anleitung', sub: 'Steuerung & Tipps', accent: 'gold', icon: () => '<img src="assets/images/ui/emblem.png" alt="" draggable="false">' },
+    { id: 'debug', label: 'Debug', sub: 'Items & Level setzen', accent: 'crimson', icon: () => '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="1" width="4" height="2"/><rect x="7" y="3" width="2" height="2"/><rect x="4" y="5" width="8" height="8"/><rect x="5" y="13" width="2" height="2"/><rect x="9" y="13" width="2" height="2"/><rect x="1" y="6" width="2" height="2"/><rect x="13" y="6" width="2" height="2"/><rect x="1" y="10" width="2" height="2"/><rect x="13" y="10" width="2" height="2"/><rect x="7" y="6" width="2" height="2" class="tile-ico-cut"/></svg>' }
+  ];
   function openMenu(tab) {
     if (uiMode !== 'world' || dialogActive || modalOpen || warping || Battle.isActive()) return;
-    menuTab = tab || 'evolution'; evoPick = null; openModalDom('menu'); renderMenu(); focusFirstInModal();
+    menuTab = tab || null; evoPick = null; openModalDom('menu'); renderMenu(); focusFirstInModal();
+  }
+  function menuTilesHTML() {
+    return '<div class="menu-home-head"><h3 class="sec-title">Menü <span class="sec-note">Wähle einen Bereich</span></h3><p class="muted-text">Tippe auf eine Kachel, um das Untermenü zu öffnen. Mit „Zurück zum Menü“ kommst du wieder hierher.</p></div>' +
+      '<div class="menu-tiles" role="list">' + MENU_TILES.map((t) =>
+        '<button type="button" class="menu-tile accent-' + t.accent + '" role="listitem" data-menu-tile="' + t.id + '" aria-label="' + t.label + ' – ' + t.sub + '">' +
+        '<span class="menu-tile-ico" aria-hidden="true">' + t.icon() + '</span>' +
+        '<span class="menu-tile-text"><b class="menu-tile-label">' + t.label + '</b><span class="menu-tile-sub">' + t.sub + '</span></span>' +
+        '<span class="menu-tile-arrow" aria-hidden="true">▸</span></button>').join('') + '</div>';
   }
   function renderMenu() {
     if (!modalOpen || menuKind !== 'menu' || !state) return;
-    const isMap = menuTab === 'map';
-    $('modal-title').textContent = isMap ? 'Weltkarte von Lockley' : menuTab === 'debug' ? 'Geheimnis von Lockley · Debug-Modus' : 'Geheimnis von Lockley · Menü';
-    $('modal-card').className = 'modal-card' + (isMap ? ' map-mode' : '');
+    const isHome = !menuTab, isMap = menuTab === 'map';
+    $('modal-title').textContent = isHome ? 'Geheimnis von Lockley · Menü' : isMap ? 'Weltkarte von Lockley' : menuTab === 'debug' ? 'Geheimnis von Lockley · Debug-Modus' : 'Geheimnis von Lockley · Menü';
+    $('modal-card').className = 'modal-card' + (isMap ? ' map-mode' : '') + (isHome ? ' menu-home' : '');
     const tabs = $('modal-tabs'); tabs.innerHTML = '';
-    MENU_TABS.forEach(([id, label]) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'modal-tab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === menuTab ? 'true' : 'false'); b.dataset.tab = id; b.textContent = label;
-      b.addEventListener('click', () => { menuTab = id; evoPick = null; renderMenu(); });
-      tabs.appendChild(b);
-    });
+    if (!isHome) {
+      const cur = MENU_TABS.find(([id]) => id === menuTab);
+      const back = document.createElement('button'); back.type = 'button'; back.className = 'modal-back'; back.textContent = '◂ Zurück zum Menü'; back.setAttribute('aria-label', 'Zurück zur Kachel-Übersicht');
+      back.addEventListener('click', () => {
+        const from = menuTab; menuTab = null; evoPick = null; renderMenu();
+        const tile = $('modal-body').querySelector('[data-menu-tile="' + from + '"]'); if (tile) tile.focus();
+      });
+      const curLabel = document.createElement('span'); curLabel.className = 'modal-current'; curLabel.textContent = cur ? cur[1] : '';
+      tabs.append(back, curLabel);
+    }
     const body = $('modal-body');
-    body.innerHTML = renderTab(menuTab); body.scrollTop = 0;
+    body.innerHTML = isHome ? menuTilesHTML() : renderTab(menuTab); body.scrollTop = 0;
     startMenuAnim();
+    if (isHome) {
+      body.querySelectorAll('[data-menu-tile]').forEach((el) => el.addEventListener('click', () => {
+        menuTab = el.dataset.menuTile; evoPick = null; renderMenu();
+        const bk = $('modal-tabs').querySelector('.modal-back'); if (bk) bk.focus();
+      }));
+    }
     // Aktionen verdrahten
     body.querySelectorAll('[data-act]').forEach((el) => el.addEventListener('click', () => onMenuAction(el.dataset.act, el.dataset)));
     body.querySelectorAll('[data-evo-pick]').forEach((el) => el.addEventListener('click', () => {
@@ -1421,7 +1450,7 @@
       const dir = KEYMAP[e.key];
       if (dir) { e.preventDefault(); pressDir(dir); return; }
       if (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E') { e.preventDefault(); interact(); return; }
-      if (e.key === 'Escape' || e.key === 'q' || e.key === 'Q') { e.preventDefault(); openMenu('evolution'); return; }
+      if (e.key === 'Escape' || e.key === 'q' || e.key === 'Q') { e.preventDefault(); openMenu(); return; }
       if (e.key === 'm' || e.key === 'M') { e.preventDefault(); openMenu('map'); return; }
     } else if (uiMode === 'intro') {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) nextIntro(); }
@@ -1448,7 +1477,7 @@
       if (dialogActive) { advanceDialog(); return; }
       if (uiMode === 'world') interact(); else if (uiMode === 'ending') endingNext(); else if (uiMode === 'intro') nextIntro();
     });
-    $('touch-b').addEventListener('click', () => { if (uiMode === 'world' && !dialogActive && !modalOpen) openMenu('evolution'); });
+    $('touch-b').addEventListener('click', () => { if (uiMode === 'world' && !dialogActive && !modalOpen) openMenu(); });
     // Sicherheitsnetz: Richtung immer loslassen, wenn der Finger irgendwo hochgeht (z. B. wenn das Steuerkreuz waehrend eines Dialogs ausgeblendet wird)
     const releaseHeld = () => document.querySelectorAll('.dp.held').forEach(releaseBtn);
     window.addEventListener('pointerup', releaseHeld);
@@ -1476,7 +1505,7 @@
     $('starter-drache').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); starterPick = 'drache'; updateStarterUI(); } });
     $('btn-starter-choose').addEventListener('click', () => chooseStarter());
     $('ending-next').addEventListener('click', () => endingNext());
-    $('btn-menu').addEventListener('click', () => openMenu('evolution'));
+    $('btn-menu').addEventListener('click', () => openMenu());
     $('btn-map').addEventListener('click', () => openMenu('map'));
     $('dialog-box').addEventListener('click', () => advanceDialog());
     $('modal-layer').addEventListener('click', (e) => { if (e.target === $('modal-layer')) closeModal(); });
