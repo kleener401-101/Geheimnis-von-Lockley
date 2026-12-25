@@ -321,45 +321,45 @@
   // und bestimmt das Level-Cap: Man kann nur bis zu „cap“ leveln, bis der Boss besiegt ist. Nach dem letzten Boss ist Level 100 frei.
   NB.Data.MINIBOSSES = [
     { id: 'mb_nebelhain', town: 'nebelhain', townName: 'Ravenshollow', flag: 'miniboss_nebelhain', species: 'kapellenchor', name: 'Der Kapellenchor', level: 8, cap: 12, pos: [16, 4], nextArea: 'r1', nextName: 'Pinecliff', rewardGold: 80,
-      intro: ['Halt, Hüter! Ich bin der Kapellenchor von Ravenshollow.', 'Solange ich stehe, bleibt der Weg nach Pinecliff versperrt. Besiege mich, dann ist der Weg frei – und dein Level-Cap steigt.'],
-      win: ['Der Chor verstummt ... Gut gekämpft! Der Weg nach Pinecliff ist frei.', 'Geh nach Norden über den Whisper Trail. Und komm stärker zurück, als du gegangen bist.'],
-      lose: ['Komm wieder, wenn du mehr Kraft gesammelt hast. Die Quelle in Ravenshollow heilt deine Wunden.'],
-      after: ['Der Weg nach Pinecliff ist frei. Folge dem Whisper Trail nach Norden.'] },
+      intro: ['Hörst du die Glocken, Jäger? Sie läuten dein Ende.', 'Die Kapelle hungert. Bleib stehen, damit wir dich besingen können.'],
+      win: ['Der Chor verstummt. Nur Asche fällt aus den Kehlen.', 'Die Straße nach Pinecliff liegt offen. Geh – bevor der Gesang wiederkommt.'],
+      lose: ['Kehre zurück, wenn dein Blut heißer ist. Die Quelle wäscht die Schande ab.'],
+      after: ['Der Chor schweigt. Pinecliff liegt im Norden.'] },
     { id: 'mb_kiefernklamm', town: 'kiefernklamm', townName: 'Pinecliff', flag: 'miniboss_kiefernklamm', species: 'werwolf', name: 'Werwolf', level: 16, cap: 20, pos: [3, 14], nextArea: 'r3', nextName: 'Toadwick', rewardGold: 160,
-      intro: ['Ich bin der Wegweiser-Boss von Pinecliff.', 'Der Glowcap Pass nach Toadwick bleibt versperrt, bis du mich besiegst. Zeig mir, was du im Flüsterwald gelernt hast!'],
-      win: ['Stark! Der Glowcap Pass nach Toadwick ist frei.', 'Folge dem Weg nach Westen. Hinter den leuchtenden Pilzen wartet die nächste Stadt.'],
-      lose: ['Der Wald verzeiht keine Schwäche. Ruh dich an der Quelle in Pinecliff aus und komm wieder.'],
-      after: ['Der Glowcap Pass nach Toadwick ist frei. Folge ihm nach Westen.'] },
+      intro: ['Der Mond steht schief heute Nacht. Riechst du es? Regen und altes Blut.', 'Ich war einst ein Jäger wie du. Dann kam die Nacht. Zeig mir, was du noch bist.'],
+      win: ['…das Tier schläft. Wehe, du weckst es je wieder.', 'Der Pass nach Toadwick ist offen. Lauf. Der Wald ist hungrig.'],
+      lose: ['Der Wald verzeiht keine Schwäche. Trink an der Quelle in Pinecliff und komm wieder.'],
+      after: ['Unter den Kiefern schläft das Tier. Der Glowcap Pass nach Toadwick ist offen.'] },
     { id: 'mb_toadwick', town: 'toadwick', townName: 'Toadwick', flag: 'miniboss_toadwick', species: 'jester', name: 'Jester', level: 24, cap: 28, pos: [16, 19], nextArea: 'r8', nextName: 'Ashford', rewardGold: 240,
-      intro: ['Hihihi! Ich bin der Wegweiser-Boss von Toadwick.', 'Der Sporeway nach Ashford bleibt zu, bis du mein Lachen zum Verstummen bringst. Versuch es doch!'],
-      win: ['Gut gespielt! Das Lachen ist vorbei – der Sporeway nach Ashford ist frei.', 'Geh nach Süden. In Ashford glüht die Esse schon.'],
-      lose: ['Hihihi! Die Pilze haben dich eingelullt. Schlaf dich an der Quelle in Toadwick aus.'],
-      after: ['Der Sporeway nach Ashford ist frei. Folge ihm nach Süden.'] },
+      intro: ['Hihihi… Eine neue Maske für mein Spiel!', 'Das Lachen endet erst, wenn einer von uns liegt. Rate, wer.'],
+      win: ['…aus mit dem Lachen. Wie still es plötzlich ist.', 'Der Sporeway nach Ashford ist frei. Geh, bevor die Puppen klatschen.'],
+      lose: ['Hihihi! Die Pilze singen dich in den Schlaf. Wach an der Quelle in Toadwick wieder auf.'],
+      after: ['Die Bühne ist leer. Der Sporeway nach Ashford ist offen.'] },
     { id: 'mb_ashford', town: 'ashford', townName: 'Ashford', flag: 'miniboss_ashford', species: 'chimare', name: 'Chimäre', level: 32, cap: 36, pos: [16, 19], nextArea: 'r7', nextName: 'Thornbury', rewardGold: 320,
-      intro: ['Ich bin der Wegweiser-Boss von Ashford.', 'Der Cinder Trail nach Thornbury bleibt versperrt, solange meine drei Köpfe Feuer speien. Besiege mich!'],
-      win: ['Die Glut ist bezwungen! Der Cinder Trail nach Thornbury ist frei.', 'Geh nach Süden. Auf der Heide wartet die nächste Stadt.'],
-      lose: ['Zu heiß für dich! Kühl dich an der Quelle in Ashford ab und komm wieder.'],
-      after: ['Der Cinder Trail nach Thornbury ist frei. Folge ihm nach Süden.'] },
+      intro: ['Drei Mäuler. Ein Hunger. Rate, welches dich zuerst frisst.', 'Die Esse brennt für dich, Jäger. Komm näher.'],
+      win: ['Zu Asche. Alle drei.', 'Der Cinder Trail nach Thornbury ist frei. Die Glut vergisst nicht.'],
+      lose: ['Verbrannt. Kühl dich an der Quelle in Ashford und komm wieder.'],
+      after: ['Die Glut schwelt, doch sie beugt sich. Der Cinder Trail nach Thornbury ist offen.'] },
     { id: 'mb_thornbury', town: 'thornbury', townName: 'Thornbury', flag: 'miniboss_thornbury', species: 'troll', name: 'Der Troll', level: 40, cap: 44, pos: [16, 18], nextArea: 'r6', nextName: 'Blackwater', rewardGold: 400,
-      intro: ['Ich bin der Wegweiser-Boss von Thornbury.', 'Die Heather Rise nach Blackwater bleibt zu, bis ich im Heidekraut falle. Zeig mir, ob du stark genug bist!'],
-      win: ['Du hast mich umgeworfen! Die Heather Rise nach Blackwater ist frei.', 'Geh nach Süden. Hinter der Heide hörst du schon das Meer.'],
-      lose: ['Der Troll steht noch. Ruh dich an der Quelle in Thornbury aus und komm stärker zurück.'],
-      after: ['Die Heather Rise nach Blackwater ist frei. Folge ihr nach Süden.'] },
+      intro: ['Stein. Knochen. Heide. Du bist nur ein Windhauch davor.', 'Hünengrab oder Grab – wähle, Jäger.'],
+      win: ['…der Stein fällt. Die Heide atmet.', 'Die Heather Rise nach Blackwater ist offen. Geh hinab zum Meer.'],
+      lose: ['Der Troll steht. Ruh dich an der Quelle in Thornbury aus, dann versuch es noch einmal.'],
+      after: ['Der Stein ruht. Die Heather Rise nach Blackwater ist offen.'] },
     { id: 'mb_blackwater', town: 'blackwater', townName: 'Blackwater', flag: 'miniboss_blackwater', species: 'seeschlange', name: 'Seeschlange', level: 48, cap: 52, pos: [30, 14], nextArea: 'r5', nextName: 'Ravenshollow', rewardGold: 480,
-      intro: ['Ich bin der Wegweiser-Boss von Blackwater.', 'Die Blackwater Road zurück nach Ravenshollow bleibt versperrt, bis du mich besiegst. Die Flut hat dich gewarnt!'],
-      win: ['Die Brandung hat gesprochen. Die Blackwater Road nach Ravenshollow ist frei.', 'Geh nach Osten. Durch Ravenshollow führt der Weg weiter nach Mireford.'],
-      lose: ['Die Flut spült dich an den Strand zurück. Ruh dich an der Quelle in Blackwater aus.'],
-      after: ['Die Blackwater Road nach Ravenshollow ist frei. Folge ihr nach Osten.'] },
+      intro: ['Die Flut brachte dich. Die Flut nimmt dich wieder.', 'Hörst du die Klippen singen? Sie singen von Ertrunkenen.'],
+      win: ['Die Brandung schweigt. Zum ersten Mal seit hundert Jahren.', 'Die Blackwater Road nach Ravenshollow ist offen. Geh, ehe die Flut kehrt.'],
+      lose: ['Die See spült dich an den Strand. Ruh dich an der Quelle in Blackwater aus.'],
+      after: ['Die Klippen schweigen. Die Blackwater Road nach Ravenshollow ist offen.'] },
     { id: 'mb_moorfurt', town: 'moorfurt', townName: 'Mireford', flag: 'miniboss_moorfurt', species: 'reaper', name: 'Reaper', level: 56, cap: 60, pos: [16, 3], nextArea: 'r4', nextName: 'Greyfell', rewardGold: 560,
-      intro: ['Ich bin der Wegweiser-Boss von Mireford.', 'Der Moor Ridge Way nach Greyfell bleibt versperrt, bis meine Sense ruht. Zeig mir dein Band!'],
-      win: ['Die Sense ruht. Der Moor Ridge Way nach Greyfell ist frei.', 'Geh nach Norden hinauf in den Schnee. Greyfell erwartet dich.'],
-      lose: ['Das Moor verschlingt Ungeduld. Ruh dich an der Quelle in Mireford aus und komm wieder.'],
-      after: ['Der Moor Ridge Way nach Greyfell ist frei. Folge ihm nach Norden.'] },
+      intro: ['Jede Seele hat ein Gewicht. Ich habe viele gewogen.', 'Das Moor kennt deinen Namen. Es hat ihn schon lange nicht mehr gehört.'],
+      win: ['Die Sense senkt sich. Das Moor atmet aus.', 'Der Moor Ridge Way nach Greyfell ist offen. Steig hinauf, wo der Schnee schweigt.'],
+      lose: ['Das Moor verschlingt Ungeduld. Ruh dich an der Quelle in Mireford aus.'],
+      after: ['Die Sense ruht. Der Moor Ridge Way nach Greyfell ist offen.'] },
     { id: 'mb_graugrat', town: 'graugrat', townName: 'Greyfell', flag: 'miniboss_graugrat', species: 'odin', name: 'Odin', level: 64, cap: 68, pos: [16, 3], nextArea: 'schloss', nextName: 'Schloss Duskcrown', rewardGold: 650,
-      intro: ['Ich bin der Wegweiser-Boss von Greyfell.', 'Das Nordtor zum Schloss Duskcrown bleibt versperrt, bis du meine Prüfung bestehst. Zeig mir, dass du bereit bist!'],
-      win: ['Du hast die Prüfung bestanden. Der Weg zum Schloss ist frei – dein Level-Cap liegt jetzt bei 100.', 'Öffne nun den Nebelschleier mit den drei Rissplittern und stelle dich Tiamat.'],
+      intro: ['Ein Auge opferte ich für Weisheit. Das andere siehst du jetzt.', 'Acht Runen. Acht Seelen. Das Tor ist näher, als du denkst.'],
+      win: ['Die Runen schweigen. Der Himmel hält den Atem an.', 'Der Weg zum Schloss ist frei, dein Level-Cap liegt jetzt bei 100. Öffne den Schleier mit den acht Seelen – und steig hinauf zu Tiamat.'],
       lose: ['Der Gipfel verzeiht keine Schwäche. Ruh dich an der Quelle in Greyfell aus und komm stärker zurück.'],
-      after: ['Die Prüfung ist bestanden. Öffne den Nebelschleier am Nordtor mit den drei Rissplittern.'] }
+      after: ['Die Runen sind still. Öffne den Schleier am Nordtor mit den acht Seelen.'] }
   ];
 
   /* ===== ITEMS & SHOPS ===== */
@@ -521,11 +521,9 @@
 
   NB.Data.MAIN = [
     { title: 'Der Ruf des Nebelbands', desc: 'Sprich in Ravenshollow mit Ältester Rhea an der Nebelquelle.' },
-    { title: 'Der Splitter des Waldes', desc: 'Reise über den Whisper Trail nach Pinecliff im Norden und besiege Waldhüterin Frey im Bündnisduell. Ihr Waldrissplitter öffnet später das Osttor von Ravenshollow.' },
-    { title: 'Der Splitter des Moors', desc: 'Reise von Pinecliff über den Glowcap Pass, Toadwick, Ashford, Thornbury und Blackwater zurück nach Ravenshollow. Der Waldrissplitter öffnet dort das Osttor nach Mireford – besiege Hafenmeisterin Runa im Bündnisduell.' },
-    { title: 'Der Splitter des Gipfels', desc: 'Reise über den Moor Ridge Way von Mireford nach Greyfell im Norden. Sprich mit Gelehrter Ilse und besiege Gipfelwächterin Sigrun im Bündnisduell.' },
-    { title: 'Der Herr von Schloss Duskcrown', desc: 'Öffne den Nebelschleier vor Schloss Duskcrown im Norden von Greyfell und stelle dich Tiamat auf dem Dach.' },
-    { title: 'Lockley atmet auf', desc: 'Der Herzriss ist geschlossen. Erkunde die Welt, entwickle deinen Drachen weiter und hilf den Menschen.' }
+    { title: 'Die Jagd nach den acht Seelen', desc: 'Besiege die acht Wegweiser-Bestien und nimm ihre Seelen. Mit allen acht Seelen öffnet sich der Nebelschleier vor Schloss Duskcrown.' },
+    { title: 'Der Herr von Schloss Duskcrown', desc: 'Der Schleier ist offen. Steig durch Schloss Duskcrown bis aufs Dach und stelle dich Tiamat.' },
+    { title: 'Die Nacht weicht', desc: 'Tiamat ist gefallen, die acht Seelen schweigen. Erkunde die Grafschaft und suche die letzten Geheimnisse.' }
   ];
 
   /* ===== ZONES & TOWNS ===== */
@@ -613,7 +611,7 @@
   function npc(id, def) { N[id] = Object.assign({ id }, def); }
 
   npc('elder_rhea', { name: 'Älteste Rhea', role: 'elder', town: 'nebelhain', spot: 'elder', look: 'elder', facing: 'left',
-    idle: ['Das Nebelband hat dich gewählt. Ich spüre es stärker als je zuvor.', 'Die drei Rissplitter liegen in Pinecliff, Mireford und Greyfell. Folge dem Pfad nach Norden.', 'Ein Monster aus einer anderen Welt ist nicht böse. Es ist nur weit von zu Hause entfernt.'] });
+    idle: ['Das Nebelband hat dich gewählt. Ich spüre es stärker als je zuvor.', 'Acht Bestien tragen acht Seelen. Erst wenn alle acht beisammen sind, schweigt das Tor vor Schloss Duskcrown.', 'Die Wesen draußen sind keine Fremden. Es sind unsere eigenen, die der Nacht zu lange zugehört haben.'] });
   npc('healer_lia', { name: 'Quellhüterin Lia', role: 'healer', town: 'nebelhain', spot: 'healer', look: 'healer', facing: 'right',
     welcome: 'Die Nebelquelle heilt alle Wunden. Lass deine Gefährten ins Wasser treten – es kostet dich nichts.' });
   npc('merchant_wilma', { name: 'Krämerin Wilma', role: 'merchant', town: 'nebelhain', spot: 'merchant', look: 'merchant', facing: 'left',
@@ -633,7 +631,7 @@
   npc('foerster_knorr', { name: 'Förster Knorr', role: 'lore', town: 'kiefernklamm', spot: 'lore1', look: 'forester', facing: 'right',
     lines: ['Im Flüsterwald stehen Bäume um alte Steine. Die Monster, die jetzt auftauchen, stammen aus Welten, die wir nur aus Sagen kennen.', 'Neulich sah ich einen Skelettdrachen über den Wipfeln. Er glitt nach Nordosten, Richtung Greyfell, schätze ich.'] });
   npc('pfadfinder_timo', { name: 'Pfadfinder Timo', role: 'lore', town: 'kiefernklamm', spot: 'lore2', look: 'scout', facing: 'left',
-    lines: ['Der alte Ostweg nach Greyfell ist zugewachsen. Seit das Osttor von Ravenshollow verriegelt ist, führt der einzige Weg über den Glowcap Pass hinter der Abtei: Toadwick, Ashford, Thornbury, Blackwater – und dann durch Ravenshollow nach Osten.', 'Wenn du den Waldrissplitter hast, öffnet sich das Osttor. Auf dem Weg nach Greyfell wird es kalt. Nimm Große Heiltränke mit – oder ein Feuer-Monster.'] });
+    lines: ['Der alte Ostweg nach Greyfell ist zugewachsen. Der einzige Weg führt über den Glowcap Pass hinter der Abtei: Toadwick, Ashford, Thornbury, Blackwater – und dann durch Ravenshollow nach Osten.', 'Auf dem Weg nach Greyfell wird es kalt. Nimm Große Heiltränke mit – oder ein Feuer-Monster.'] });
 
   npc('fischer_jan', { name: 'Fischer Jan', role: 'quest', town: 'moorfurt', spot: 'quest1', look: 'fisher', facing: 'left', quest: 'q_irrlichter', idle: ['Heute Nacht schlafe ich mal wieder richtig. Oder ich zähle Reaper.'] });
   npc('healer_mareike', { name: 'Quellhüterin Mareike', role: 'healer', town: 'moorfurt', spot: 'healer', look: 'healer_moor', facing: 'right',
@@ -646,7 +644,7 @@
     lines: ['Nachts gleiten die Reaper über das Moor. Wer ihnen folgt, findet angeblich Türen in andere Welten.', 'Einmal bin ich einem gefolgt. Ich kam an einem See wieder heraus, in dem zwei Monde standen. Seitdem angle ich nur noch im Schein meiner Laterne.'] });
 
   npc('professorin_ilse', { name: 'Gelehrte Ilse', role: 'professor', town: 'graugrat', spot: 'elder', look: 'professor', facing: 'left',
-    idle: ['Das Herz der Risse schlägt in Schloss Duskcrown im Norden. Der Nebelschleier vor dem Tor öffnet sich nur mit drei Rissplittern.', 'Tiamat ist nicht böse. Sie ist ein Hunger, der nicht aufhören kann. Vielleicht kann sie jemand zur Ruhe bringen.'] });
+    idle: ['Unter Schloss Duskcrown schlägt etwas, das nicht schlafen will. Der Nebelschleier vor dem Tor öffnet sich nur dem, der alle acht Seelen trägt.', 'Die Bestien draußen waren einmal Menschen. Die Nacht hat sie nur erinnert, was sie immer schon waren.'] });
   npc('bergsteiger_ole', { name: 'Bergsteiger Ole', role: 'quest', town: 'graugrat', spot: 'quest1', look: 'mountaineer', facing: 'left', quest: 'q_frost', idle: ['Meine Karawane ist wieder unterwegs. Ohne dich wäre sie immer noch im Schnee festgesteckt.'] });
   npc('forscherin_mira', { name: 'Forscherin Mira', role: 'quest', town: 'graugrat', spot: 'quest2', look: 'researcher', facing: 'right', quest: 'q_drache', idle: ['Ein Archangel in meinem Labor war zu viel. Bei dir ist er bestimmt glücklicher.'] });
   npc('healer_senna', { name: 'Quellhüterin Senna', role: 'healer', town: 'graugrat', spot: 'healer', look: 'healer_ice', facing: 'right',
@@ -765,7 +763,7 @@
     pre: ['Der Wald ist voller Schatten, die plötzlich Zähne haben. Lass sehen, ob deine Augen im Dunkeln scharf sind!'],
     win: ['Nicht schlecht! Selbst mein Werwolf hat Respekt.'],
     lose: ['Der Wald hat gewonnen. Aber er vergisst gute Kämpfer nicht.'],
-          after: ['Das Osttor von Ravenshollow bleibt zu, bis du den Waldrissplitter hast. Nimm stattdessen den Glowcap Pass hinter der Abtei: Toadwick, Ashford, Thornbury, Blackwater – und dann durch Ravenshollow nach Mireford.'] });
+          after: ['Das Osttor von Ravenshollow steht offen. Der Weg über den Glowcap Pass hinter der Abtei führt ebenso nach Mireford: Toadwick, Ashford, Thornbury, Blackwater – und dann durch Ravenshollow nach Osten.'] });
 
   trainer('trainer_pipo', { name: 'Pilzsammler Pipo', town: 'kiefernklamm', spot: 'trainer2', look: 'herbalist', facing: 'up',
     team: [{ species: 'giftspinne', level: 12 }, { species: 'waldbaer', level: 12 }], rewardGold: 160,
@@ -800,7 +798,7 @@
     pre: ['Auf dem Grat überlebt nur, wer schnell ist und kalt bleibt. Beweise, dass du beides kannst!'],
     win: ['Nicht übel. Mit dir an der Seite würde ich sogar Tiamat die Stirn bieten.'],
     lose: ['Zu langsam, zu warm. Noch einmal von vorn!'],
-    after: ['Nördlich der Stadt liegt Schloss Duskcrown. Der Nebelschleier vor dem Tor hält jeden auf, der nicht drei Splitter trägt.'] });
+    after: ['Nördlich der Stadt liegt Schloss Duskcrown. Der Nebelschleier vor dem Tor hält jeden auf, der nicht alle acht Seelen trägt.'] });
 
   // Späher auf Felsvorsprüngen an den Routen: Sie greifen an, sobald du ihr Blickfeld betrittst.
   trainer('spaeher_silas', { name: 'Wegwart Silas', area: 'r1', pos: { x: 11, y: 44 }, look: 'traveler', facing: 'right', sight: 6, biome: 'wiese',
@@ -860,34 +858,21 @@
     after: ['Toadwick liegt im Norden. Zwischen den Riesenpilzen dort glitzert manchmal Sternenstaub – aber nicht von den Pilzen.'] });
 
   N.waldhueterin_frey = { id: 'waldhueterin_frey', name: 'Waldhüterin Frey', role: 'guardian', town: 'kiefernklamm', spot: 'guardian', look: 'guardian_green', facing: 'down',
-    title: 'Hüterin des Waldes', team: [{ species: 'werwolf', level: 12 }, { species: 'waldbaer', level: 13 }], rewardGold: 250, flag: 'splitter_wald', splitterName: 'Waldrissplitter', splitterIcon: '🌿',
-    pre: ['Du trägst den Funken des Nebelbands? Dann zeig mir, ob deine Monster für dich kämpfen – oder ob du nur zufällig an sie geraten bist.', 'Besiege mich im Bündnisduell, dann gehört der Waldrissplitter dir.'],
-    win: ['Genug. Du kämpfst mit ihnen, nicht über sie hinweg. Das ist der Unterschied.', 'Nimm den Waldrissplitter. Frey, Hüterin des Waldes, erkennt dein Band an. Und hüte dich vor Tiamat – ihr Schatten zog zuletzt nach Westen.'],
-    lose: ['Deine Monster sind stark, aber noch nicht bereit. Komm wieder, wenn du sie besser kennst.'],
-    after: ['Der Waldrissplitter hat seinen Platz gefunden. Zwei weitere Splitter warten im Moor und auf dem Gipfel.'] };
+    lines: ['Der Wald träumt von einem Jäger, der nie zurückkam. Sei nicht dieser Jäger.', 'Die Bestie auf der Lichtung trägt eine Seele. Nimm sie ihr – oder lass sie dich nehmen.'] };
 
   N.hafenmeisterin_runa = { id: 'hafenmeisterin_runa', name: 'Hafenmeisterin Runa', role: 'guardian', town: 'moorfurt', spot: 'guardian', look: 'guardian_blue', facing: 'down',
-    title: 'Hüterin des Moors', team: [{ species: 'reaper', level: 51 }, { species: 'skelettdrache', level: 52 }], rewardGold: 320, flag: 'splitter_moor', splitterName: 'Moorrissplitter', splitterIcon: '🌊',
-    pre: ['Ich bin Runa, Hafenmeisterin von Mireford. Das Moor hat viele Fremde angespült – und die meisten wollen Ärger machen.', 'Wenn du den Moorrissplitter willst, musst du mich im Bündnisduell besiegen. Zeig mir, was dein Band wert ist!'],
-    win: ['Das Wasser hat gesprochen. Du bist des Moors würdig.', 'Nimm den Moorrissplitter. Die Flut hat Tiamats Schatten nach Nordwesten gespült – zur Steintreppe von Greyfell. Beeil dich.'],
-    lose: ['Das Moor verschlingt Ungeduld. Kühl deine Knochen im Krankenbett der Quelle und komm wieder.'],
-    after: ['Tiamats Schatten stieg nach Greyfell. Gelehrte Ilse weiß sicher mehr.'] };
+    lines: ['Das Wasser trägt viele Namen ans Ufer. Deinen habe ich noch nicht gehört.', 'Im Schilf wartet der Schnitter. Bring seine Seele, ehe er deine wiegt.'] };
 
   N.gipfelwaechterin_sigrun = { id: 'gipfelwaechterin_sigrun', name: 'Gipfelwächterin Sigrun', role: 'guardian', town: 'graugrat', spot: 'guardian', look: 'guardian_ice', facing: 'down',
-    title: 'Hüterin des Gipfels', team: [{ species: 'odin', level: 60 }, { species: 'archangel', level: 61 }], rewardGold: 450, flag: 'splitter_gipfel', splitterName: 'Gipfelrissplitter', splitterIcon: '❄',
-    needFlag: 'ilseTalked', needText: ['Sprich zuerst mit Gelehrter Ilse drüben an der Quelle. Sie weiß, was auf dem Gipfel vor sich geht. Ich kämpfe nicht gegen Unwissende.'],
-    pre: ['Ilse sagt, du seist der Neue des Nebelbands. Am Gipfel zählt nicht, was der Nebel flüstert, sondern was dein Wille hält.', 'Besiege mich im Bündnisduell, dann erhältst du den Gipfelrissplitter!'],
-    win: ['Du hältst dem Sturm stand. Das ist mehr, als die meisten von sich behaupten können.', 'Nimm den Gipfelrissplitter. Mit allen drei Splittern öffnet sich der Nebelschleier vor Schloss Duskcrown nördlich der Stadt. Geh und stelle dich Tiamat.'],
-    lose: ['Der Gipfel verzeiht keine Schwäche. Ruh dich aus und komm stärker zurück.'],
-    after: ['Schloss Duskcrown liegt im Norden. Nimm genug Tränke mit – und ein warmes Herz.'] };
+    lines: ['Am Gipfel schweigt der Schnee. Nur die Toten reden – hör nicht hin.', 'Odin steht auf der Straße. Sein Auge sieht mehr als dein Mut.'] };
 
   /* ===== SCHILDER & STORY ===== */
   // Schilder: area = Gebiet, x/y = Kachel auf dieser Gebietskarte
   NB.Data.SIGNS = [
-    { area: 'nebelhain', x: 14, y: 11, text: 'Ravenshollow – Kathedralenstadt am Wächterstein. Norden: Whisper Trail nach Pinecliff. Osten: Mire Causeway nach Mireford – das Osttor öffnet sich nur dem Träger des Waldrissplitters. Der Westweg ist verschüttet; aus Blackwater kommst du über die Blackwater Road hier an. Vorsicht in Friedhof, Efeuhof und Südbrache – dort lauern wilde Monster!' },
+    { area: 'nebelhain', x: 14, y: 11, text: 'Ravenshollow – Kathedralenstadt am Wächterstein. Norden: Whisper Trail nach Pinecliff. Osten: Mire Causeway nach Mireford. Der Westweg ist verschüttet; aus Blackwater kommst du über die Blackwater Road hier an. Vorsicht in Friedhof, Efeuhof und Südbrache – dort lauern wilde Monster!' },
     { area: 'kiefernklamm', x: 14, y: 16, text: 'Pinecliff – Waldstadt an der Abtei. Westen: Glowcap Pass nach Toadwick. Süden: Whisper Trail nach Ravenshollow. Monstergebiete: Dornenwinkel, Wurzelgrund, Klostergarten.' },
     { area: 'moorfurt', x: 18, y: 14, text: 'Mireford – Hafenstadt am Kanal. Norden: Moor Ridge Way nach Greyfell. Westen: Mire Causeway nach Ravenshollow. Monstergebiete: Schilfgürtel, Faulniederung, Lagerhausgassen.' },
-    { area: 'graugrat', x: 14, y: 10, text: 'Greyfell – Bergstadt an der Eisenzitadelle. Norden: Schloss Duskcrown (Nebelschleier). Süden: Moor Ridge Way nach Mireford. Monstergebiete: Frostacker, Eishof, Zitadellenhof, Schneegarten.' },
+    { area: 'graugrat', x: 14, y: 10, text: 'Greyfell – Bergstadt an der Eisenzitadelle. Norden: Schloss Duskcrown (Nebelschleier – acht Seelen öffnen ihn). Süden: Moor Ridge Way nach Mireford. Monstergebiete: Frostacker, Eishof, Zitadellenhof, Schneegarten.' },
     { area: 'blackwater', x: 14, y: 11, text: 'Blackwater – Küstenstädtchen am Leuchtturm. Osten: Blackwater Road nach Ravenshollow. Norden: Heather Rise nach Thornbury. Monstergebiete: Salzkais, Schiffswrack, Möwenklippe.' },
     { area: 'thornbury', x: 14, y: 11, text: 'Thornbury – Heidedorf am Steinkreis. Süden: Heather Rise nach Blackwater. Norden: Cinder Trail nach Ashford. Monstergebiete: Heideflur, Steinkreis, Windmühlenacker.' },
     { area: 'ashford', x: 14, y: 11, text: 'Ashford – Schmiedestadt am Aschegrund. Süden: Cinder Trail nach Thornbury. Norden: Sporeway nach Toadwick. Monstergebiete: Schlackenfeld, Esse, Kohlenhof.' },
@@ -900,49 +885,49 @@
     { area: 'schloss', x: 13, y: 22, text: 'Schloss Duskcrown – Sitz der fünfköpfigen Tiamat. Treppen führen Etage um Etage hinauf bis aufs Dach. In jeder Halle lauern Monster, auch ohne Gras. Die schwarze Blende schluckt jeden Schritt.' }
   ];
 
-  NB.Data.STORY = {
+NB.Data.STORY = {
     title: 'Geheimnis von Lockley',
-    subtitle: 'Die Rissjäger von Lockley',
-    tagline: 'Drei Welten. Drei Splitter. Ein Band, das alles hält.',
+    subtitle: 'Die Jäger der Nacht',
+    tagline: 'Acht Seelen. Ein Tor. Eine Jagd, die niemals ganz endet.',
     intro: [
-      { head: 'Lockley unter ewiger Nacht', text: 'Lockley ist eine abgelegene Grafschaft im Norden Englands – eine fiktive Region aus Nebel, gotischen Kathedralen, Kopfsteinpflaster und schmiedeeisernen Toren. Seit hundert Jahren geht über ihr die Sonne nicht mehr auf. Als das Licht damals erlosch, legte sich ein Schleier aus Nebel über das Land. Die Alten sagen: Er ist das Band, das unsere Städte vor den Rissen zwischen den Welten schützt. Sie sagen auch, dass das Band dünner wird.' },
-      { head: 'Die Nacht des Kometen', text: 'In der Nacht des Kometen zerreißt der Himmel über dem Wächterstein bei Ravenshollow. Fremde Welten stürzen herab – und mit ihnen Wesen, die niemand in England je gesehen hat. Manche kommen nicht allein.' },
-      { head: 'Der Funke des Nebelbands', text: 'Zwischen den Trümmern des Wächtersteins glimmt ein Splitter aus blauem Licht. Als deine Hand ihn berührt, spürst du es: Das Nebelband hat gewählt. Die Wesen aus den fremden Welten weichen dir nicht zurück – sie wittern den Funken in deinem Herzen.' },
-      { head: 'Deine Reise beginnt', text: 'Älteste Rhea in den Gassen von Ravenshollow kennt die Legende. Drei Rissplitter sollen den Nebelschleier vor Schloss Duskcrown im Norden öffnen. Doch etwas – oder jemand – zieht die Welten mit Gewalt zusammen, und es hat Hunger.' }
+      { head: 'Lockley unter ewiger Nacht', text: 'Lockley ist eine abgelegene Grafschaft im Norden Englands – eine fiktive Region aus Nebel, gotischen Kathedralen, Kopfsteinpflaster und schmiedeeisernen Toren. Seit hundert Jahren geht über ihr die Sonne nicht mehr auf. Als das Licht erlosch, legte sich ein Schleier aus Nebel über das Land. Die Alten nennen ihn das Band. Sie sagen, er halte etwas unter der Grafschaft verschlossen. Sie sagen auch, dass es nicht mehr lange hält.' },
+      { head: 'Die Nacht der Jagd', text: 'In der Nacht des Kometen reißt der Himmel über dem Wächterstein bei Ravenshollow auf. Mit dem Licht stürzen Wesen herab, die niemand in England je gesehen hat: Bestien mit zu vielen Zähnen, mit Stimmen wie Glocken, mit Augen wie Kerzen. Die Glocken von Ravenshollow läuten die Jagd ein. Niemand fragt, wer wen jagt.' },
+      { head: 'Der Funke des alten Blutes', text: 'Zwischen den Trümmern des Wächtersteins glimmt ein Splitter aus blauem Licht. Als deine Hand ihn berührt, spürst du es: Das Nebelband hat gewählt. Die Bestien weichen dir nicht zurück – sie wittern den alten Funken in deinem Blut und senken die Köpfe. Ein Jäger bist du nun. Ob du es wolltest oder nicht.' },
+      { head: 'Acht Seelen für das Tor', text: 'Älteste Rhea in den Gassen von Ravenshollow kennt die Legende. Acht Wegweiser-Bestien streifen durch die Städte der Grafschaft, und jede trägt eine Seele. Bring alle acht zum Nordtor von Greyfell – dann weicht der Nebelschleier vor Schloss Duskcrown. Was dahinter wartet, sollte vielleicht für immer verschlossen bleiben.' }
     ],
     elderIntro: [
-      'Bei den alten Göttern! Du hast es wirklich gefunden – das Erwählen des Nebelbands! In ganz Lockley hat niemand mehr daran geglaubt.',
-      'Die Risse werden größer. Etwas zieht die Welten gewaltsam zusammen. Im Norden, in Schloss Duskcrown, schlägt das Herz der Risse. Die Legende nennt seinen Herrn Tiamat – einen Drachen mit fünf Köpfen, der Welten verschlingt.',
-      'Nur wer die drei Rissplitter trägt, kann den Nebelschleier vor dem Schloss öffnen. Waldhüterin Frey in Pinecliff hütet den ersten. Hafenmeisterin Runa in Mireford den zweiten. Und auf dem Gipfel bei Greyfell liegt der dritte.',
-      'Nimm dieses Gold und diese Manaflaschen. Dein junger Drache an deiner Seite ist mehr als ein Monster – er ist der Anfang eines neuen Bandes. Halte ihn nah, und achte auf die Zeichen seiner Entwicklung: Ab Level 10 kann er sich verwandeln.'
+      'Setz dich, Jäger. Die Nacht hat dich ausgespien, und die Nacht nimmt sich, was sie gibt.',
+      'Vor hundert Jahren erlosch die Sonne. Das Nebelband hielt den Schlund verschlossen, den die Alten unter Lockley vergruben. Nun wird das Band dünn wie Spinnweben.',
+      'Acht Wegweiser-Bestien streifen durch die Städte. Jede trägt eine Seele. Bring alle acht zum Nordtor von Greyfell – erst dann schweigt der Nebelschleier vor Schloss Duskcrown.',
+      'Nimm dieses Gold und diese Manaflaschen. Dein Drache ist kein Haustier; er ist ein hungriges Ding, das dich noch nicht kennt. Halte ihn nah. Ab Stufe 10 kann er sich wandeln.'
     ],
     ilseReveal: [
-      'Ah, du bist die neue Hoffnung des Nebelbands. Ich habe die Zeichen gedeutet: Der Komet war kein Zufall. Er war ein Schlüssel.',
-      'Tiamat ist ein Drachengott aus dem Nichts zwischen den Welten. Fünf Köpfe, fünf Hunger – und jeder frisst eine Welt nach der anderen. Nun hat sie unsere erspäht.',
-      'In Schloss Duskcrown nördlich von Greyfell schlägt ihr Herz. Auf dem Dach des Schlosses wartet sie. Der Nebelschleier vor dem Tor weicht nur drei Rissplittern. Frey, Runa und Sigrun hüten sie.',
-      'Sigrun ist stur, aber gerecht. Besiege sie im Bündnisduell, dann gibt sie dir den Gipfelrissplitter. Und sei vorsichtig: Tiamat ist stark. Sehr stark.'
+      'Ah. Der neue Funke. Ich habe die Zeichen gelesen: Der Komet riss ein Loch in den Himmel, und in das Loch starrte etwas zurück.',
+      'Tiamat. Fünf Köpfe, fünf Hunger. Man sagt, sie war einst ein Kind dieser Grafschaft, das zu viel vom alten Blut trank.',
+      'Acht Seelen tragen die Wegweiser. Sieben schweigen, wenn sieben gefallen sind. Zähl nach, Jäger – fehlt eine, bleibt das Tor blind.',
+      'Jenseits des Schleiers wartet Schloss Duskcrown. Sieh zu, dass du weißt, was du tust, wenn du sie weckst.'
     ],
     riftOpen: [
-      'Die drei Rissplitter leuchten in deiner Tasche und verschmelzen zu einem warmen Puls.',
-      'Der Nebelschleier teilt sich wie eine Gardine im Wind. Die Tore von Schloss Duskcrown stehen offen. Hinter der Schwelle führt eine Treppe Etage um Etage hinauf bis aufs Dach.',
-      'Aus den Hallen des Schlosses steigen fünf Stimmen durcheinander: „Komm nur, kleiner Funke. Ich habe lange nicht mehr gebrannt.“'
+      'Acht Seelen atmen in deiner Tasche. Sie flüstern durcheinander, wie eine Gemeinde im Gebet.',
+      'Der Nebelschleier reißt wie feuchtes Tuch. Vor dir stehen die Tore von Schloss Duskcrown, und hinter ihnen führt eine Treppe in den Himmel.',
+      'Fünf Stimmen sprechen aus der Tiefe. „Endlich. Ein Jäger. Ich habe lange auf dich gehungert.“'
     ],
     bossIntro: [
-      'Fünf Köpfe senken sich aus dem Dunkel. Jeder hat andere Augen, und alle starren dich an.',
-      '„Da ist ja der Funke, den sie das Nebelband nennen. Weißt du, wie es ist, immerzu hungrig zu sein? Ich habe Welt um Welt verschlungen. Keine hat mich satt gemacht. Also nehme ich mir deine.“',
-      '„Zeig mir dein Band, kleiner Hüter. Zeig mir, ob es hält!“'
+      'Fünf Köpfe neigen sich aus dem Dunkel, jeder mit anderen Augen. Sie sehen dich nicht an. Sie riechen dich.',
+      '„Ein Jäger mit dem alten Funken im Herzen. Weißt du, was das Nebelband ist? Ein Deckel. Und ich habe Hunger.“',
+      '„Ich habe Welt um Welt verspeist, und keine hat mich satt gemacht. Also nehme ich mir deine. Zeig mir, ob dein Band hält!“'
     ],
     bossDefeat: [
-      'Tiamat erstarrt in der Luft. Ihre fünf Köpfe sinken einer nach dem anderen, und der Kranz aus zerbrochenen Welten um sie zerbricht in tausend Scherben.',
-      '„Ich wollte nur… satt sein…“, flüstert es aus fünf Kehlen zugleich, bevor es sich in Asche und Sternenstaub auflöst.',
-      'Die Rissplitter in deiner Tasche werden warm und ziehen die Wunde im Himmel langsam zusammen. Über Lockley wird der Himmel still.'
+      'Tiamat erstarrt in der Luft. Ihre fünf Köpfe sinken einer nach dem anderen, und der Kranz zerbrochener Welten um sie zerbricht in tausend Scherben.',
+      '„Ich wollte nur… satt sein…“, flüstert es aus fünf Kehlen zugleich, eh es in Asche und Sternenstaub zerfällt.',
+      'Die acht Seelen in deiner Tasche werden still. Über Lockley reißt der Himmel auf – kein Morgenrot, nur ein schmales, blasses Grau.'
     ],
     endingTitle: 'Die fünf Köpfe schweigen',
     ending: [
-      'Der Herzriss schließt sich. Zum ersten Mal seit hundert Jahren weicht die ewige Nacht zurück: Über Lockley blaut der Himmel auf, und im Osten kündigt sich der Morgen an.',
-      'Die Monster aus den fremden Welten sind geblieben. Sie nisten in den Wäldern, spielen im Moor und tanzen auf dem Gipfel. Vielleicht waren sie nie Fremde – nur Reisende, die einen neuen Ort zum Ankommen brauchten.',
-      'Die Menschen werden später sagen, ein junger Hüter mit einem Funken im Herzen habe die Grafschaft Lockley gerettet. Du wirst lächeln und dich an das erste Wesen erinnern, das dir vertraut hat.'
+      'Das Tor ist zu, der Schleier hängt in Fetzen. Zum ersten Mal seit hundert Jahren weicht die ewige Nacht: Über Lockley blaut der Himmel auf, blass und schmal wie eine alte Narbe.',
+      'Die Bestien aus den fremden Welten sind geblieben. Sie nisten in den Wäldern, spielen im Moor und tanzen auf dem Gipfel. Vielleicht waren sie nie Fremde – nur Reisende, die einen Ort zum Ankommen brauchten.',
+      'Die Menschen werden sagen, ein Jäger mit einem Funken im Herzen habe die Grafschaft gerettet. Du wirst lächeln, dich an das erste Wesen erinnern, das dir vertraut hat – und manchmal fragen, ob der Deckel nicht gerade deshalb so fest lag, weil etwas darunter nicht schlafen wollte.'
     ],
-    endingThanks: 'Lockley atmet auf. Dein Abenteuer geht weiter – erkunde die Grafschaft, entwickle deinen Drachen weiter und finde die letzten Geheimnisse.'
+    endingThanks: 'Lockley atmet auf. Die Jagd endet nie ganz – erkunde die Grafschaft, entwickle deinen Drachen weiter und suche die letzten Geheimnisse.'
   };
 })();

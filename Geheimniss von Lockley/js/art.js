@@ -2013,6 +2013,240 @@
   };
   SCENES.ending.hd = true;
 
+  /* 0.19.0: Acht eigene Kampfhintergruende fuer die Wegweiser-Minibosse (Code gezeichnet, HD-Geraetepixel). */
+  SCENES.mb_nebelhain = function (x) {
+    const HZ = 300;
+    gradDither(x, 0, 0, DW, HZ, ['#070b14', '#0c1420', '#121e2c', '#1a2a38', '#243a44', '#35524c'], false);
+    starsDev(x, 812, 10, 120); glow(x, 720, 96, 120, '#cfd8e8', 0.16);
+    pad(x, 720, 96, 34, 34, '#dbe2ec'); pad(x, 714, 90, 28, 28, '#eef2f8'); pad(x, 726, 104, 8, 7, '#cfd8e6');
+    cloudDev(x, 520, 150, 200, 0.18, ['#16222e', '#223442', '#344c58', '#8fa0a8']);
+    cloudDev(x, 840, 170, 170, 0.16, ['#16222e', '#223442', '#344c58', '#8fa0a8']);
+    poly(x, [[60, HZ], [60, 190], [120, 150], [180, 190], [180, HZ]], '#0d1822');
+    poly(x, [[96, HZ], [96, 214], [124, 190], [152, 214], [152, HZ]], '#132430');
+    glow(x, 124, 232, 26, '#ffd98a', 0.28); pad(x, 124, 232, 8, 16, '#ffd98a'); pad(x, 124, 232, 3, 12, '#fff2c0');
+    poly(x, [[780, HZ], [780, 200], [840, 166], [900, 200], [900, HZ]], '#0b141e');
+    glow(x, 840, 236, 22, '#8fd8e8', 0.24); pad(x, 840, 236, 7, 14, '#8fd8e8');
+    for (const [tx, h, w] of [[200, 80, 46], [270, 62, 38], [340, 72, 42], [420, 54, 34], [500, 84, 46], [580, 60, 36], [660, 74, 42], [736, 56, 36], [936, 82, 46], [20, 70, 42]]) treeConifer(x, tx, HZ + 16, h, w, ['#0a1820', '#10262a', '#1a3a38', '#071218'], null);
+    fogDev(x, 71, 26, HZ - 40, HZ + 10, '#9cb8c0', 0.16, 0, DW);
+    gradDither(x, 0, HZ, DW, DH - HZ, ['#132a2c', '#102426', '#0c1e20', '#09181c', '#061216']);
+    const R = rng(711);
+    for (let i = 0; i < 90; i++) { const gy = HZ + 8 + R() * 200, gx = R() * DW, s = 10 + R() * 14; grassTuft(x, gx, gy, s, ['#10282a', '#183a34', '#235040'], R); }
+    for (const [gx, gy, gh, gw] of [[110, 392, 34, 22], [186, 404, 28, 20], [300, 382, 38, 24], [420, 398, 30, 20], [560, 388, 36, 22], [700, 402, 28, 18], [820, 388, 34, 22], [902, 404, 26, 18]]) {
+      pad(x, gx, gy, gw, 6, '#0a1418'); poly(x, [[gx - gw / 2, gy], [gx - gw / 2 + 2, gy - gh], [gx - 4, gy - gh - 4], [gx + 4, gy - gh - 4], [gx + gw / 2 - 2, gy - gh], [gx + gw / 2, gy]], '#26343c'); poly(x, [[gx - gw / 2 + 2, gy - 2], [gx - gw / 2 + 4, gy - gh], [gx - 2, gy - gh - 2], [gx - 2, gy - 2]], '#3a4a52');
+      pixLine(x, gx - 2, gy - gh - 2, gx - 2, gy - gh - 16, 3, '#2e3e46'); pixLine(x, gx - 10, gy - gh - 10, gx + 6, gy - gh - 10, 3, '#2e3e46');
+    }
+    treeDead(x, rng(721), 46, 552, 330, 0.14, 20, '#0a161a', '#1a3034'); treeDead(x, rng(723), 920, 552, 320, -0.16, 20, '#0a161a', '#1a3034');
+    for (const [bx, by, bw, bh] of [[60, 500, 130, 62], [900, 504, 140, 66], [470, 530, 190, 50]]) bushDev(x, bx, by, bw, bh, ['#0a1a1c', '#10282a', '#183a30', '#2a5444']);
+    for (let i = 0; i < 20; i++) { const fx = R() * DW, fy = HZ + 20 + R() * 200; glow(x, fx, fy, 8, '#ffd98a', 0.4); x.fillStyle = '#fff0c0'; x.fillRect(Math.round(fx), Math.round(fy), 2, 2); }
+    for (const [cx, cy] of [[250, 470], [264, 476], [672, 466], [686, 472]]) { glow(x, cx, cy - 10, 22, '#ffd27a', 0.45); x.fillStyle = '#e8dcc0'; x.fillRect(cx - 2, cy - 8, 4, 10); x.fillStyle = '#fff2b0'; x.fillRect(cx - 1, cy - 12, 2, 4); }
+    fogDev(x, 73, 18, 360, 520, '#7f9aa4', 0.14, 0, DW);
+    shadeScene(x, { horizon: HZ, vignette: 0.42, bottom: 0.36, top: 0.16 });
+  };
+  SCENES.mb_nebelhain.hd = true;
+
+  SCENES.mb_kiefernklamm = function (x) {
+    const HZ = 300;
+    gradDither(x, 0, 0, DW, HZ, ['#0a0f1e', '#121a30', '#1c2842', '#283a58', '#3a5068'], false);
+    starsDev(x, 822, 12, 120);
+    glow(x, 700, 100, 150, '#c8d4e8', 0.22); glow(x, 700, 100, 80, '#e8eef8', 0.28);
+    pad(x, 700, 100, 44, 44, '#d8e0ee'); pad(x, 692, 92, 36, 36, '#eef2fa'); pad(x, 706, 112, 10, 8, '#c0cade'); pad(x, 684, 114, 6, 5, '#c8d0e0');
+    cloudDev(x, 420, 130, 200, 0.2, ['#16203a', '#243450', '#3c5068', '#a8b4c0']);
+    cloudDev(x, 880, 150, 160, 0.16, ['#16203a', '#243450', '#3c5068', '#a8b4c0']);
+    poly(x, [[60, HZ], [60, 196], [150, 150], [240, 196], [240, HZ]], '#0d1626');
+    poly(x, [[60, 196], [150, 150], [240, 196], [224, 194], [150, 160], [76, 194]], '#1a2840');
+    poly(x, [[128, 196], [128, 96], [150, 70], [172, 96], [172, 196]], '#101c2e');
+    poly(x, [[128, 96], [150, 70], [172, 96], [150, 84]], '#233450');
+    pixLine(x, 150, 70, 150, 48, 3, '#2a3a54'); pixLine(x, 142, 56, 158, 56, 3, '#2a3a54');
+    glow(x, 150, 128, 18, '#ffd88a', 0.5); pad(x, 150, 128, 6, 10, '#ffd88a');
+    glow(x, 196, 226, 26, '#ffd88a', 0.4); pad(x, 196, 226, 9, 16, '#ffd88a'); pad(x, 196, 226, 4, 12, '#fff0b8');
+    x.fillStyle = '#101a28'; x.fillRect(240, HZ - 26, DW - 240, 26);
+    for (let i = 240; i < DW; i += 34) { x.fillStyle = '#1c2a3c'; x.fillRect(i, HZ - 30, 22, 6); x.fillStyle = '#0c1420'; x.fillRect(i + 22, HZ - 26, 12, 26); }
+    fogDev(x, 131, 28, HZ - 44, HZ + 8, '#9fb0c8', 0.18, 0, DW);
+    gradDither(x, 0, HZ, DW, DH - HZ, ['#17242e', '#13202a', '#0f1a24', '#0b151e', '#081018', '#060c12']);
+    const R = rng(733);
+    for (const [gx, gy, gh, gw] of [[290, 372, 40, 24], [370, 388, 30, 20], [470, 368, 46, 26], [580, 384, 32, 22], [670, 366, 42, 24], [770, 382, 34, 22], [860, 374, 38, 22], [140, 420, 44, 26], [920, 414, 40, 24]]) {
+      pad(x, gx, gy + 2, gw * 1.1, 6, '#0a1218');
+      poly(x, [[gx - gw / 2, gy], [gx - gw / 2 + 2, gy - gh], [gx - 5, gy - gh - 5], [gx + 5, gy - gh - 5], [gx + gw / 2 - 2, gy - gh], [gx + gw / 2, gy]], '#263646');
+      poly(x, [[gx - gw / 2 + 3, gy - 2], [gx - gw / 2 + 5, gy - gh + 2], [gx - 1, gy - gh - 2], [gx - 1, gy - 2]], '#3c4e60');
+      pixLine(x, gx - 2, gy - gh - 2, gx - 2, gy - gh - 18, 3, '#2e4050'); pixLine(x, gx - 11, gy - gh - 11, gx + 7, gy - gh - 11, 3, '#2e4050');
+    }
+    for (let i = 0; i < 9; i++) { const fx = 800 + i * 16; x.fillStyle = '#16222e'; x.fillRect(fx, 330, 3, 40 + (i % 3) * 6); x.fillStyle = '#0e181f'; x.fillRect(fx - 2, 326 + (i % 3) * 6, 7, 3); }
+    x.fillStyle = '#16222e'; x.fillRect(796, 350, 150, 3);
+    for (let i = 0; i < 80; i++) { const gy = HZ + 8 + R() * 210, gx = R() * DW, s = 10 + R() * 12; if (gx > 790 && gx < 950 && gy > 330 && gy < 400) continue; grassTuft(x, gx, gy, s, ['#12202a', '#1a3038', '#24424a'], R); }
+    treeDead(x, rng(741), 40, 552, 360, 0.16, 24, '#0a131c', '#1a2a38'); treeDead(x, rng(743), 930, 552, 340, -0.14, 22, '#0a131c', '#1a2a38');
+    for (let i = 0; i < 14; i++) { const fx = R() * DW, fy = 200 + R() * 200; glow(x, fx, fy, 8, '#ffe0a0', 0.42); x.fillStyle = '#fff2c8'; x.fillRect(Math.round(fx), Math.round(fy), 2, 2); }
+    fogDev(x, 133, 22, 360, 520, '#7c8fa8', 0.15, 0, DW); fogDev(x, 137, 16, 250, 330, '#a8b8c8', 0.12, 0, DW);
+    shadeScene(x, { horizon: HZ, vignette: 0.44, bottom: 0.36, top: 0.16 });
+  };
+  SCENES.mb_kiefernklamm.hd = true;
+
+  SCENES.mb_toadwick = function (x) {
+    const HZ = 318;
+    gradDither(x, 0, 0, DW, HZ, ['#0d0614', '#180a22', '#261033', '#381640', '#4c1e48'], false);
+    poly(x, [[80, HZ], [80, 120], [200, 60], [480, 30], [760, 60], [880, 120], [880, HZ]], '#1c0d26');
+    poly(x, [[140, HZ], [140, 150], [240, 96], [480, 70], [720, 96], [820, 150], [820, HZ]], '#2a1236');
+    for (let i = 0; i < 7; i++) { const bx = 170 + i * 100; poly(x, [[bx, HZ], [bx, 170 + (i % 3) * 14], [bx + 28, 158 + (i % 3) * 14], [bx + 56, 170 + (i % 3) * 14], [bx + 56, HZ]], '#160a1e'); }
+    gradDither(x, 0, HZ, DW, DH - HZ, ['#3a2418', '#301c14', '#26160f', '#1c100c', '#140b09'], false);
+    for (let i = 0; i < 14; i++) { const py = HZ + 10 + i * 16; x.fillStyle = i % 2 ? '#1c100c' : '#4a3020'; x.globalAlpha = 0.5; x.fillRect(0, py, DW, 2); x.globalAlpha = 1; }
+    for (let i = 0; i < 22; i++) { const px = (i * 173) % DW; pixLine(x, px, HZ + 6, px + (i % 2 ? 20 : -16), DH, 2, '#1a0e0a'); }
+    const drape = (side) => {
+      const x0 = side ? 0 : DW, dir = side ? 1 : -1;
+      for (let i = 0; i < 8; i++) { const w = 96 - i * 7, botY = 400 - i * 18; poly(x, [[x0, 0], [x0 + dir * (w + 60), 0], [x0 + dir * (w - 30), botY - 60], [x0 + dir * 26, botY], [x0, botY + 20]], i % 2 ? '#5a0e1c' : '#741424'); poly(x, [[x0, 0], [x0 + dir * (w * 0.4), 0], [x0 + dir * (w * 0.16), botY - 30], [x0 + dir * 40, botY + 6]], i % 2 ? '#8a1c2c' : '#6c1220'); }
+    };
+    drape(true); drape(false);
+    x.strokeStyle = '#b08a3e'; x.lineWidth = 4; x.beginPath(); x.moveTo(96, HZ); x.quadraticCurveTo(480, -40, 864, HZ); x.stroke();
+    for (const [mx, my, mc] of [[260, 170, '#e6dcc4'], [480, 130, '#d8c8a8'], [700, 176, '#e6dcc4']]) {
+      pixLine(x, mx, 40, mx, my - 26, 2, '#3c2438'); glow(x, mx, my, 34, '#ffd8a0', 0.2);
+      pad(x, mx, my, 22, 28, mc); pad(x, mx - 8, my - 6, 5, 7, '#1a0e1a'); pad(x, mx + 8, my - 6, 5, 7, '#1a0e1a'); pad(x, mx, my + 14, 8, 4, '#4a1420');
+    }
+    for (let i = 0; i < 9; i++) { const fx = 150 + i * 82; glow(x, fx, HZ + 2, 30, '#ffb45a', 0.36); pad(x, fx, HZ + 2, 10, 4, '#3a2014'); pad(x, fx, HZ - 2, 6, 4, '#ffd27a'); }
+    const R = rng(751);
+    for (let i = 0; i < 26; i++) { const fx = R() * DW, fy = 80 + R() * 320; glow(x, fx, fy, 6, '#ffe0a8', 0.4); x.fillStyle = '#fff0c8'; x.fillRect(Math.round(fx), Math.round(fy), 2, 2); }
+    fogDev(x, 151, 16, 300, 420, '#a878a0', 0.12, 0, DW);
+    shadeScene(x, { horizon: HZ, vignette: 0.42, bottom: 0.32, top: 0.14 });
+  };
+  SCENES.mb_toadwick.hd = true;
+
+  SCENES.mb_ashford = function (x) {
+    const HZ = 300;
+    gradDither(x, 0, 0, DW, HZ, ['#120705', '#1e0c08', '#2e120b', '#401a0e', '#531e10', '#632212', '#38140c'], false);
+    glow(x, 480, HZ - 30, 300, '#ff8a3c', 0.1);
+    cloudDev(x, 300, 100, 260, 0.2, ['#120a08', '#22120e', '#3a1c14', '#7a3c20']);
+    cloudDev(x, 640, 80, 280, 0.2, ['#120a08', '#22120e', '#3a1c14', '#7a3c20']);
+    cloudDev(x, 860, 180, 200, 0.16, ['#140c0a', '#261410', '#42201a', '#8a4622']);
+    const house = (hx, baseY, w, h, roofH, col, col2) => { poly(x, [[hx, baseY], [hx, baseY - h], [hx + w, baseY - h], [hx + w, baseY]], col); poly(x, [[hx - w * 0.1, baseY - h], [hx + w * 0.5, baseY - h - roofH], [hx + w * 1.1, baseY - h]], col2); };
+    house(0, HZ, 190, 210, 70, '#1a0d0a', '#2a1410'); house(170, HZ, 150, 170, 56, '#150a08', '#24110e'); house(760, HZ, 200, 220, 74, '#1a0d0a', '#2a1410'); house(690, HZ, 120, 150, 48, '#150a08', '#24110e');
+    for (const [wx, wy, ww, wh] of [[52, 210, 22, 30], [104, 230, 18, 24], [206, 240, 20, 26], [806, 200, 24, 32], [872, 230, 20, 26], [722, 250, 16, 22]]) { glow(x, wx + ww / 2, wy + wh / 2, 44, '#ffb04a', 0.55); x.fillStyle = '#ffd27a'; x.fillRect(wx, wy, ww, wh); x.fillStyle = '#fff0b0'; x.fillRect(wx + 2, wy + 2, ww - 4, wh * 0.4); x.fillStyle = '#3a1a10'; x.fillRect(wx + ww / 2, wy, 2, wh); x.fillRect(wx, wy + wh / 2, ww, 2); }
+    for (let i = 0; i < 12; i++) { const fx = [30, 80, 140, 220, 260, 330, 640, 700, 760, 840, 900, 930][i], fy = HZ - 6 - (i % 3) * 8, fh = 26 + (i % 4) * 14; glow(x, fx, fy - fh / 2, fh, '#ff9a3c', 0.5); poly(x, [[fx - 12, fy], [fx - 5, fy - fh * 0.6], [fx, fy - fh], [fx + 5, fy - fh * 0.7], [fx + 12, fy]], '#e8641e'); poly(x, [[fx - 6, fy], [fx - 2, fy - fh * 0.5], [fx + 1, fy - fh * 0.75], [fx + 5, fy - fh * 0.3], [fx + 7, fy]], '#ffc04a'); poly(x, [[fx - 2, fy], [fx, fy - fh * 0.4], [fx + 3, fy]], '#fff0a8'); }
+    fogDev(x, 171, 22, HZ - 40, HZ + 12, '#b06a3c', 0.16, 0, DW);
+    gradDither(x, 0, HZ, DW, DH - HZ, ['#3a1e12', '#32180f', '#28120c', '#1e0d09', '#160a07', '#100705'], false);
+    const R = rng(761);
+    for (let i = 0; i < 180; i++) { const gy = HZ + 6 + R() * 230, gx = R() * DW; x.fillStyle = i % 4 ? '#4a2818' : '#6a3a20'; x.fillRect(Math.round(gx), Math.round(gy), 3 + Math.round(R() * 4), 2); }
+    for (let i = 0; i < 10; i++) { const gy = HZ + 18 + i * 22; x.fillStyle = '#24120c'; x.fillRect(i % 2 ? 0 : 26, gy, DW, 3); }
+    poly(x, [[40, HZ + 20], [190, HZ + 14], [220, HZ + 30], [70, HZ + 40]], '#1a0d0a'); poly(x, [[770, HZ + 18], [900, HZ + 12], [930, HZ + 28], [800, HZ + 38]], '#1a0d0a');
+    for (let i = 0; i < 26; i++) { const gx = 20 + R() * (DW - 40), gy = HZ + 30 + R() * 200; glow(x, gx, gy, 12 + R() * 16, '#ff7a2a', 0.32); x.fillStyle = i % 3 ? '#ffb04a' : '#ffe08a'; x.fillRect(Math.round(gx), Math.round(gy), 3, 2); }
+    for (let i = 0; i < 46; i++) { const fx = R() * DW, fy = 120 + R() * 380; glow(x, fx, fy, 6, '#ffb04a', 0.5); x.fillStyle = '#ffe6a0'; x.fillRect(Math.round(fx), Math.round(fy), 2, 2); }
+    pixLine(x, 20, 552, 130, 430, 16, '#100806'); pixLine(x, 940, 556, 842, 428, 16, '#100806'); pixLine(x, 0, 500, 70, 486, 12, '#180c09');
+    fogDev(x, 173, 16, 380, 520, '#8a4a28', 0.16, 0, DW);
+    shadeScene(x, { horizon: HZ, vignette: 0.4, bottom: 0.34, top: 0.14 });
+  };
+  SCENES.mb_ashford.hd = true;
+
+  SCENES.mb_thornbury = function (x) {
+    const HZ = 306;
+    gradDither(x, 0, 0, DW, HZ, ['#100c22', '#1a1432', '#262046', '#352c5c', '#4a3e70', '#665688', '#8a789c'], false);
+    starsDev(x, 842, 10, 110); glow(x, 180, 96, 120, '#d8c8f0', 0.18);
+    pad(x, 180, 96, 30, 30, '#e0d4f0'); pad(x, 174, 90, 24, 24, '#f2ecfa'); pad(x, 186, 102, 7, 6, '#d0c0e0');
+    cloudDev(x, 520, 130, 240, 0.16, ['#241c44', '#382c5c', '#54447a', '#b0a0c0']);
+    cloudDev(x, 820, 170, 190, 0.14, ['#241c44', '#382c5c', '#54447a', '#b0a0c0']);
+    poly(x, [[0, HZ], [0, 246], [120, 228], [260, 240], [400, 220], [540, 236], [700, 216], [840, 234], [960, 224], [960, HZ]], '#221c40');
+    const dolmen = (cx, by) => {
+      glow(x, cx, by - 60, 120, '#b8a0d8', 0.14);
+      poly(x, [[cx - 96, by], [cx - 88, by - 86], [cx - 58, by - 92], [cx - 52, by]], '#302a50');
+      poly(x, [[cx + 50, by], [cx + 56, by - 88], [cx + 88, by - 84], [cx + 96, by]], '#2a2446');
+      poly(x, [[cx - 112, by - 82], [cx - 98, by - 122], [cx + 84, by - 128], [cx + 104, by - 86], [cx + 84, by - 76], [cx - 92, by - 70]], '#3c345e');
+      poly(x, [[cx - 112, by - 82], [cx - 98, by - 122], [cx + 10, by - 124], [cx - 4, by - 78]], '#4e4474');
+      poly(x, [[cx - 98, by - 122], [cx + 84, by - 128], [cx + 70, by - 116], [cx - 88, by - 112]], '#6c5e94');
+      for (const [rx, ry] of [[cx - 34, by - 104], [cx + 8, by - 108], [cx + 46, by - 102]]) { glow(x, rx, ry, 18, '#9a8ad8', 0.35); pixLine(x, rx - 4, ry - 7, rx - 4, ry + 6, 2, '#b8a8e8'); pixLine(x, rx - 4, ry - 6, rx + 3, ry - 1, 2, '#b8a8e8'); pixLine(x, rx + 3, ry - 1, rx - 1, ry + 6, 2, '#b8a8e8'); }
+    };
+    dolmen(250, HZ + 44);
+    for (const [sx, sy, sh, sw] of [[520, HZ + 4, 42, 26], [580, HZ + 8, 36, 22], [650, HZ + 4, 44, 26], [720, HZ + 10, 32, 20], [790, HZ + 6, 40, 24], [870, HZ + 12, 30, 20]]) { glow(x, sx, sy - sh * 0.5, 20, '#a898d8', 0.16); poly(x, [[sx - sw / 2, sy], [sx - sw * 0.36, sy - sh], [sx + sw * 0.3, sy - sh - 3], [sx + sw / 2, sy]], '#2e284a'); poly(x, [[sx - sw / 2, sy], [sx - sw * 0.36, sy - sh], [sx - sw * 0.08, sy - sh + 2], [sx - sw * 0.14, sy]], '#463c68'); }
+    fogDev(x, 181, 26, HZ - 34, HZ + 10, '#b0a0cc', 0.16, 0, DW);
+    gradDither(x, 0, HZ, DW, DH - HZ, ['#332a48', '#2b2440', '#241e38', '#1d1830', '#17132a', '#120f22'], false);
+    const R = rng(771);
+    for (let i = 0; i < 210; i++) { const gy = HZ + 6 + R() * 230, gx = R() * DW, s = 8 + R() * 12; grassTuft(x, gx, gy, s, ['#3a3058', '#4a3a6a', '#2a2444', '#5c4a7a'], R); if (i % 5 === 0) { x.fillStyle = i % 2 ? '#b088d0' : '#d0a8e8'; x.fillRect(Math.round(gx + s * 0.5), Math.round(gy - s * 0.7), 3, 3); } }
+    speckDev(x, 27, 500, 0, HZ + 4, DW, DH, ['#4c3a6c', '#3c3058', '#6a4e88', '#2a2444'], 3, 2);
+    rockDev(x, 60, 556, 150, 92, ['#1a1630', '#2a2446', '#3c345e', '#4e4474']);
+    rockDev(x, 906, 558, 160, 100, ['#1a1630', '#2a2446', '#3c345e', '#4e4474']);
+    for (let i = 0; i < 14; i++) { const fx = 30 + R() * (DW - 60), fy = 240 + R() * 240; glow(x, fx, fy, 8, '#d8b8f0', 0.4); x.fillStyle = '#f2e0ff'; x.fillRect(Math.round(fx), Math.round(fy), 2, 2); }
+    fogDev(x, 183, 18, 340, 520, '#8a78a8', 0.16, 0, DW);
+    shadeScene(x, { horizon: HZ, vignette: 0.4, bottom: 0.32, top: 0.14 });
+  };
+  SCENES.mb_thornbury.hd = true;
+
+  SCENES.mb_blackwater = function (x) {
+    const HZ = 300;
+    gradDither(x, 0, 0, DW, HZ, ['#060b16', '#0b1424', '#111f34', '#182c44', '#223c54', '#305068', '#47687c'], false);
+    cloudDev(x, 240, 80, 300, 0.24, ['#101c2c', '#1c2c40', '#2e4458', '#6c8494']);
+    cloudDev(x, 620, 60, 320, 0.24, ['#0e1828', '#1a283c', '#2a3e54', '#647c8c']);
+    cloudDev(x, 880, 150, 240, 0.2, ['#0e1828', '#1a283c', '#2a3e54', '#647c8c']);
+    glow(x, 300, 160, 150, '#b8d8ff', 0.2);
+    poly(x, [[296, 60], [286, 128], [306, 126], [282, 196], [316, 142], [296, 142], [312, 92]], '#d8e8ff');
+    poly(x, [[560, HZ], [566, 236], [640, 236], [660, HZ]], '#101a26'); pixLine(x, 604, 236, 604, 140, 6, '#101a26'); poly(x, [[608, 150], [660, 214], [608, 214]], '#2a3a4c'); poly(x, [[600, 158], [568, 214], [600, 214]], '#223244'); pixLine(x, 612, 214, 704, 252, 4, '#16222e');
+    poly(x, [[760, HZ + 20], [780, 200], [820, 150], [880, 168], [940, 130], [960, 136], [960, HZ + 20]], '#101a26');
+    poly(x, [[850, 160], [856, 82], [878, 82], [884, 160]], '#1c2a3a'); poly(x, [[850, 84], [867, 62], [884, 84]], '#2a3a4c');
+    glow(x, 867, 74, 80, '#ffe0a0', 0.35); pad(x, 867, 74, 10, 8, '#ffe6a8');
+    x.globalAlpha = 0.25; poly(x, [[864, 74], [960, 52], [960, 92]], '#ffe6a8'); x.globalAlpha = 1;
+    poly(x, [[0, 390], [40, 350], [120, 300], [200, 330], [260, 300], [330, 360], [380, 430], [430, 540], [0, 540]], '#0e1824');
+    poly(x, [[0, 390], [40, 350], [120, 300], [200, 330], [180, 350], [110, 328], [50, 372], [0, 420]], '#1c2c3c');
+    poly(x, [[760, 540], [790, 420], [830, 330], [890, 260], [960, 240], [960, 540]], '#0e1824');
+    gradDither(x, 0, HZ, DW, DH - HZ, ['#1a3248', '#172c42', '#14263a', '#101e30', '#0c1828', '#081220'], false);
+    for (let i = 0; i < 34; i++) { const wy = HZ + 8 + i * 7, ww = 30 + (i % 5) * 24, wx = ((i * 137) % (DW - 80)); x.fillStyle = i % 3 ? '#3c6078' : '#6c94a8'; x.globalAlpha = 0.5; x.fillRect(wx, wy, ww, 2); x.globalAlpha = 1; }
+    for (let i = 0; i < 22; i++) { const fx = 30 + (i % 8) * 34, fy = 440 + (i % 4) * 20; glow(x, fx, fy, 20, '#cfe8f8', 0.3); pad(x, fx, fy, 14, 4, '#e8f4fc'); }
+    const RR = rng(790); for (let i = 0; i < 110; i++) { const rx = RR() * DW, ry = RR() * DH; pixLine(x, rx, ry, rx - 10, ry + 26, 1, '#9fb8cc'); }
+    poly(x, [[0, 540], [0, 470], [70, 492], [150, 536]], '#0a121c'); poly(x, [[960, 540], [960, 452], [900, 486], [840, 540]], '#0a121c');
+    fogDev(x, 191, 24, 300, 430, '#8aa8bc', 0.18, 0, DW); fogDev(x, 193, 14, 430, 530, '#6c8ca4', 0.16, 0, DW);
+    shadeScene(x, { horizon: HZ, vignette: 0.38, bottom: 0.3, top: 0.14 });
+  };
+  SCENES.mb_blackwater.hd = true;
+
+  SCENES.mb_moorfurt = function (x) {
+    const HZ = 300;
+    gradDither(x, 0, 0, DW, HZ, ['#050c14', '#0a1620', '#10222c', '#163038', '#1e4244'], false);
+    starsDev(x, 852, 8, 100);
+    glow(x, 760, 92, 110, '#bfe8e0', 0.2); pad(x, 760, 92, 34, 34, '#cfe8e0'); pad(x, 748, 86, 28, 28, '#07101a');
+    cloudDev(x, 420, 140, 220, 0.16, ['#0c1a24', '#162c34', '#26464c', '#7ca0a0']);
+    cloudDev(x, 840, 180, 180, 0.14, ['#0c1a24', '#162c34', '#26464c', '#7ca0a0']);
+    poly(x, [[0, HZ], [0, 250], [140, 240], [280, 248], [420, 236], [560, 246], [700, 234], [840, 246], [960, 238], [960, HZ]], '#0c1c24');
+    for (const [tx, ty, th, lean] of [[130, 252, 54, 0.12], [210, 248, 44, -0.18], [330, 250, 58, 0.1], [610, 246, 48, -0.12], [700, 244, 54, 0.16], [820, 250, 44, -0.14]]) treeDead(x, rng(tx), tx, ty, th, lean, 5, '#0a1820', '#1c3038');
+    fogDev(x, 201, 28, HZ - 36, HZ + 10, '#7ca8a0', 0.18, 0, DW);
+    gradDither(x, 0, HZ, DW, DH - HZ, ['#122a2a', '#0f2426', '#0c1e22', '#0a181e', '#071418', '#050f14'], false);
+    const pool = (cx, cy, rx, ry) => { pad(x, cx, cy, rx, ry, '#081820'); pad(x, cx, cy + 2, rx * 0.9, ry * 0.78, '#0f2e34'); pad(x, cx - rx * 0.1, cy - ry * 0.12, rx * 0.6, ry * 0.4, '#1b4c52'); x.fillStyle = '#3f7a78'; x.fillRect(Math.round(cx - rx * 0.36), Math.round(cy - ry * 0.22), Math.round(rx * 0.42), 2); x.fillStyle = '#7fc8bc'; x.fillRect(Math.round(cx - rx * 0.12), Math.round(cy - ry * 0.32), Math.round(rx * 0.18), 2); };
+    pool(180, 372, 140, 24); pool(640, 392, 160, 26); pool(430, 442, 190, 30); pool(800, 470, 150, 26); pool(140, 492, 160, 28);
+    const R = rng(801);
+    for (let i = 0; i < 90; i++) { const gy = HZ + 8 + R() * 220, gx = R() * DW, s = 10 + R() * 12; grassTuft(x, gx, gy, s, ['#0e2428', '#16343a', '#20464a'], R); }
+    for (const [rx0, rw0] of [[0, 240], [720, 240]]) for (let i = 0; i < 24; i++) { const rx = rx0 + R() * rw0, rh = 54 + R() * 120; reed(x, rx, DH - 2, rh, (R() - 0.4) * 1.2, ['#0c2026', '#122e30', '#1a3e3c', '#245048'][i % 4], i % 3 === 0 ? '#4a3a28' : null); }
+    treeDead(x, rng(811), 66, 560, 420, 0.2, 26, '#081218', '#182c30'); treeDead(x, rng(813), 900, 560, 400, -0.18, 24, '#081218', '#182c30');
+    for (const [wx, wy] of [[150, 300], [196, 282], [240, 310], [310, 268], [460, 250], [520, 274], [640, 254], [700, 286], [760, 262], [820, 300], [860, 280], [300, 430], [560, 470], [720, 420]]) { glow(x, wx, wy, 34, '#7ff0d0', 0.4); glow(x, wx, wy, 12, '#d8fff6', 0.6); pad(x, wx, wy, 4, 4, '#e8fff8'); x.fillStyle = '#ffffff'; x.fillRect(Math.round(wx) - 1, Math.round(wy) - 1, 2, 2); }
+    for (let i = 0; i < 22; i++) { const fx = R() * DW, fy = 260 + R() * 260; glow(x, fx, fy, 6, '#8ff0dc', 0.45); x.fillStyle = '#c8fff2'; x.fillRect(Math.round(fx), Math.round(fy), 2, 2); }
+    poly(x, [[470, 512], [540, 528], [610, 512], [596, 536], [484, 536]], '#0a1418'); pixLine(x, 540, 520, 552, 468, 3, '#0e1c20');
+    fogDev(x, 203, 22, 360, 520, '#7fb0a8', 0.16, 0, DW); fogDev(x, 205, 16, 250, 360, '#8cc0b8', 0.12, 0, DW);
+    shadeScene(x, { horizon: HZ, vignette: 0.4, bottom: 0.32, top: 0.14 });
+  };
+  SCENES.mb_moorfurt.hd = true;
+
+  SCENES.mb_graugrat = function (x) {
+    const HZ = 310;
+    gradDither(x, 0, 0, DW, HZ, ['#050a18', '#0a1228', '#101c3a', '#1a2c50', '#263e68', '#385480', '#527098'], false);
+    starsDev(x, 862, 14, 140);
+    ribbon(x, 520, 96, 520, 100, 22, 0.6, '#5cffd0', 0.16, rng(861), 20);
+    ribbon(x, 280, 118, 320, 70, 16, 2.1, '#8f9cff', 0.12, rng(863), 12);
+    glow(x, 700, 90, 110, '#c8d8f0', 0.2); pad(x, 700, 90, 30, 30, '#d8e2f2'); pad(x, 694, 84, 24, 24, '#f0f4fc'); pad(x, 708, 104, 7, 6, '#c8d4e8');
+    poly(x, [[0, HZ], [0, 224], [80, 186], [150, 210], [230, 152], [300, 190], [380, 130], [440, 172], [500, 150], [560, 194], [640, 142], [700, 184], [780, 148], [850, 198], [920, 170], [960, 200], [960, HZ]], '#2a4264');
+    const cap = (px, py, w, h) => poly(x, [[px, py], [px + w * 0.28, py + h * 0.36], [px + w * 0.12, py + h * 0.32], [px + w * 0.02, py + h * 0.46], [px - w * 0.14, py + h * 0.3], [px - w * 0.26, py + h * 0.34]], '#dce8f4');
+    cap(380, 130, 76, 40); cap(640, 142, 70, 38); cap(230, 152, 64, 34); cap(780, 148, 60, 32); cap(500, 150, 52, 30);
+    fogDev(x, 211, 26, HZ - 36, HZ + 10, '#c8d8ec', 0.2, 0, DW);
+    gradDither(x, 0, HZ, DW, DH - HZ, ['#c0d2e2', '#b2c8dc', '#a6bcd4', '#98b0cc', '#8aa4c2', '#7c98b8'], false);
+    const stone = (sx, sy, sh, sw, lean) => {
+      glow(x, sx, sy - sh * 0.5, sh * 0.6, '#7ab8ff', 0.16);
+      poly(x, [[sx - sw * 0.5, sy], [sx - sw * 0.36 + lean, sy - sh], [sx + sw * 0.3 + lean, sy - sh - 4], [sx + sw * 0.52, sy]], '#263a54');
+      poly(x, [[sx - sw * 0.5, sy], [sx - sw * 0.36 + lean, sy - sh], [sx - sw * 0.04 + lean, sy - sh + 2], [sx - sw * 0.12, sy]], '#3c5674');
+      poly(x, [[sx - sw * 0.44, sy - sh * 0.86], [sx + sw * 0.32 + lean, sy - sh - 2], [sx + sw * 0.26 + lean, sy - sh - 9], [sx - sw * 0.4, sy - sh * 0.94]], '#dce8f4');
+      for (let k = 0; k < 3; k++) { const ry = sy - sh * (0.28 + k * 0.22), rx = sx + lean * (0.3 + k * 0.2); glow(x, rx, ry, 16, '#8fc8ff', 0.4); pixLine(x, rx - 6, ry - 8, rx - 6, ry + 8, 2, '#a8dcff'); pixLine(x, rx - 6, ry - 8, rx + 5, ry - 2, 2, '#a8dcff'); pixLine(x, rx - 6, ry, rx + 5, ry + 6, 2, '#a8dcff'); }
+    };
+    stone(160, HZ + 56, 118, 54, 4); stone(214, HZ + 74, 92, 44, -3); stone(806, HZ + 62, 126, 58, -5); stone(748, HZ + 82, 86, 40, 4); stone(470, HZ + 18, 70, 34, 2); stone(560, HZ + 22, 62, 30, -2);
+    const R = rng(871);
+    for (let i = 0; i < 14; i++) { const dx0 = R() * DW, dy0 = HZ + 18 + R() * 200; drift(x, dx0, dy0, 70 + R() * 120, 10 + R() * 12, '#dce8f4', '#c2d6e8', '#8caac8'); }
+    for (let i = 0; i < 100; i++) { const sx2 = R() * DW, sy2 = HZ + 8 + R() * 220; x.fillStyle = i % 3 ? '#eef6fc' : '#ffffff'; x.fillRect(Math.round(sx2), Math.round(sy2), 2, 2); }
+    treeConifer(x, 44, 470, 210, 112, ['#122c38', '#1b4246', '#2a5c52', '#0e222c'], '#e2eef6'); treeConifer(x, 918, 480, 230, 120, ['#122c38', '#1b4246', '#2a5c52', '#0e222c'], '#e2eef6');
+    treeConifer(x, 100, HZ + 14, 70, 40, ['#16323e', '#1f464a', '#2f6058', '#102630'], '#dce8f4'); treeConifer(x, 890, HZ + 16, 74, 42, ['#16323e', '#1f464a', '#2f6058', '#102630'], '#dce8f4');
+    pad(x, 40, 550, 300, 54, '#7c98b8'); pad(x, 26, 540, 220, 38, '#b0c6dc'); pad(x, 930, 550, 300, 56, '#7c98b8'); pad(x, 946, 538, 220, 38, '#b0c6dc');
+    for (const [bx, by, bw] of [[420, 110, 12], [446, 132, 9], [640, 168, 10]]) { pixLine(x, bx - bw, by, bx - bw * 0.3, by - 6, 2, '#0a1018'); pixLine(x, bx - bw * 0.3, by - 6, bx, by, 2, '#0a1018'); pixLine(x, bx, by, bx + bw * 0.4, by - 6, 2, '#0a1018'); pixLine(x, bx + bw * 0.4, by - 6, bx + bw, by, 2, '#0a1018'); }
+    for (let i = 0; i < 160; i++) { const sx2 = R() * DW, sy2 = R() * DH, sz = i % 4 === 0 ? 3 : 2; x.fillStyle = i % 3 ? '#ffffff' : '#d0e4f4'; x.globalAlpha = 0.5 + R() * 0.4; x.fillRect(Math.round(sx2), Math.round(sy2), sz, sz); } x.globalAlpha = 1;
+    shadeScene(x, { horizon: HZ, vignette: 0.36, bottom: 0.28, top: 0.12 });
+  };
+  SCENES.mb_graugrat.hd = true;
+
   const bgCache = {};
   function bgKind(kind) { return SCENES[kind] ? kind : 'wiese'; }
   Art.backdrop = function (kind) {

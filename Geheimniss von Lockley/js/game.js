@@ -23,7 +23,7 @@
   function defaultState() {
     return {
       version: 1, stage: 0, character: 'male', played: 0,
-      flags: { heroChosen: false, elderTalked: false, ilseTalked: false, splitter_wald: false, splitter_moor: false, splitter_gipfel: false, osttorOpen: false, nebelschleierOpen: false, bossDefeated: false, uginDefeated: false, dragon_regenbogen: false, dragon_rotdrache: false, dragon_sternstaub: false, endingSeen: false, miniboss_nebelhain: false, miniboss_kiefernklamm: false, miniboss_toadwick: false, miniboss_ashford: false, miniboss_thornbury: false, miniboss_blackwater: false, miniboss_moorfurt: false, miniboss_graugrat: false },
+      flags: { heroChosen: false, elderTalked: false, ilseTalked: false, osttorOpen: true, nebelschleierOpen: false, bossDefeated: false, uginDefeated: false, dragon_regenbogen: false, dragon_rotdrache: false, dragon_sternstaub: false, endingSeen: false, miniboss_nebelhain: false, miniboss_kiefernklamm: false, miniboss_toadwick: false, miniboss_ashford: false, miniboss_thornbury: false, miniboss_blackwater: false, miniboss_moorfurt: false, miniboss_graugrat: false },
       gold: 60, items: { heiltrank: 2, manaflasche: 2 }, party: [], active: 0, nextUid: 1,
       starter: null, evolution: { path: null, stage: 0 },
       quests: {}, defeatedTrainers: {}, lastTown: 'nebelhain', visited: {}, area: 'nebelhain',
@@ -71,29 +71,29 @@
   function hasFighter() { return !!(state && state.party.some((m) => m && D.SPECIES[m.species] && m.hp > 0)); }
   function addItem(id, n) { state.items[id] = Math.max(0, (state.items[id] || 0) + n); if (!state.items[id]) delete state.items[id]; }
   function itemCount(id) { return state.items[id] || 0; }
-  function missingSplitters() { const f = state.flags; return ['wald', 'moor', 'gipfel'].filter((k) => !f['splitter_' + k]); }
+  // 0.19.0: Die acht Wegweiser-Minibosse tragen je eine Seele. Alle acht öffnen den Nebelschleier vor Schloss Duskcrown.
+  function soulCount() { const f = state.flags; return (D.MINIBOSSES || []).filter((b) => f[b.flag]).length; }
+  function missingSouls() { const f = state.flags; return (D.MINIBOSSES || []).filter((b) => !f[b.flag]); }
+  function nextSoul(missing) { return missing && missing.length ? missing[0] : null; }
   function mainQuestDesc() {
     const stage = D.MAIN[state.stage] || D.MAIN[0];
     let desc = stage.desc;
-    if (state.stage === 3 && state.flags.ilseTalked) desc = 'Besiege Gipfelwächterin Sigrun im Bündnisduell in Greyfell.';
-    if (state.stage === 4) {
-      const n = 3 - missingSplitters().length;
-      if (state.flags.nebelschleierOpen) desc = 'Der Nebelschleier ist offen. Steig hinauf auf das Dach von Schloss Duskcrown und stelle dich Tiamat!';
-      else desc = (n < 3 ? 'Sammle die fehlenden Rissplitter (' + n + '/3). ' : '') + 'Öffne den Nebelschleier vor dem Nordtor von Greyfell, steig durch Schloss Duskcrown bis aufs Dach und stelle dich Tiamat.';
+    if (state.stage === 1) {
+      const missing = missingSouls(), n = 8 - missing.length;
+      desc = 'Seelen: ' + n + ' / 8. ';
+      if (missing.length) desc += 'Nächste Seele: ' + missing[0].name + ' (Lv ' + missing[0].level + ') in ' + missing[0].townName + '.';
+      else desc += 'Alle acht Seelen sind beisammen. Öffne den Nebelschleier am Nordtor von Greyfell.';
     }
+    if (state.stage === 2) desc = 'Der Nebelschleier ist offen. Steig durch Schloss Duskcrown bis aufs Dach und stelle dich Tiamat.';
     return desc;
   }
   function syncMainStage() {
     if (!state) return 0;
     const f = state.flags; let st;
-    if (!f.heroChosen) st = 0;
-    else if (!f.elderTalked) st = 0;
-    else if (f.bossDefeated) st = 5;
-    else if (f.nebelschleierOpen) st = 4;
-    else if (!f.splitter_wald) st = 1;
-    else if (!f.splitter_moor) st = 2;
-    else if (!f.splitter_gipfel) st = 3;
-    else st = 4;
+    if (!f.heroChosen || !f.elderTalked) st = 0;
+    else if (f.bossDefeated) st = 3;
+    else if (f.nebelschleierOpen) st = 2;
+    else st = 1;
     state.stage = st;
     return st;
   }
@@ -115,6 +115,10 @@
     if (st.flags.starterChosen) { st.flags.heroChosen = true; delete st.flags.starterChosen; } // alte Spielstände von vor der Charakterwahl
     delete st.flags.startersGift;
     if (st.flags.hydraDefeated) { st.flags.uginDefeated = true; delete st.flags.hydraDefeated; }
+    // 0.19.0: Rissplitter-Weg entfallen; das Osttor von Ravenshollow ist frei, alte Splitter-Flags werden entfernt.
+    for (const k of ['splitter_wald', 'splitter_moor', 'splitter_gipfel']) delete st.flags[k];
+    st.flags.osttorOpen = true;
+    delete st.flags.minibossOld;
     st.items = Object.assign({}, s.items || {});
     if (st.items.grosser_trank) { st.items.grosser_heiltrank = (st.items.grosser_heiltrank || 0) + st.items.grosser_trank; delete st.items.grosser_trank; }
     if (st.items.fangglas) { st.items.manaflasche = (st.items.manaflasche || 0) + st.items.fangglas; delete st.items.fangglas; }
@@ -692,11 +696,7 @@
     if (!state) return;
     $('hud-loc').textContent = World.locationName(P.x, P.y);
     $('hud-gold-val').textContent = state.gold + ' G';
-    const split = $('hud-splitters'); split.innerHTML = '';
-    [['wald', 'Waldrissplitter'], ['moor', 'Moorrissplitter'], ['gipfel', 'Gipfelrissplitter']].forEach(([k, label]) => {
-      const img = document.createElement('img'); img.src = Art.itemURL('splitter_' + k); img.alt = label; img.title = label + (state.flags['splitter_' + k] ? ' (gefunden)' : ' (fehlt noch)');
-      if (state.flags['splitter_' + k]) img.classList.add('owned'); split.appendChild(img);
-    });
+    const souls = $('hud-souls'); if (souls) { const n = soulCount(); souls.textContent = 'Seelen ' + n + ' / 8'; souls.title = 'Seelen der Wegweiser (' + n + ' von 8)'; souls.classList.toggle('full', n >= 8); }
     const stage = D.MAIN[state.stage] || D.MAIN[0];
     $('hud-quest-title').textContent = stage.title;
     $('hud-quest-desc').textContent = mainQuestDesc();
@@ -716,7 +716,6 @@
     const d = DIRS[P.dir], fx = P.x + d[0], fy = P.y + d[1];
     const npc = World.npcAt(fx, fy); if (npc) { Promise.resolve(handleNpc(npc)).catch((e) => console.error(e)); return; }
     const sign = World.signAt(fx, fy); if (sign) { dialog([sign.text], { name: 'Schild' }); return; }
-    if (World.areaId === 'nebelhain' && !state.flags.osttorOpen && World.OSTTOR_TILES.some(([gx, gy]) => gx === fx && gy === fy)) { Promise.resolve(handleOsttor()).catch((e) => console.error(e)); return; }
     if (World.areaId === 'graugrat' && !state.flags.nebelschleierOpen && World.GATE_TILES.some(([gx, gy]) => gx === fx && gy === fy)) { Promise.resolve(handleGate()).catch((e) => console.error(e)); return; }
     if (World.areaId === 'schloss_dach' && !state.flags.bossDefeated && World.TIAMAT_BLOCK.some(([tx, ty]) => tx === fx && ty === fy)) { Promise.resolve(handleBoss()).catch((e) => console.error(e)); return; }
     const dr = World.dragonInTown(World.areaId);
@@ -743,16 +742,16 @@
       await dialog(D.STORY.elderIntro, { name: def.name });
       state.flags.elderTalked = true; state.gold += 150; addItem('manaflasche', 3); syncMainStage(); saveGame(); updateHud();
       toast('+150 Gold · +3 Kleine Manaflaschen');
-      await dialog(['Der erste Rissplitter wartet in Pinecliff im Norden. Folge dem Whisper Trail nach Norden durch den Flüsterwald.', 'Speichere Kraft für die Spezialattacken deines Begleiters: Manaflaschen füllen sein Mana im Kampf wieder auf. Und sprich ruhig mit den Leuten – viele haben Aufgaben für dich.'], { name: def.name });
+      await dialog(['Die Jagd beginnt in den Gassen von Ravenshollow. Geh nach Norden: Im Flüsterwald und in Pinecliff wartet die erste Bestie.', 'Acht Seelen braucht das Tor vor Schloss Duskcrown, jede Bestie trägt eine. Halte deinen Drachen nah – Manaflaschen füllen seine Kraft im Kampf, und ab Level 10 kann er sich wandeln.'], { name: def.name });
       return;
     }
     let lines = (def.idle || []).slice();
     if (!state.flags.bossDefeated) {
-      const missing = missingSplitters();
-      if (missing.length === 0 && !state.flags.nebelschleierOpen) lines = ['Du hast alle drei Rissplitter! Der Nebelschleier vor dem Nordtor von Greyfell weicht nur dem, der sie vereint.', 'Dahinter liegt Schloss Duskcrown. Steig Etage um Etage hinauf, Hüter. Tiamat spürt dich bereits.']; 
-      else if (state.flags.nebelschleierOpen) lines = ['Der Weg ins Schloss Duskcrown ist offen. Steig hinauf aufs Dach und stelle dich Tiamat – und ruh dich vorher an der Nebelquelle aus.'];
-      else { const hints = { wald: 'Pinecliff liegt im Norden. Der Whisper Trail führt dich hin. Waldhüterin Frey hütet den Waldrissplitter.', moor: 'Mireford liegt im Osten – doch das Osttor von Ravenshollow öffnet sich nur dem Träger des Waldrissplitters. Nimm von Pinecliff den Glowcap Pass nach Toadwick und reise über Ashford, Thornbury und Blackwater zurück nach Ravenshollow. Dann führt dich der Mire Causeway nach Mireford zu Hafenmeisterin Runa.', gipfel: 'Greyfell liegt im Norden von Mireford. Der Moor Ridge Way führt dich hinauf. Gelehrte Ilse und Gipfelwächterin Sigrun erwarten dich.' }; lines = [hints[missing[0]]]; }
-    } else lines = ['Lockley atmet auf. Du hast getan, was niemand sonst wagen konnte.'];
+      const missing = missingSouls();
+      if (!missing.length && !state.flags.nebelschleierOpen) lines = ['Acht Seelen trägst du bei dir. Sie flüstern im Schlaf.', 'Geh nach Greyfell und öffne den Nebelschleier am Nordtor. Was dahinter wartet, will vielleicht nicht geweckt werden.'];
+      else if (state.flags.nebelschleierOpen) lines = ['Der Schleier ist gefallen. Steig hinauf zu Tiamat – und ruh dich vorher an der Nebelquelle aus.'];
+      else { const mb = nextSoul(missing); lines = ['Es fehlen noch ' + missing.length + ' Seelen. Die nächste trägt ' + mb.name + ' in ' + mb.townName + ' (Lv ' + mb.level + ').', 'Die Bestien sind nicht dein Feind. Sie sind nur, was von den Menschen übrig blieb, als die Nacht kam.']; }
+    } else lines = ['Die Nacht ist still geworden. Doch Stille ist kein Frieden, Jäger.'];
     await dialog(lines, { name: def.name });
   }
 
@@ -762,13 +761,13 @@
       await dialog(D.STORY.ilseReveal, { name: def.name });
       state.flags.ilseTalked = true; state.gold += 100; addItem('grosse_manaflasche', 2); syncMainStage(); saveGame(); updateHud();
       toast('+100 Gold · +2 Große Manaflaschen');
-      await dialog(['Nimm das für deine Reise. Und grüße Sigrun von mir – sie hört auf Stärke, nicht auf Titel.'], { name: def.name });
+      await dialog(['Nimm das für deine Reise. Und wenn du den Gipfel betrittst, zähle die Runen. Odin zählt mit.'], { name: def.name });
       return;
     }
     let line = (def.idle || ['Schloss Duskcrown liegt im Norden von Greyfell.'])[0];
-    if (missingSplitters().includes('gipfel')) line = 'Sigrun erwartet dich auf dem Platz vor der Quelle. Besiege sie im Bündnisduell, dann erhältst du den Gipfelrissplitter.';
-    else if (!state.flags.nebelschleierOpen) line = 'Du hast alle Splitter? Dann öffne den Nebelschleier vor dem Nordtor von Greyfell. Und nimm genug Tränke mit.';
-    else if (!state.flags.bossDefeated) line = 'Tiamat wartet auf dem Dach von Schloss Duskcrown. Ihre fünf Köpfe sind verwundbar – aber ihr Hunger ist gewaltig. Viel Glück, Hüter.';
+    { const missing = missingSouls();
+      if (!state.flags.nebelschleierOpen) line = missing.length ? 'Es fehlen noch ' + missing.length + ' Seelen. Die nächste trägt ' + missing[0].name + ' in ' + missing[0].townName + '.' : 'Acht Seelen – das Tor wird dir nicht länger schweigen. Öffne den Schleier am Nordtor von Greyfell und nimm genug Tränke mit.';
+      else if (!state.flags.bossDefeated) line = 'Tiamat wartet auf dem Dach von Schloss Duskcrown. Ihre fünf Köpfe sind verwundbar – aber ihr Hunger ist gewaltig. Viel Glück, Jäger.'; }
     await dialog([line], { name: def.name });
   }
 
@@ -818,11 +817,8 @@
 
   async function handleGuardian(npc) {
     const def = npc.def;
-    if (!hasFighter()) { await dialog(['Ein Bündnisduell ohne Begleiter? Komm wieder, wenn dein Drache an deiner Seite kämpft.'], { name: def.name }); return; }
-    if (state.flags[def.flag]) { await dialog(def.after || ['Der Splitter gehört dir.'], { name: def.name }); return; }
-    if (def.needFlag && !state.flags[def.needFlag]) { await dialog(def.needText || ['Nicht jetzt.'], { name: def.name }); return; }
-    await dialog(def.pre || ['Beweise dich!'], { name: def.name });
-    await Battle.start({ kind: 'guardian', enemyTeam: def.team, trainerName: def.name, guardianId: npc.id, biome: biomeForTown(def.town) });
+    // 0.19.0: Frey, Runa und Sigrun sind keine Splitter-Hüter mehr, sondern normale NPCs mit kurzen Worten.
+    await dialog(def.lines || (def.idle || ['Die Nacht ist lang. Geh weiter, Jäger.']), { name: def.name });
   }
 
   // Wegweiser-Miniboss: sperrt den Fortschritts-Ausgang seiner Stadt, bis er besiegt ist, und hebt dann das Level-Cap an.
@@ -841,7 +837,7 @@
     if (state.flags[mb.flag]) { await dialog(mb.after || ['Der Weg ist frei.'], { name: mb.name }); return; }
     if (!hasFighter()) { await dialog(['Ohne deinen Begleiter kann ich dich nicht herausfordern. Heil ihn erst an der Nebelquelle, dann sehen wir weiter!'], { name: mb.name }); return; }
     await dialog(mb.intro || ['Beweise dich!'], { name: 'Wegweiser-Boss ' + mb.name });
-    await Battle.start({ kind: 'miniboss', minibossId: mb.id, enemyTeam: [{ species: mb.species, level: mb.level, name: mb.name }], trainerName: mb.name, biome: biomeForTown(mb.town) });
+    await Battle.start({ kind: 'miniboss', minibossId: mb.id, enemyTeam: [{ species: mb.species, level: mb.level, name: mb.name }], trainerName: mb.name, biome: 'mb_' + mb.town });
   }
 
   async function handleQuest(npc) {
@@ -867,28 +863,11 @@
     toast('Auftrag erfüllt: ' + q.title + '!' + (rw.gold ? ' +' + rw.gold + ' Gold' : '') + (rw.items ? ' +Items' : ''), 3600);
   }
 
-  // Osttor von Ravenshollow: öffnet sich nur dem Träger des Waldrissplitters (Frey in Pinecliff) und führt zum Mire Causeway.
-  async function handleOsttor() {
-    if (state.flags.osttorOpen) return;
-    if (!state.flags.splitter_wald) {
-      await dialog(['Ein wallender Nebelschleier versperrt das Osttor von Ravenshollow. Der Weg über den Mire Causeway nach Mireford bleibt verschlossen.', 'In den steinernen Torpfeilern leuchtet eine leere Mulde. Sie verlangt den Waldrissplitter – und der wartet in Pinecliff. Folge dem Whisper Trail nach Norden und stelle dich Waldhüterin Frey.'], { name: 'Osttor' });
-      return;
-    }
-    await dialog(['Der Waldrissplitter in deiner Tasche erwacht und leuchtet grün. Die Mulde im Torstein nimmt sein Licht auf.', 'Der Nebelschleier teilt sich wie eine Gardine im Wind. Das Osttor von Ravenshollow steht offen – der Mire Causeway führt nach Mireford.'], { name: 'Osttor' });
-    state.flags.osttorOpen = true; saveGame(); updateHud();
-    toast('Das Osttor von Ravenshollow ist offen! Der Mire Causeway führt nach Mireford.', 3600);
-    encCooldown = 1;
-  }
-
   async function handleGate() {
-    if (World.areaId === 'graugrat' && !state.flags.miniboss_graugrat) {
-      const gmb = (D.MINIBOSSES || []).find((b) => b.town === 'graugrat');
-      if (gmb) { await dialog(['Der Nebelschleier wallt vor dem Nordtor von Greyfell.', 'Zuerst musst du den Wegweiser-Boss ' + gmb.name + ' (Lv ' + gmb.level + ') auf der Hauptstraße besiegen. Erst dann kannst du den Schleier mit den drei Rissplittern öffnen.'], { name: 'Nebelschleier' }); return; }
-    }
-    const missing = missingSplitters();
+    const missing = missingSouls();
     if (missing.length) {
-      const names = { wald: 'Waldrissplitter', moor: 'Moorrissplitter', gipfel: 'Gipfelrissplitter' };
-      await dialog(['Ein wallender Schleier aus Nebel versperrt das Nordtor von Greyfell. Drei Mulden leuchten schwach im Stein. Dahinter ragen die Türme von Schloss Duskcrown auf.', 'Du trägst ' + (3 - missing.length) + ' von 3 Rissplittern. Es fehlt: ' + missing.map((k) => names[k]).join(', ') + '.'], { name: 'Nebelschleier' });
+      await dialog(['Ein wallender Schleier aus Nebel versperrt das Nordtor von Greyfell. Acht Mulden leuchten schwach im Stein. Dahinter ragen die Türme von Schloss Duskcrown auf.',
+        'Du trägst ' + (8 - missing.length) + ' von 8 Seelen. Es fehlen noch ' + missing.length + ': ' + missing.map((b) => b.name + ' in ' + b.townName).join(', ') + '.'], { name: 'Nebelschleier' });
       return;
     }
     await dialog(D.STORY.riftOpen, { name: 'Nebelschleier' });
@@ -992,25 +971,16 @@
         }
         updateHud(); saveGame(); return;
       }
-      if (res.kind === 'guardian') {
-        const def = D.NPCS[opts.guardianId];
-        if (def && !state.flags[def.flag]) {
-          state.flags[def.flag] = true; if (def.rewardGold) state.gold += def.rewardGold;
-          syncMainStage(); updateHud(); saveGame();
-          toast(def.splitterName + ' erhalten! +' + def.rewardGold + ' Gold', 3600);
-          await dialog(def.win || [], { name: def.name });
-          updateHud(); saveGame();
-        }
-        return;
-      }
+      if (res.kind === 'guardian') { updateHud(); saveGame(); return; }
       if (res.kind === 'miniboss') {
         const mb = (D.MINIBOSSES || []).find((b) => b.id === opts.minibossId);
         if (mb && !state.flags[mb.flag]) {
           state.flags[mb.flag] = true; if (mb.rewardGold) state.gold += mb.rewardGold;
           syncMainStage(); updateHud(); saveGame();
-          const newCap = Battle.levelCap();
-          toast('Wegweiser-Boss ' + mb.name + ' besiegt! Der Weg nach ' + mb.nextName + ' ist frei. Neues Level-Cap: ' + (newCap >= Battle.MAX_LEVEL ? 'Lv 100 (Maximum)' : 'Lv ' + newCap) + '.' + (mb.rewardGold ? ' +' + mb.rewardGold + ' Gold' : ''), 4600);
+          const newCap = Battle.levelCap(), soulsNow = soulCount();
+          toast('Seele erhalten (' + soulsNow + ' / 8)! ' + mb.name + ' besiegt, der Weg nach ' + mb.nextName + ' ist frei. Level-Cap: ' + (newCap >= Battle.MAX_LEVEL ? 'Lv 100 (Maximum)' : 'Lv ' + newCap) + '.' + (mb.rewardGold ? ' +' + mb.rewardGold + ' Gold' : ''), 4800);
           await dialog(mb.win || ['Der Weg ist frei!'], { name: 'Wegweiser-Boss ' + mb.name });
+          if (soulsNow >= 8) toast('Alle acht Seelen sind beisammen! Der Nebelschleier am Nordtor von Greyfell kann sich öffnen.', 4200);
           updateHud(); saveGame();
         }
         return;
@@ -1043,7 +1013,7 @@
   /* ---------- Abspann ---------- */
   function endingSlides() {
     const s = D.STORY;
-    return [{ title: s.endingTitle, text: 'Der Herzriss ist geschlossen.' }].concat(s.ending.map((t) => ({ title: '', text: t })), [{ title: 'Was bleibt', text: s.endingThanks }]);
+    return [{ title: s.endingTitle, text: 'Die acht Seelen sind still.' }].concat(s.ending.map((t) => ({ title: '', text: t })), [{ title: 'Was bleibt', text: s.endingThanks }]);
   }
   function showEnding() { uiMode = 'ending'; endingIdx = 0; showScreen('ending'); playMusic('menu'); renderEnding(); }
   function renderEnding() {
@@ -1373,8 +1343,8 @@
   }
   function questsHTML() {
     const stage = D.MAIN[state.stage] || D.MAIN[0];
-    let h = '<div class="quest-card main"><div class="q-kicker">Hauptquest · ' + (state.stage + 1) + ' / 6</div><b>' + stage.title + '</b><p>' + mainQuestDesc() + '</p><div class="splitter-row">' +
-      [['wald', 'Waldrissplitter'], ['moor', 'Moorrissplitter'], ['gipfel', 'Gipfelrissplitter']].map(([k, label]) => '<span class="sp' + (state.flags['splitter_' + k] ? '' : ' locked') + '"><img src="' + Art.itemURL('splitter_' + k) + '" alt="">' + label + '</span>').join('') + '</div></div>';
+    const soulChips = '<span class="sp soul-count">Seelen: ' + soulCount() + ' / 8</span>' + (D.MINIBOSSES || []).map((mb) => '<span class="sp' + (state.flags[mb.flag] ? '' : ' locked') + '">' + (state.flags[mb.flag] ? '✓ ' : '· ') + mb.name + '</span>').join('');
+    let h = '<div class="quest-card main"><div class="q-kicker">Hauptquest · ' + (state.stage + 1) + ' / ' + D.MAIN.length + '</div><b>' + stage.title + '</b><p>' + mainQuestDesc() + '</p><div class="splitter-row soul-row">' + soulChips + '</div></div>';
     h += '<h3 class="sec-title">Aufträge in Lockley <span class="sec-note">' + Object.keys(state.quests).length + ' / ' + Object.keys(D.QUESTS).length + ' angenommen</span></h3>';
     for (const qid of Object.keys(D.QUESTS)) {
       const q = D.QUESTS[qid], giver = D.NPCS[q.giver], tw = D.TOWNS[q.town], e = state.quests[qid];

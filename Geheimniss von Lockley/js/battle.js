@@ -229,11 +229,12 @@
       wiese: ['#f2ffb0', '#ffffff', '#ffd0e0'], wald: ['#9fe07c', '#d8ffe0', '#e8f8d0'], moor: ['#8ff0dc', '#d8fff6', '#b8e07a'],
       schnee: ['#ffffff', '#dcecf8', '#e8f2fa'], grat: ['#ffffff', '#b8c8ff', '#e8f0ff'], riss: ['#ff8fe0', '#8ff0ff', '#b48cff'],
       kueste: ['#e8f4ff', '#fff2c0', '#b8dce8'], heide: ['#d0a8e8', '#f0e0a0', '#e8c8f0'], asche: ['#ff9a44', '#ffd078', '#c85a2a'],
-      pilz: ['#8fe6d8', '#d8fff6', '#b48cff'], schloss: ['#c8a0ff', '#8fa8e0', '#ffe2a0']
+      pilz: ['#8fe6d8', '#d8fff6', '#b48cff'], schloss: ['#c8a0ff', '#8fa8e0', '#ffe2a0'],
+      mb_nebelhain: ['#d8c8a8', '#fff0d0', '#ffd98a'], mb_kiefernklamm: ['#c8d4e8', '#e8eef8', '#b8c8dc'], mb_toadwick: ['#ffd8a0', '#e8a0b8', '#fff0c8'], mb_ashford: ['#ff9a44', '#ffd078', '#ffe6a0'], mb_thornbury: ['#d0a8e8', '#f0e0a0', '#b8a0d8'], mb_blackwater: ['#cfe8f8', '#9fb8cc', '#e8f4fc'], mb_moorfurt: ['#7ff0d0', '#d8fff6', '#a8e8c8'], mb_graugrat: ['#ffffff', '#dce8f8', '#a8c8ff']
     };
     const cols = kinds[biome] || kinds.wiese;
-    const snowy = biome === 'schnee' || biome === 'grat' || biome === 'kueste';
-    const rising = biome === 'moor' || biome === 'riss' || biome === 'wald' || biome === 'asche' || biome === 'pilz' || biome === 'schloss' || biome === 'heide';
+    const snowy = biome === 'schnee' || biome === 'grat' || biome === 'kueste' || biome === 'mb_blackwater' || biome === 'mb_graugrat';
+    const rising = biome === 'moor' || biome === 'riss' || biome === 'wald' || biome === 'asche' || biome === 'pilz' || biome === 'schloss' || biome === 'heide' || biome === 'mb_ashford' || biome === 'mb_moorfurt' || biome === 'mb_toadwick' || biome === 'mb_kiefernklamm' || biome === 'mb_nebelhain' || biome === 'mb_thornbury';
     const area = Math.max(0.8, Math.min(1.35, (W * H) / (480 * 270)));
     const n = Math.round((snowy ? 26 : (biome === 'riss' || biome === 'asche') ? 22 : 16) * area);
     for (let i = 0; i < n; i++) {
