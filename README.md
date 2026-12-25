@@ -2,9 +2,9 @@
 
 Düsteres Pixel-Monster-Rollenspiel in der viktorianischen Grafschaft Lockley (8 Städte, 8 Routen, Schloss Duskcrown, Kämpfe, Musik, Spielstände).
 
-Aktuelle Version: **v0.20.0 Beta** (Vorabversion / pre-release).
+Aktuelle Version: **v0.21.0 Beta** (Vorabversion / pre-release).
 
-**Web-App (PWA) für iPhone und Android:** <https://kleener401-101.github.io/Geheimnis-von-Lockley/> – wird bei jedem Push auf `main` automatisch über GitHub Pages gebaut und aktualisiert.
+**Startseite (PWA) für iPhone und Android:** <https://kleener401-101.github.io/Geheimnis-von-Lockley/> – das Spiel selbst liegt einen Klick tiefer unter <https://kleener401-101.github.io/Geheimnis-von-Lockley/spiel/>. Beides wird bei jedem Push auf `main` automatisch über GitHub Pages gebaut und aktualisiert.
 
 Das Spiel liegt im Ordner `Geheimniss von Lockley/`. Die Verpackung für Windows, Android und iPhone (PWA) liegt im Hauptordner.
 
@@ -34,11 +34,13 @@ Das Spiel liegt im Ordner `Geheimniss von Lockley/`. Die Verpackung für Windows
 
 | Was | Ort |
 | --- | --- |
+| Startseite (GitHub Pages) | `landing/index.html` (wird von `npm run build:web` in die Wurzel von `dist-web/` kopiert) → <https://kleener401-101.github.io/Geheimnis-von-Lockley/> |
+| Spiel (GitHub Pages) | `dist-web/spiel/` → <https://kleener401-101.github.io/Geheimnis-von-Lockley/spiel/> |
 | Spiel (Browser / lokaler Server) | `Geheimniss von Lockley/index.html`, Start mit `npm start` → <http://127.0.0.1:3000> |
 | Windows-App (portable .exe) | baut der Release-Workflow → Datei am GitHub Release `v0.8.0` (lokal: `npm run dist:win` → `release/windows/Geheimnis-von-Lockley-0.8.0-win-portable.exe`, nicht im Git) |
 | Android-App (APK) | baut GitHub Actions bei jedem neuen Release oder Tag → Datei am GitHub Release `v0.8.0` (als Vorabversion markiert) |
-| iPhone / Web-App (PWA) | <https://kleener401-101.github.io/Geheimnis-von-Lockley/> (GitHub Pages, Workflow `.github/workflows/pages.yml`), siehe unten |
-| Version | steht in `package.json` (`version` und `versionLabel`) und wird im Titelbildschirm und im Spielmenü angezeigt, z. B. `Version v0.20.0 Beta` |
+| iPhone / Web-App (PWA) | Startseite: <https://kleener401-101.github.io/Geheimnis-von-Lockley/>, Spiel: <https://kleener401-101.github.io/Geheimnis-von-Lockley/spiel/> (GitHub Pages, Workflow `.github/workflows/pages.yml`), siehe unten |
+| Version | steht in `package.json` (`version` und `versionLabel`) und wird im Titelbildschirm und im Spielmenü angezeigt, z. B. `Version v0.19.0 Beta` |
 | Anleitung für neue Versionen | [RELEASE_ANLEITUNG.md](RELEASE_ANLEITUNG.md) |
 
 Die Quellordner `Musik/`, `Charaktere/`, `Monster designs/`, `Designs/` werden nicht ins Spiel gepackt und bleiben unverändert.
@@ -69,8 +71,9 @@ Die App ist eine Capacitor-Hülle (Projekt in `android/`), die die gebaute Web-F
 
 Für das iPhone gibt es keine App-Datei: Eine iOS-App braucht einen Mac mit Xcode und ein Apple-Entwicklerkonto. Stattdessen ist das Spiel als PWA vorbereitet (`manifest.webmanifest`, `sw.js`, Icons in `icons/`): Über eine HTTPS-Adresse geöffnet, lässt es sich auf dem Startbildschirm ablegen und läuft danach offline.
 
-- **Seiten-Adresse:** <https://kleener401-101.github.io/Geheimnis-von-Lockley/> (GitHub Pages, Repository ist öffentlich). Der Workflow `.github/workflows/pages.yml` baut bei jedem Push auf `main` mit `npm ci` und `npm run build:web` den Ordner `dist-web/` und veröffentlicht ihn. Jede neue Beta erscheint damit automatisch auf der Seite; der Release-Workflow für `.exe` und `.apk` bleibt unabhängig davon.
-- **Unterpfad:** Die Seite liegt unter `/Geheimnis-von-Lockley/`. Deshalb sind alle Pfade im Spiel relativ (HTML, CSS, JS, Bilder, Musik, Manifest, Service Worker). Nichts mit `/...` am Anfang ergänzen.
+- **Seiten-Adresse:** <https://kleener401-101.github.io/Geheimnis-von-Lockley/> (Startseite) und <https://kleener401-101.github.io/Geheimnis-von-Lockley/spiel/> (Spiel). GitHub Pages, Repository ist öffentlich. Der Workflow `.github/workflows/pages.yml` baut bei jedem Push auf `main` mit `npm ci` und `npm run build:web` den Ordner `dist-web/` und veröffentlicht ihn. `npm run build:web` legt die Startseite aus `landing/` in die Wurzel von `dist-web/` und das gebaute Spiel (bisheriger Inhalt) nach `dist-web/spiel/`. Jede neue Beta erscheint damit automatisch auf der Seite; der Release-Workflow für `.exe` und `.apk` bleibt unabhängig davon.
+- **Windows- und Android-App:** `npm run dist:win`, `npm run android:sync` und `npm run test:electron` rufen `node scripts/build-web.mjs --app` auf. Dabei liegt das Spiel direkt in der Wurzel von `dist-web/` (ohne Startseite), weil die Apps das Spiel selbst sind.
+- **Unterpfad:** Die Seite liegt unter `/Geheimnis-von-Lockley/`, das Spiel unter `/Geheimnis-von-Lockley/spiel/`. Deshalb sind alle Pfade in Startseite und Spiel relativ (HTML, CSS, JS, Bilder, Musik, Manifest, Service Worker). Nichts mit `/...` am Anfang ergänzen. Die Startseite hat einen eigenen Service Worker mit Cache-Präfix `lockley-start-`; das Spiel behält seinen Service Worker mit Scope `./spiel/` und Cache-Präfix `lockley-v`.
 - **Service Worker** registriert sich nur im Browser (http/https), nicht in der Windows- oder Android-App. Beim ersten Besuch lädt er zuerst den kleinen Kern (HTML, JS, CSS, Icons, Manifest) und danach die großen Dateien (Bilder, Musik, Schriften, zusammen ca. 97 MB) gedrosselt im Hintergrund. So bricht eine Drosselung durch GitHub Pages die Installation nicht ab. Danach startet das Spiel auch ohne Internet; beim Versionswechsel bleibt der alte Cache als Rückfall erhalten, bis der neue vollständig ist.
 - **Auf dem iPhone:** In Safari die Adresse öffnen → Teilen-Symbol → **Zum Home-Bildschirm** → **Hinzufügen**. Das Manifest hat `display: standalone` und `orientation: any`, also volle Höhe in Hoch- und Querformat.
 
@@ -79,7 +82,7 @@ Für das iPhone gibt es keine App-Datei: Eine iOS-App braucht einen Mac mit Xcod
 ```bash
 npm install          # einmalig (Node 20 oder neuer)
 npm start            # Spiel im Browser auf http://127.0.0.1:3000
-npm run build:web    # Version + dist-web/ + sw.js erzeugen
+npm run build:web    # Version + dist-web/ (Startseite + spiel/) + sw.js erzeugen
 npm run test:electron
 npm run dist:win     # Windows-exe nach release/windows/
 ```

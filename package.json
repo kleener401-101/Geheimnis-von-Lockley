@@ -1,7 +1,7 @@
 {
   "name": "geheimnis-von-lockley",
   "productName": "Geheimnis von Lockley",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "versionLabel": "Beta",
   "private": true,
   "description": "Geheimnis von Lockley – düsteres Pixel-Monster-Rollenspiel als Windows-App, Android-App und PWA.",
@@ -12,11 +12,11 @@
     "start": "node \"Geheimniss von Lockley/server.js\"",
     "version:sync": "node scripts/sync-version.mjs",
     "build:web": "node scripts/build-web.mjs",
-    "electron:start": "node scripts/build-web.mjs && electron .",
-    "test:electron": "node scripts/build-web.mjs && node scripts/electron-smoke.mjs",
-    "dist:win": "node scripts/build-web.mjs && electron-builder --win --x64",
-    "android:add": "node scripts/build-web.mjs && cap add android",
-    "android:sync": "node scripts/build-web.mjs && cap sync android",
+    "electron:start": "node scripts/build-web.mjs --app && electron .",
+    "test:electron": "node scripts/build-web.mjs --app && node scripts/electron-smoke.mjs",
+    "dist:win": "node scripts/build-web.mjs --app && electron-builder --win --x64",
+    "android:add": "node scripts/build-web.mjs --app && cap add android",
+    "android:sync": "node scripts/build-web.mjs --app && cap sync android",
     "check:version": "node scripts/check-version.mjs"
   },
   "build": {

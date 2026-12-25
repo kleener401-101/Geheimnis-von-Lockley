@@ -1,6 +1,6 @@
 # Release-Anleitung: neue Version bauen und hochladen
 
-Diese Anleitung beschreibt, wie eine neue Version von „Geheimnis von Lockley“ entsteht und wie die fertigen Dateien (Windows-EXE und Android-APK) automatisch an ein GitHub Release gehängt werden. Aktuell: **Beta 0.20.0**, Tag `v0.20.0`, Release als Vorabversion (pre-release). Die Web-App (PWA) liegt unter <https://kleener401-101.github.io/Geheimnis-von-Lockley/>.
+Diese Anleitung beschreibt, wie eine neue Version von „Geheimnis von Lockley“ entsteht und wie die fertigen Dateien (Windows-EXE und Android-APK) automatisch an ein GitHub Release gehängt werden. Aktuell: **Beta 0.21.0**, Tag `v0.21.0`, Release als Vorabversion (pre-release). Die Startseite (PWA) liegt unter <https://kleener401-101.github.io/Geheimnis-von-Lockley/>, das Spiel unter <https://kleener401-101.github.io/Geheimnis-von-Lockley/spiel/>.
 
 ## Kurzer Ablauf: Buffy (Freebuff) macht das Release
 
@@ -37,7 +37,7 @@ Der Fortschritt steht auf GitHub im Reiter **Actions** unter „Release bauen“
 
 ### Web-App auf GitHub Pages (automatisch bei jedem Push auf `main`)
 
-Der Workflow `.github/workflows/pages.yml` startet bei jedem Push auf `main` (und manuell unter **Actions → Web-App auf GitHub Pages → Run workflow**). Er installiert die Abhängigkeiten (`npm ci`), baut `dist-web/` (`npm run build:web`), prüft die Version und veröffentlicht den Ordner über GitHub Pages. Die Seite liegt unter <https://kleener401-101.github.io/Geheimnis-von-Lockley/>. In den Repository-Einstellungen steht **Settings → Pages → Build and deployment → Source** auf **GitHub Actions**. Der Release-Workflow für `.exe` und `.apk` bleibt davon unberührt. Wichtig: Alle Pfade im Spiel müssen relativ bleiben (kein `/js/...`), weil die Seite unter einem Unterpfad liegt.
+Der Workflow `.github/workflows/pages.yml` startet bei jedem Push auf `main` (und manuell unter **Actions → Web-App auf GitHub Pages → Run workflow**). Er installiert die Abhängigkeiten (`npm ci`), baut `dist-web/` (`npm run build:web`), prüft die Version und veröffentlicht den Ordner über GitHub Pages. `npm run build:web` legt die Startseite aus `landing/` in die Wurzel von `dist-web/` und das Spiel nach `dist-web/spiel/`. Die Startseite liegt unter <https://kleener401-101.github.io/Geheimnis-von-Lockley/>, das Spiel unter <https://kleener401-101.github.io/Geheimnis-von-Lockley/spiel/>. In den Repository-Einstellungen steht **Settings → Pages → Build and deployment → Source** auf **GitHub Actions**. Der Release-Workflow für `.exe` und `.apk` bleibt davon unberührt; seine App-Builds nutzen `node scripts/build-web.mjs --app` und legen das Spiel direkt in die Wurzel von `dist-web/`. Wichtig: Alle Pfade in Startseite und Spiel müssen relativ bleiben (kein `/js/...`), weil die Seite unter einem Unterpfad liegt.
 
 ## Neue Version veröffentlichen – Schritt für Schritt
 
@@ -129,10 +129,11 @@ npm run android:sync      # dist-web/ → android/ (für Android Studio / gradle
 
 Eine echte iOS-App lässt sich ohne Mac (Xcode) und Apple-Entwicklerkonto nicht bauen und installieren. Das Spiel ist deshalb als PWA vorbereitet und läuft öffentlich über GitHub Pages:
 
-- **Adresse:** <https://kleener401-101.github.io/Geheimnis-von-Lockley/> (das Repository ist öffentlich; GitHub Pages ist als Quelle **GitHub Actions** eingestellt)
+- **Adressen:** <https://kleener401-101.github.io/Geheimnis-von-Lockley/> (Startseite) und <https://kleener401-101.github.io/Geheimnis-von-Lockley/spiel/> (Spiel); das Repository ist öffentlich, GitHub Pages ist als Quelle **GitHub Actions** eingestellt
+- `landing/` – Startseite (HTML, CSS, JS, Schriften, Icons, Vorschaubilder, `manifest.webmanifest`, `sw.js`) mit eigenem Service Worker (Cache-Präfix `lockley-start-`, Scope `./`)
 - `Geheimniss von Lockley/manifest.webmanifest` – Name, Farben, Icons, `display: standalone`, `orientation: any` (Hoch- und Querformat), `start_url` und `scope` relativ (`./`)
-- `Geheimniss von Lockley/sw.js` – Service Worker mit relativem Scope; lädt zuerst den Kern (HTML, JS, CSS, Icons, Manifest) und danach die großen Dateien (Bilder, Musik) gedrosselt im Hintergrund in den Cache, damit das Spiel offline läuft
-- `Geheimniss von Lockley/icons/` – App-Symbole
+- `Geheimniss von Lockley/sw.js` – Service Worker des Spiels mit relativem Scope (im Build `dist-web/spiel/sw.js`, Cache-Präfix `lockley-v`); lädt zuerst den Kern (HTML, JS, CSS, Icons, Manifest) und danach die großen Dateien (Bilder, Musik) gedrosselt im Hintergrund in den Cache, damit das Spiel offline läuft
+- `Geheimniss von Lockley/icons/` – App-Symbole (die Startseite nutzt dieselben Symbole unter `landing/icons/`)
 - `.github/workflows/pages.yml` – baut `dist-web/` bei jedem Push auf `main` und veröffentlicht die Seite automatisch; jede neue Beta ist damit sofort online
 
 ### Installation auf dem Handy

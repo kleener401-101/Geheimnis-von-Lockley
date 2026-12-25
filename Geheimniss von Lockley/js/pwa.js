@@ -18,7 +18,8 @@
       // (Musik, Rufe, Bilder) nach und nach in den Cache zu laden. So läuft das Spiel später offline.
       var nudge = function () {
         if (navigator.onLine === false) return;
-        var sw = navigator.serviceWorker.controller || reg.active || reg.waiting || reg.installing;
+        // Bevorzugt den eigenen Service Worker des Spiels (reg), auch wenn die Seite einmal von einem anderen Worker kontrolliert wird.
+        var sw = reg.active || reg.waiting || reg.installing || navigator.serviceWorker.controller;
         if (sw) { try { sw.postMessage({ type: 'fill-cache' }); } catch (e) { /* egal */ } }
       };
       window.setInterval(nudge, 4000);
