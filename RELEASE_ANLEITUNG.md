@@ -1,6 +1,6 @@
 # Release-Anleitung: neue Version bauen und hochladen
 
-Diese Anleitung beschreibt, wie eine neue Version von „Geheimnis von Lockley“ entsteht und wie die fertigen Dateien (Windows-EXE und Android-APK) automatisch an ein GitHub Release gehängt werden. Aktuell: **Beta 0.8.0**, Tag `v0.8.0`, Release als Vorabversion (pre-release).
+Diese Anleitung beschreibt, wie eine neue Version von „Geheimnis von Lockley“ entsteht und wie die fertigen Dateien (Windows-EXE und Android-APK) automatisch an ein GitHub Release gehängt werden. Aktuell: **Beta 0.15.1**, Tag `v0.15.1`, Release als Vorabversion (pre-release). Die Web-App (PWA) liegt unter <https://kleener401-101.github.io/Geheimnis-von-Lockley/>.
 
 ## Kurzer Ablauf: Buffy (Freebuff) macht das Release
 
@@ -34,6 +34,10 @@ Dabei passiert Folgendes:
 Die APK enthält das ganze Spiel inklusive Musik und läuft ohne Internet.
 
 Der Fortschritt steht auf GitHub im Reiter **Actions** unter „Release bauen“ (Dauer etwa 5–10 Minuten).
+
+### Web-App auf GitHub Pages (automatisch bei jedem Push auf `main`)
+
+Der Workflow `.github/workflows/pages.yml` startet bei jedem Push auf `main` (und manuell unter **Actions → Web-App auf GitHub Pages → Run workflow**). Er installiert die Abhängigkeiten (`npm ci`), baut `dist-web/` (`npm run build:web`), prüft die Version und veröffentlicht den Ordner über GitHub Pages. Die Seite liegt unter <https://kleener401-101.github.io/Geheimnis-von-Lockley/>. In den Repository-Einstellungen steht **Settings → Pages → Build and deployment → Source** auf **GitHub Actions**. Der Release-Workflow für `.exe` und `.apk` bleibt davon unberührt. Wichtig: Alle Pfade im Spiel müssen relativ bleiben (kein `/js/...`), weil die Seite unter einem Unterpfad liegt.
 
 ## Neue Version veröffentlichen – Schritt für Schritt
 
@@ -123,21 +127,18 @@ npm run android:sync      # dist-web/ → android/ (für Android Studio / gradle
 
 ## iPhone und Android als Web-App (PWA)
 
-Eine echte iOS-App lässt sich ohne Mac (Xcode) und Apple-Entwicklerkonto nicht bauen und installieren. Das Spiel ist deshalb als PWA vorbereitet:
+Eine echte iOS-App lässt sich ohne Mac (Xcode) und Apple-Entwicklerkonto nicht bauen und installieren. Das Spiel ist deshalb als PWA vorbereitet und läuft öffentlich über GitHub Pages:
 
-- `Geheimniss von Lockley/manifest.webmanifest` – Name, Farben, Icons, Start im Querformat ohne Browserleiste
-- `Geheimniss von Lockley/sw.js` – Service Worker, der beim ersten Besuch alle Spieldateien (HTML, JS, CSS, Bilder, Musik) in den Cache legt; danach läuft das Spiel offline
+- **Adresse:** <https://kleener401-101.github.io/Geheimnis-von-Lockley/> (das Repository ist öffentlich; GitHub Pages ist als Quelle **GitHub Actions** eingestellt)
+- `Geheimniss von Lockley/manifest.webmanifest` – Name, Farben, Icons, `display: standalone`, `orientation: any` (Hoch- und Querformat), `start_url` und `scope` relativ (`./`)
+- `Geheimniss von Lockley/sw.js` – Service Worker mit relativem Scope; lädt zuerst den Kern (HTML, JS, CSS, Icons, Manifest) und danach die großen Dateien (Bilder, Musik) gedrosselt im Hintergrund in den Cache, damit das Spiel offline läuft
 - `Geheimniss von Lockley/icons/` – App-Symbole
-
-### Was der Nutzer braucht
-
-1. **Eine öffentlich erreichbare HTTPS-Adresse** für den Inhalt von `Geheimniss von Lockley/` (oder `dist-web/`).
-2. **GitHub Pages:** Das Repository ist privat. GitHub Pages für private Repositories gibt es nur mit kostenpflichtigem Plan (GitHub Pro/Team). Mit dem kostenlosen Konto geht Pages nur, wenn das Repository öffentlich gemacht wird – dann ist der Quellcode für alle sichtbar.
-3. **Kostenlose Alternative ohne öffentliches Repo:** Cloudflare Pages oder Netlify mit dem privaten GitHub-Repo verbinden. Beide liefern eine HTTPS-Adresse und sind kostenlos. Wichtig: Der Ordner `dist-web/` muss vorher mit `npm run build:web` gebaut sein; als Veröffentlichungsordner dient `dist-web` (oder `Geheimniss von Lockley`).
+- `.github/workflows/pages.yml` – baut `dist-web/` bei jedem Push auf `main` und veröffentlicht die Seite automatisch; jede neue Beta ist damit sofort online
 
 ### Installation auf dem Handy
 
-- **iPhone (Safari):** Adresse öffnen → Teilen-Symbol → **Zum Home-Bildschirm** → Hinzufügen. Danach vom Startbildschirm starten; nach dem ersten vollständigen Laden (alle Dateien sind im Cache) funktioniert es auch im Flugmodus.
-- **Android (Chrome):** Adresse öffnen → Menü → **App installieren** bzw. **Zum Startbildschirm hinzufügen**.
+1. <https://kleener401-101.github.io/Geheimnis-von-Lockley/> öffnen (auf dem iPhone in **Safari**).
+2. **iPhone:** Teilen-Symbol → **Zum Home-Bildschirm** → **Hinzufügen**. **Android (Chrome):** Menü → **App installieren** bzw. **Zum Startbildschirm hinzufügen**.
+3. Ab dann vom Startbildschirm starten. Nach dem ersten Laden im Hintergrund (Bilder und Musik, etwa 97 MB) funktioniert es auch im Flugmodus.
 
-Hinweis: Beim ersten Laden werden etwa 97 MB (vor allem Musik) heruntergeladen. Der Service Worker registriert sich nur im Browser, nicht in der Windows- oder Android-App.
+Hinweis: Der Service Worker registriert sich nur im Browser, nicht in der Windows- oder Android-App. Nach einem Update der Seite die App einmal schließen und neu öffnen (oder die Seite neu laden), dann erscheint die neue Version auch im Titelbildschirm.

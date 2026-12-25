@@ -2,7 +2,9 @@
 
 Düsteres Pixel-Monster-Rollenspiel in der viktorianischen Grafschaft Lockley (8 Städte, 8 Routen, Schloss Duskcrown, Kämpfe, Musik, Spielstände).
 
-Aktuelle Version: **v0.8.0 Beta** (Vorabversion / pre-release).
+Aktuelle Version: **v0.15.1 Beta** (Vorabversion / pre-release).
+
+**Web-App (PWA) für iPhone und Android:** <https://kleener401-101.github.io/Geheimnis-von-Lockley/> – wird bei jedem Push auf `main` automatisch über GitHub Pages gebaut und aktualisiert.
 
 Das Spiel liegt im Ordner `Geheimniss von Lockley/`. Die Verpackung für Windows, Android und iPhone (PWA) liegt im Hauptordner.
 
@@ -35,8 +37,8 @@ Das Spiel liegt im Ordner `Geheimniss von Lockley/`. Die Verpackung für Windows
 | Spiel (Browser / lokaler Server) | `Geheimniss von Lockley/index.html`, Start mit `npm start` → <http://127.0.0.1:3000> |
 | Windows-App (portable .exe) | baut der Release-Workflow → Datei am GitHub Release `v0.8.0` (lokal: `npm run dist:win` → `release/windows/Geheimnis-von-Lockley-0.8.0-win-portable.exe`, nicht im Git) |
 | Android-App (APK) | baut GitHub Actions bei jedem neuen Release oder Tag → Datei am GitHub Release `v0.8.0` (als Vorabversion markiert) |
-| iPhone / Web-App (PWA) | Manifest + Service Worker im Spielordner, siehe unten |
-| Version | steht in `package.json` (`version` und `versionLabel`) und wird im Titelbildschirm und im Spielmenü angezeigt, z. B. `Version v0.8.0 Beta` |
+| iPhone / Web-App (PWA) | <https://kleener401-101.github.io/Geheimnis-von-Lockley/> (GitHub Pages, Workflow `.github/workflows/pages.yml`), siehe unten |
+| Version | steht in `package.json` (`version` und `versionLabel`) und wird im Titelbildschirm und im Spielmenü angezeigt, z. B. `Version v0.15.1 Beta` |
 | Anleitung für neue Versionen | [RELEASE_ANLEITUNG.md](RELEASE_ANLEITUNG.md) |
 
 Die Quellordner `Musik/`, `Charaktere/`, `Monster designs/`, `Designs/` werden nicht ins Spiel gepackt und bleiben unverändert.
@@ -67,9 +69,10 @@ Die App ist eine Capacitor-Hülle (Projekt in `android/`), die die gebaute Web-F
 
 Für das iPhone gibt es keine App-Datei: Eine iOS-App braucht einen Mac mit Xcode und ein Apple-Entwicklerkonto. Stattdessen ist das Spiel als PWA vorbereitet (`manifest.webmanifest`, `sw.js`, Icons in `icons/`): Über eine HTTPS-Adresse geöffnet, lässt es sich auf dem Startbildschirm ablegen und läuft danach offline.
 
-- Service Worker registriert sich nur im Browser (http/https), nicht in der Windows- oder Android-App.
-- Offline: Beim ersten Besuch werden alle Dateien (ca. 97 MB inklusive Musik) in den Cache geladen. Danach startet das Spiel auch ohne Internet.
-- **Wichtig:** Das Repository ist privat. GitHub Pages ist bei privaten Repos nur mit kostenpflichtigem GitHub Pro/Team verfügbar. Kostenlose Wege: Repository öffentlich machen (dann geht GitHub Pages) oder Cloudflare Pages / Netlify mit dem privaten Repo verbinden. Beides liefert eine HTTPS-Adresse. Details in [RELEASE_ANLEITUNG.md](RELEASE_ANLEITUNG.md).
+- **Seiten-Adresse:** <https://kleener401-101.github.io/Geheimnis-von-Lockley/> (GitHub Pages, Repository ist öffentlich). Der Workflow `.github/workflows/pages.yml` baut bei jedem Push auf `main` mit `npm ci` und `npm run build:web` den Ordner `dist-web/` und veröffentlicht ihn. Jede neue Beta erscheint damit automatisch auf der Seite; der Release-Workflow für `.exe` und `.apk` bleibt unabhängig davon.
+- **Unterpfad:** Die Seite liegt unter `/Geheimnis-von-Lockley/`. Deshalb sind alle Pfade im Spiel relativ (HTML, CSS, JS, Bilder, Musik, Manifest, Service Worker). Nichts mit `/...` am Anfang ergänzen.
+- **Service Worker** registriert sich nur im Browser (http/https), nicht in der Windows- oder Android-App. Beim ersten Besuch lädt er zuerst den kleinen Kern (HTML, JS, CSS, Icons, Manifest) und danach die großen Dateien (Bilder, Musik, Schriften, zusammen ca. 97 MB) gedrosselt im Hintergrund. So bricht eine Drosselung durch GitHub Pages die Installation nicht ab. Danach startet das Spiel auch ohne Internet; beim Versionswechsel bleibt der alte Cache als Rückfall erhalten, bis der neue vollständig ist.
+- **Auf dem iPhone:** In Safari die Adresse öffnen → Teilen-Symbol → **Zum Home-Bildschirm** → **Hinzufügen**. Das Manifest hat `display: standalone` und `orientation: any`, also volle Höhe in Hoch- und Querformat.
 
 ## Schnellstart für Entwickler
 
@@ -85,7 +88,7 @@ npm run dist:win     # Windows-exe nach release/windows/
 
 1. Version in `package.json` ändern (z. B. `"version": "0.5.1"`). Für eine Beta `"versionLabel": "Beta"` setzen; für eine fertige Version die Zeile entfernen.
 2. `npm run build:web` ausführen (aktualisiert `js/version.js`, `sw.js` und Android-`versionName`/`versionCode`).
-3. Alles committen und auf `main` pushen.
+3. Alles committen und auf `main` pushen. Der Push aktualisiert automatisch die Web-App auf GitHub Pages (<https://kleener401-101.github.io/Geheimnis-von-Lockley/>).
 4. Auf GitHub → **Releases** → **Draft a new release**: neuen Tag eintippen (z. B. `v0.5.1`, passend zu `version`), **Set as a pre-release** anhaken und **Publish release** klicken.
 5. Der Build startet automatisch. GitHub Actions baut `.exe` und `.apk` und hängt beide an dieses Release an. Kein manueller Actions-Start und kein Tag-Push nötig.
 
