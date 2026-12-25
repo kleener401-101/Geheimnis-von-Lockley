@@ -694,16 +694,36 @@
 
   /* ===== ZEICHNEN ===== */
   // Desktop bleibt 480x270; auf schmalen Handy-Bildschirmen näher heranzoomen, damit Figuren, Türen und Requisiten gut erkennbar sind.
-  let VIEW_W = 480, VIEW_H = 270;
-  function updateViewMetrics() {
-    const narrow = typeof window !== 'undefined' && (window.innerWidth <= 760 || (window.innerHeight <= 460 && window.matchMedia && window.matchMedia('(pointer: coarse)').matches));
-    VIEW_W = narrow ? 368 : 480;
-    VIEW_H = narrow ? 207 : 270;
+  // Hochformat auf dem Handy: Die Sicht füllt die ganze Bildschirmfläche, folgt dem Seitenverhältnis des Geräts und wird nie verzerrt.
+  let VIEW_W = 480, VIEW_H = 270, VIEW_PORTRAIT = false;
+  function updateViewMetrics(canvas) {
+    const win = typeof window !== 'undefined' ? window : null;
+    if (!win) { VIEW_W = 480; VIEW_H = 270; VIEW_PORTRAIT = false; return; }
+    const coarse = !!(win.matchMedia && win.matchMedia('(pointer: coarse)').matches);
+    const cw = (canvas && canvas.clientWidth) || win.innerWidth || 480;
+    const ch = (canvas && canvas.clientHeight) || win.innerHeight || 270;
+    const aspect = cw / Math.max(1, ch);
+    if (aspect < 0.85 && (coarse || cw <= 820)) {
+      // Hochformat: etwa 13 Kacheln in der Breite, die Höhe nutzt den Bildschirm (höchstens die Kartenhöhe, damit kein leerer Rand entsteht).
+      let vh = Math.max(300, ch / 2);
+      if (cur && cur.h) vh = Math.min(vh, cur.h * TILE);
+      VIEW_H = Math.max(200, Math.round(vh));
+      VIEW_W = Math.max(160, Math.round(VIEW_H * aspect));
+      VIEW_PORTRAIT = true;
+    } else {
+      const narrow = win.innerWidth <= 760 || (win.innerHeight <= 460 && coarse);
+      VIEW_W = narrow ? 368 : 480;
+      VIEW_H = narrow ? 207 : 270;
+      VIEW_PORTRAIT = false;
+    }
   }
-  World.camFor = function (player) {
-    updateViewMetrics();
+  function camFor(player) {
     const tx = player.px + 8 - VIEW_W / 2, ty = player.py + 8 - VIEW_H / 2;
     return { x: Math.round(Math.max(0, Math.min(Math.max(0, cur.w * TILE - VIEW_W), tx))), y: Math.round(Math.max(0, Math.min(Math.max(0, cur.h * TILE - VIEW_H), ty))) };
+  }
+  World.camFor = function (player, canvas) {
+    updateViewMetrics(canvas);
+    return camFor(player);
   };
 
   function drawSign(ctx, cam, prop) {
@@ -767,8 +787,18 @@
 
   World.draw = function (ctx, t, player, state) {
     const a = cur, w = a.w, h = a.h;
-    const cam = World.camFor(player);
-    const scaleX = (480 * HD) / VIEW_W, scaleY = (270 * HD) / VIEW_H;
+    const canvas = ctx.canvas;
+    // Bildschirmgröße und Drehung bei jedem Bild neu prüfen: Hochformat bekommt eine eigene Zeichenfläche im Geräte-Seitenverhältnis.
+    updateViewMetrics(canvas);
+    if (VIEW_PORTRAIT) {
+      const pw = Math.round(VIEW_W * HD), ph = Math.round(VIEW_H * HD);
+      if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+    } else if (canvas.width !== 480 * HD || canvas.height !== 270 * HD) {
+      canvas.width = 480 * HD; canvas.height = 270 * HD;
+    }
+    ctx.imageSmoothingEnabled = false;
+    const cam = camFor(player);
+    const scaleX = canvas.width / VIEW_W, scaleY = canvas.height / VIEW_H;
     ctx.imageSmoothingEnabled = false;
     ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0); // HD + Handy-Zoom in logischen Pixeln
     const flags = (state && state.flags) || {};
