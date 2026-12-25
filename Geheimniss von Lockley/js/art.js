@@ -1099,8 +1099,9 @@
 
   /* ===== GEGENSTÄNDE-ICONS ===== */
   const iconCache = {};
-  // Eigene Item-Designs (PNG aus assets/images/items) für die Manaflaschen, den Kleinen Heiltrank und den Großen Heiltrank
-  const ITEM_IMG = { manaflasche: 'assets/images/items/manaflasche.png', grosse_manaflasche: 'assets/images/items/grosse_manaflasche.png', heiltrank: 'assets/images/items/kleiner_heiltrank.png', grosser_heiltrank: 'assets/images/items/grosser_heiltrank.png' };
+  // Eigene Item-Designs (PNG aus assets/images/items) für Tränke, Manaflaschen und Kräuter/Stein
+  // 0.20.0: Wutkraut, Schutzstein und Nebelkraut aus dem PixelLab-Konto ergänzt (48x48, transparent).
+  const ITEM_IMG = { manaflasche: 'assets/images/items/manaflasche.png', grosse_manaflasche: 'assets/images/items/grosse_manaflasche.png', heiltrank: 'assets/images/items/kleiner_heiltrank.png', grosser_heiltrank: 'assets/images/items/grosser_heiltrank.png', wutkraut: 'assets/images/items/wutkraut.png', schutzstein: 'assets/images/items/schutzstein.png', nebelkraut: 'assets/images/items/nebelkraut.png' };
   const ICONS = {
     wutkraut(P) { P.r(7, 8, 2, 7, '#5a8a3a'); P.r(3, 4, 4, 3, '#d94a2a'); P.r(7, 2, 4, 3, '#e0602a'); P.r(10, 5, 3, 3, '#ff7a3d'); P.r(5, 7, 1, 4, '#3f7a2a'); P.r(10, 8, 1, 4, '#3f7a2a'); P.r(6, 10, 4, 2, '#b98a52'); },
     schutzstein(P) { P.r(4, 4, 8, 9, '#7d8294'); P.r(5, 3, 6, 2, '#a8aec0'); P.r(4, 11, 8, 2, '#5a5f72'); P.r(5, 4, 3, 2, '#c8cedc'); P.r(7, 6, 2, 5, '#8ff0ff'); P.r(6, 8, 4, 2, '#8ff0ff'); },

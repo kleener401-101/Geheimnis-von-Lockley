@@ -438,7 +438,7 @@ button:disabled { cursor: not-allowed; }
 .b-btn.b-back .b-btn-sub { color: var(--dim); }
 .b-btn:has(.b-btn-ico) { position: relative; }
 .b-btn-ico { position: absolute; left: .5em; top: 50%; transform: translateY(-50%); width: clamp(18px, 1.8vw, 25px); height: auto; filter: drop-shadow(0 2px 0 #050409); }
-.b-btn:has(.b-btn-ico) .b-btn-main, .b-btn:has(.b-btn-ico) .b-btn-sub { padding-left: 1.9em; }
+.b-btn:has(.b-btn-ico) .b-btn-main, .b-btn:has(.b-btn-ico) .b-btn-sub { padding-left: calc(clamp(18px, 1.8vw, 25px) + 1.1em); }
 
 /* ---------- Modal (Menü, Karte, Laden) ---------- */
 .overlay { position: fixed; inset: 0; z-index: 70; background: rgba(3, 2, 6, .82); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: max(14px, var(--safe-t)) max(14px, var(--safe-r)) max(14px, var(--safe-b)) max(14px, var(--safe-l)); }
@@ -948,6 +948,11 @@ body.is-fullscreen #world-screen { padding-top: 0; }
   #b-cmd { gap: 2px; }
   .b-btn { padding: 0 5px; min-height: 0; }
   .b-btn.b-back { min-height: 15px; }
+  /* 0.20.0: Kleinere Item-Bilder in der schmalen Item-Liste, damit Bild und Name sauber getrennt bleiben */
+  .b-btn:has(.b-btn-ico):not(.b-back) { min-height: 18px; }
+  .b-btn-ico { left: .4em; width: clamp(14px, 1.5vw, 18px); }
+  .b-btn:has(.b-btn-ico) .b-btn-main, .b-btn:has(.b-btn-ico) .b-btn-sub { padding-left: calc(clamp(14px, 1.5vw, 18px) + .95em); }
+  .b-submenu .b-btn:not(.b-back) .b-btn-main { font-size: clamp(9.5px, 1.45cqw, 14px); line-height: 1.08; }
   .b-submenu .b-btn-sub { display: none; }
   /* Auf kleinen Querformat-Bildschirmen bleibt die Schadensangabe sichtbar, die Zusatzangaben entfallen */
   .b-submenu .b-btn-sub.has-dmg, .b-btn-sub.has-dmg { display: block; font-size: clamp(8px, 1.45cqw, 11px); line-height: 1.1; white-space: nowrap; }
@@ -1022,6 +1027,8 @@ body.is-fullscreen #world-screen { padding-top: 0; }
   .b-btn-sub, .b-btn-sub.has-dmg { display: block; font-size: clamp(10px, 2.7vw, 14px); line-height: 1.2; white-space: normal; }
   .b-btn-sub.has-dmg .b-btn-det { display: inline; }
   #b-cmd.b-submenu .b-btn:not(.b-back) { padding-left: clamp(3px, .8vw, 8px); padding-right: clamp(3px, .8vw, 8px); }
+  /* 0.20.0: Item-Namen im Beutel-Menue duerfen umbrechen und kollidieren nicht mit dem Item-Bild */
+  #b-cmd.b-submenu .b-btn:not(.b-back) .b-btn-main { white-space: normal; line-height: 1.12; text-overflow: clip; }
   #b-cmd.b-submenu .b-btn:not(.b-back) .b-btn-main { font-size: clamp(9px, 2.8vw, 18px); }
   #b-cmd.b-submenu .b-btn-sub, #b-cmd.b-submenu .b-btn-sub.has-dmg { display: block; font-size: clamp(9.5px, 2.3vw, 13px); }
   .b-btn.b-back { min-height: clamp(38px, 9.6vw, 52px); }
