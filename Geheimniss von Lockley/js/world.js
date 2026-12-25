@@ -9,10 +9,48 @@
   // Städte, Stadtleute, Laternen und Brunnen stehen pro Stadt in js/cities.js (NB.Cities).
   const UGIN_POS = { x: 4, y: 37 };              // dunkle Sackgasse im Südwesten von Ravenshollow (Gebiet nebelhain), Nische in der schwarzen Mauer
   const UGIN_SIZE = 104, BOSS_SIZE = 80, DRAGON_SIZE = 78; // Darstellungsgröße in der Welt (logische Pixel); Ugin ist immer sichtbar und sehr groß
-  const GATE_POS = { x: 15, y: 1 };              // Nebelschleier vor dem Nordtor von Greyfell (Kacheln 15,1 und 16,1)
-  const GATE_TILES = [[15, 1], [16, 1]];
-  const OSTTOR_POS = { x: 53, y: 13 };           // Osttor von Ravenshollow (Kacheln 54,14 und 54,15): Nebelschleier bis zum Waldrissplitter
-  const OSTTOR_TILES = [[54, 14], [54, 15]];
+  // 0.28.0: Kollisionsfläche je Requisite in Kacheln relativ zu ihrer Standkachel [dx, dy].
+  // Nur die sichtbare Standfläche am Boden blockiert – hohe Teile (Krone, Dach, Aufbau) bleiben dahinter begehbar.
+  // Jede Requisite ist einzeln aufgeführt; eine leere Liste heißt: kein Bodenkontakt (wandmontiert).
+  const PROP_FOOT = {
+    bigTree: [[0, 0]], deadTree: [[0, 0]], mushroomTree: [[0, 0]], obelisk: [[0, 0]], gravestone: [[0, 0]], scarecrow: [[0, 0]],
+    boulder: [[0, 0]], crystals: [[0, 0]], statue: [[0, 0]], well: [[0, 0]], lavaVent: [[0, 0]], standingStone: [[0, 0]],
+    ravenPost: [[0, 0]], crowCage: [[0, 0]], shrine: [[0, 0]], coffin: [[0, 0]], treeStump: [[0, 0]], herbRack: [[0, 0]],
+    fishRack: [[0, 0]], moorCross: [[0, 0]], brazier: [[0, 0]], sled: [[0, 0]], iceSpikes: [[0, 0]], anchor: [[0, 0]],
+    traps: [[0, 0]], buoy: [[0, 0]], beeSkep: [[0, 0]], peatStack: [[0, 0]], sundial: [[0, 0]], anvil: [[0, 0]],
+    coalPile: [[0, 0]], moltenPot: [[0, 0]], brewCauldron: [[0, 0]], glowShrooms: [[0, 0]], frogStatue: [[0, 0]],
+    pillar: [[0, 0]], armor: [[0, 0]], gargoyle: [[0, 0]], torch: [[0, 0]],
+    // Breite Requisiten (rund 2 Kacheln sichtbare Breite): Standfläche über drei Kacheln nebeneinander
+    ruinArch: [[-1, 0], [0, 0], [1, 0]], shipwreck: [[-1, 0], [0, 0], [1, 0]], cart: [[-1, 0], [0, 0], [1, 0]],
+    woodPile: [[-1, 0], [0, 0], [1, 0]], rowboat: [[-1, 0], [0, 0], [1, 0]], fence: [[-1, 0], [0, 0], [1, 0]],
+    tent: [[-1, 0], [0, 0], [1, 0]], throne: [[-1, 0], [0, 0], [1, 0]], table: [[-1, 0], [0, 0], [1, 0]], bookshelf: [[-1, 0], [0, 0], [1, 0]],
+    // Brunnen und Stadttore belegen ein 2x2-Feld ab ihrer Standkachel
+    fountain: [[0, 0], [1, 0], [0, 1], [1, 1]], gate: [[0, 0], [1, 0], [0, 1], [1, 1]],
+    // Schild und Laterne stehen fest auf ihrer Kachel; Banner hängen an der Wand ohne Bodenkontakt
+    sign: [[0, 0]], lamp: [[0, 0]], banner: []
+  };
+  function propFoot(key) { return Object.prototype.hasOwnProperty.call(PROP_FOOT, key) ? PROP_FOOT[key] : [[0, 0]]; }
+  function addPropBlock(a, key, x, y) {
+    for (const [dx, dy] of propFoot(key)) {
+      const xx = x + dx, yy = y + dy;
+      if (inA(a, xx, yy)) a.block.add(xx + ',' + yy);
+    }
+  }
+  // Haus-Kollision: alle Reihen des Hausblocks (Front + Fassade) blockieren. Nur schmale Bilder mit transparentem Rand
+  // werden seitlich um 1 Kachel beschnitten. Das hohe Dach darüber bleibt begehbar (dahinter herlaufen).
+  const HOUSE_FOOT = {
+    nh_e: { insetL: 1, insetR: 1 }, ws_chapel: { insetL: 1, insetR: 1 }, ws_tower: { insetL: 1, insetR: 1 }, lm_toadwick: { insetL: 1, insetR: 1 }
+  };
+  function houseFoot(hh) {
+    const f = HOUSE_FOOT[hh.style];
+    return { x0: hh.x + (f ? f.insetL : 0), x1: hh.x + hh.cols - 1 - (f ? f.insetR : 0), y0: hh.y, y1: hh.y + hh.rows - 1 };
+  }
+  // Stadttore nutzen dieselbe 2x2-Standfläche wie PROP_FOOT.gate (Bildunterkante = untere Kante der zweiten Reihe)
+  const gateTilesAt = (p) => PROP_FOOT.gate.map(([dx, dy]) => [p.x + dx, p.y + dy]);
+  const GATE_POS = { x: 15, y: 1 };              // Nebelschleier vor dem Nordtor von Greyfell (Kacheln 15..16, 1..2)
+  const GATE_TILES = gateTilesAt(GATE_POS);
+  const OSTTOR_POS = { x: 53, y: 14 };           // Osttor von Ravenshollow: Nebelschleier über dem Tor (Kacheln 53..54, 14..15)
+  const OSTTOR_TILES = gateTilesAt(OSTTOR_POS);
   const TIAMAT_POS = { x: 16, y: 6 };            // Dach von Schloss Duskcrown
   const TIAMAT_BLOCK = [[15, 6], [16, 6], [17, 6], [16, 5], [16, 7]];
   // Die drei geheimen Drachen: je eine Stadt, ein Kachelblock und ein Sieges-Flag
@@ -468,7 +506,7 @@
         const key = pool[Math.floor(hash(x * 5 + 1, y * 3 + 7) * pool.length) % pool.length];
         if (!NB.Art.VIC || (!NB.Art.VIC.props[key] && !NEW_PL_PROPS.has(key))) continue;
         a.props.push({ type: 'prop', key, x, y, px: x * TILE, py: y * TILE, sortY: (y + 1) * TILE });
-        a.block.add(x + ',' + y);
+        addPropBlock(a, key, x, y);
         if (key === 'lavaVent') a.lights.push({ x: x * TILE + 8, y: y * TILE + 8, r: 54, a: 0.34, ph: hash(x, y) * 6 });
         else if (key === 'scarecrow') a.lights.push({ x: x * TILE + 12, y: y * TILE + 4, r: 46, a: 0.28, ph: hash(x, y) * 6 });
         else if (key === 'crystals' || key === 'obelisk' || key === 'standingStone' || key === 'mushroomTree') a.lights.push({ x: x * TILE + 8, y: y * TILE + 6, r: 44, a: 0.2, cool: true, ph: hash(x, y) * 6 });
@@ -522,27 +560,30 @@
       const style = landmark ? 'lm_' + id : (ha ? ha.style : pickStyle(cols));
       if (!landmark) used[style] = (used[style] || 0) + 1;
       // Bildhöhe und Dachüberstand: eigene Häuser und ELIE-WORLDSMITH-Gebäude bringen ihre Höhe mit (drawH),
-      // damit die Bildfläche exakt über der Grundfläche steht und die Kollision nur auf der untersten Reihe liegt.
+      // damit die Bildfläche exakt über dem Hausblock steht; die Kollision folgt der sichtbaren Grundfläche (2b).
       const drawH = landmark ? 160 : (ha ? ha.drawH : 96);
       const offY = landmark ? 112 : Math.max(0, drawH - rows * TILE);
       const roofRows = landmark ? 7 : (ha ? Math.max(1, Math.ceil((drawH - rows * TILE) / TILE)) : 3);
       a.houses.push({ x, y, px: x * TILE, py: y * TILE, cols, rows, style, town: id, sortY: (y + rows) * TILE, offY, roofRows, landmark });
     }
-    // 2b) Haus-Hitbox: Nur die unterste Reihe (Sockel/Front) eines Hauses blockiert. Die Fassaden- und Dachreihen
-    // darüber sind begehbar – die Tiefensortierung blendet die Spielfigur dort hinter dem Haus aus.
+    // 2b) Haus-Kollision: Jede Hausfläche blockiert alle Reihen ihres Kachelblocks (Front, Fassade, Sockel),
+    // bei schmalen Bildern seitlich auf das sichtbare Mauerwerk beschnitten (HOUSE_FOOT). Die Dachreihen darüber
+    // bleiben begehbar – die Tiefensortierung blendet die Spielfigur dort hinter dem Haus aus.
     // a.solid bleibt als reine Sichtmaske (Dach + Grundfläche) erhalten, damit keine Requisiten auf Dächern landen.
     a.solid = new Uint8Array(w * h);
     a.houseBase = new Uint8Array(w * h);
     for (const hh of a.houses) {
       const roofRows = hh.roofRows || (hh.landmark ? 7 : 3);
       for (let yy = Math.max(0, hh.y - roofRows); yy < hh.y + hh.rows; yy++) for (let xx = hh.x; xx < hh.x + hh.cols; xx++) if (xx >= 0 && xx < w) a.solid[yy * w + xx] = 1;
-      const baseY = hh.y + hh.rows - 1;
-      for (let xx = hh.x; xx < hh.x + hh.cols; xx++) if (xx >= 0 && xx < w && baseY >= 0 && baseY < h) a.houseBase[baseY * w + xx] = 1;
+      const hf = houseFoot(hh);
+      for (let yy = hf.y0; yy <= hf.y1; yy++) for (let xx = hf.x0; xx <= hf.x1; xx++) if (xx >= 0 && xx < w && yy >= 0 && yy < h) a.houseBase[yy * w + xx] = 1;
+      hh.foot = { x: hf.x0, y: hf.y0, cols: hf.x1 - hf.x0 + 1, rows: hf.y1 - hf.y0 + 1 };
     }
-    // 3) Gaslaternen mit Lichtkreisen
+    // 3) Gaslaternen mit Lichtkreisen (blockieren ihre Standkachel)
     for (const [lx, ly] of C.lamps) {
       const ph = hash(lx * 3 + 1, ly * 7 + 2);
       a.props.push({ type: 'lamp', x: lx, y: ly, px: lx * TILE + 8, py: (ly + 1) * TILE, sortY: (ly + 1) * TILE, ph });
+      addPropBlock(a, 'lamp', lx, ly);
       a.lights.push({ x: lx * TILE + 8, y: ly * TILE + 13, r: 84, a: 0.36, ph });
     }
     // 4) Licht am Wahrzeichen und am Nachtbrunnen
@@ -556,11 +597,11 @@
     // 5) Zusätzliche stimmungsvolle Stadt-Requisiten (PixelLab), nur auf freien/nicht-blockierten Kacheln
     const amb = TOWN_AMBIENT[id] || [];
     for (const [key, ax, ay] of amb) {
-      if (!inA(a, ax, ay) || (a.solid && a.solid[ay * w + ax])) continue;
+      if (!inA(a, ax, ay) || (a.solid && a.solid[ay * w + ax]) || a.block.has(ax + ',' + ay)) continue;
       const gAt = a.grid[ay * w + ax];
       if (gAt === T.BUILDING || gAt === T.WATER || gAt === T.LAVA || gAt === T.STREET || gAt === T.PLAZA || gAt === T.SNOW_PLAZA) continue;
       a.props.push({ type: 'prop', key, x: ax, y: ay, px: ax * TILE, py: ay * TILE, sortY: (ay + 1) * TILE });
-      a.block.add(ax + ',' + ay); // Requisiten-Hitbox: nur die Sockelkachel blockiert, nicht die ganze Bildfläche
+      addPropBlock(a, key, ax, ay); // Standfläche der Requisite (PROP_FOOT), nicht die ganze Bildfläche
       if (key === 'lavaVent') a.lights.push({ x: ax * TILE + 8, y: ay * TILE + 8, r: 58, a: 0.34, ph: hash(ax, ay) * 6 });
       else if (key === 'crystals' || key === 'obelisk' || key === 'standingStone' || key === 'mushroomTree') a.lights.push({ x: ax * TILE + 8, y: ay * TILE + 6, r: 46, a: 0.22, cool: true, ph: hash(ax, ay) * 6 });
       else if (key === 'scarecrow') a.lights.push({ x: ax * TILE + 12, y: ay * TILE + 4, r: 44, a: 0.26, ph: hash(ax, ay) * 6 });
@@ -571,7 +612,7 @@
       const gAt = a.grid[ay * w + ax];
       if (gAt === T.BUILDING || gAt === T.CWALL || gAt === T.WATER || gAt === T.LAVA) continue;
       a.props.push({ type: 'prop', key, x: ax, y: ay, px: ax * TILE, py: ay * TILE, sortY: (ay + 1) * TILE });
-      a.block.add(ax + ',' + ay);
+      addPropBlock(a, key, ax, ay);
       if (key === 'brazier') a.lights.push({ x: ax * TILE + 8, y: ay * TILE + 8, r: 50, a: 0.3, ph: hash(ax, ay) * 6 });
     }
     // 5c) Ravenshollow: Schutzzonen vor Zufalls-Encountern (Kathedralenplatz, Nordvorplatz, Stadteingang).
@@ -608,7 +649,7 @@
     let ph = 0;
     for (const [key, x, y] of props) {
       a.props.push({ type: 'prop', key, x, y, px: x * TILE, py: y * TILE, sortY: (y + 1) * TILE });
-      if (key !== 'torch' && key !== 'banner') a.block.add(x + ',' + y);
+      addPropBlock(a, key, x, y);
       if (key === 'torch') { a.lights.push({ x: x * TILE + 8, y: y * TILE + 12, r: 86, a: 0.4, ph: ph++ }); }
     }
     // Kein Hinterhalt direkt an Treppen und Ausgängen
@@ -623,7 +664,10 @@
   /* ===== OBJEKTE, SCHILDER, NPCs ===== */
   function finalizeArea(a) {
     const w = a.w, t = a.town, C = t && NB.Cities ? NB.Cities[t.id] : null;
-    if (t && C) a.props.push({ type: 'fountain', town: t.id, x: C.fountain[0], y: C.fountain[1], px: C.fountain[0] * TILE, py: C.fountain[1] * TILE, sortY: (C.fountain[1] + 2) * TILE });
+    if (t && C) {
+      a.props.push({ type: 'fountain', town: t.id, x: C.fountain[0], y: C.fountain[1], px: C.fountain[0] * TILE, py: C.fountain[1] * TILE, sortY: (C.fountain[1] + 2) * TILE });
+      addPropBlock(a, 'fountain', C.fountain[0], C.fountain[1]);
+    }
     // Nebelschleier vor dem Nordtor von Greyfell: er blockiert den Weg zum Schloss, bis die drei Rissplitter vereint sind
     if (a.id === 'graugrat') a.props.push({ type: 'gate', x: GATE_POS.x, y: GATE_POS.y, px: GATE_POS.x * TILE, py: GATE_POS.y * TILE, sortY: (GATE_POS.y + 2) * TILE });
     // Osttor von Ravenshollow: ein kleiner Nebelschleier sperrt den Mire Causeway, bis der Waldrissplitter ihn teilt
@@ -640,6 +684,7 @@
       if (TALL_IDS.has(curT) || SOLID.has(curT) || curT === T.FLOWER || curT === T.DARKGRASS) a.grid[i] = a.floor[i] || T.GRASS;
       const prop = { type: 'sign', x: s.x, y: s.y, px: s.x * TILE, py: s.y * TILE, sortY: (s.y + 1) * TILE, text: s.text };
       a.props.push(prop); a.signMap[s.x + ',' + s.y] = prop;
+      addPropBlock(a, 'sign', s.x, s.y);
     }
     // NPCs
     for (const id of Object.keys(D.NPCS)) {
@@ -775,6 +820,7 @@
   World.tileAt = (x, y) => aGet(cur, x, y);
   World.inBounds = (x, y) => inA(cur, x, y);
   World.TALL_IDS = TALL_IDS;
+  World.PROP_FOOT = PROP_FOOT; World.HOUSE_FOOT = HOUSE_FOOT;
   World.GATE_POS = GATE_POS; World.GATE_TILES = GATE_TILES; World.OSTTOR_POS = OSTTOR_POS; World.OSTTOR_TILES = OSTTOR_TILES; World.UGIN_POS = UGIN_POS;
   World.TIAMAT_POS = TIAMAT_POS; World.TIAMAT_BLOCK = TIAMAT_BLOCK; World.DRAGONS = DRAGONS; World.RARES = RARES; World.CASTLE_IDS = CASTLE_IDS;
   World.dragonInTown = (townId) => { for (const k of Object.keys(DRAGONS)) if (DRAGONS[k].town === townId) return DRAGONS[k]; return null; };
@@ -848,8 +894,6 @@
       const mb = (D.MINIBOSSES || []).find((b) => b.town === cur.id && b.nextArea === ex.area);
       if (mb && !fl[mb.flag]) return true;
     }
-    if (cur.town && NB.Cities) { const C = NB.Cities[cur.town.id], fx = C.fountain[0], fy = C.fountain[1]; if (x >= fx && x <= fx + 1 && y >= fy && y <= fy + 1) return true; }
-    if (signAtMap[x + ',' + y]) return true;
     if (npcAtMap[x + ',' + y]) return true;
     return false;
   };
