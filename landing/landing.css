@@ -379,17 +379,6 @@ main, .footer { position: relative; z-index: 1; }
 }
 .ornament::after { background: linear-gradient(90deg, var(--gold-soft), transparent); }
 
-.eyebrow {
-  margin: 0;
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.36em;
-  text-indent: 0.36em;
-  text-transform: uppercase;
-  color: var(--gold);
-  text-align: center;
-}
-
 .section-title {
   margin: 0;
   font-size: clamp(1.8rem, 5.4vw, 2.7rem);
