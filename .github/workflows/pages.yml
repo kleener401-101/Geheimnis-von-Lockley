@@ -1,0 +1,64 @@
+# Veröffentlicht die Web-App (PWA) bei jedem Push auf main über GitHub Pages.
+# Die Seite liegt unter https://kleener401-101.github.io/Geheimnis-von-Lockley/
+# Alle Pfade im Spiel sind relativ, damit sie unter diesem Unterpfad funktionieren.
+# Der Release-Workflow (.github/workflows/release.yml) für .exe und .apk bleibt davon unberührt.
+name: Web-App auf GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Immer nur eine Veröffentlichung gleichzeitig; ein neuer Push bricht die alte ab.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Web-App bauen
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Node einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Web-Dateien bauen (dist-web)
+        run: npm run build:web
+
+      - name: Version prüfen
+        run: npm run check:version
+
+      - name: GitHub Pages vorbereiten
+        uses: actions/configure-pages@v5
+
+      - name: Web-Dateien als Pages-Paket hochladen
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-web
+
+  deploy:
+    name: Auf GitHub Pages veröffentlichen
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Auf GitHub Pages veröffentlichen
+        id: deployment
+        uses: actions/deploy-pages@v4
