@@ -306,4 +306,17 @@ in js/cries.js zu Rufen (CRY) und Aktionsklaengen (<art>#<aktion>) geschichtet.
   Urheber: Magnesus | Dauer: 4,24 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
   Quelle: https://freesound.org/people/Magnesus/sounds/438989/
 
+Encounter-Sound (Version 0.27.0) in assets/audio/cries/
+==================================================================
+Neuer Klang beim Beginn eines Encounters: Der alte helle Synth-Jingle ist durch einen dunklen Horror-Stich ersetzt.
+Er ertönt bei jedem Encounter (Zufalls-Encounter in Ravenshollow, wilde Monster auf den Routen, besondere Gegner,
+Minibosse und Bosse) und wird in js/cries.js als '*encounter' mit tiefem Grollen, Fluestern und Sub-Bass
+geschichtet (zusaetzlich zu fs-shock-stab.ogg werden die bereits oben gelisteten fs-huge-growl.ogg und
+fs-demon-whisper.ogg verwendet). Alle Aufnahmen stammen von Freesound.org (CC0 1.0 Public Domain).
+
+- fs-shock-stab.ogg | Encounter-Klang '*#encounter' (Beginn jedes Encounters)
+  Titel: Shock Stab 07 (Freesound ID: 578377)
+  Urheber: nomiqbomi | Dauer: 3,67 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/nomiqbomi/sounds/578377/
+
 0.16.0: hauptmenue.mp3 ist aus hauptmenue.wav erzeugt (MP3 192 kbit/s) und wird fuer die Web-App genutzt, damit die Titelmusik schneller startet. Die WAV-Datei bleibt unveraendert.

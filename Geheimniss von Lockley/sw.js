@@ -11,7 +11,7 @@
  *  - Seitenaufrufe gehen erst ins Netz (frische Version); offline kommt die gespeicherte Startseite.
  *  - Alle Pfade sind relativ, damit der Service Worker auch unter einem Unterpfad (GitHub Pages) läuft.
  */
-const VERSION = '0.26.0';
+const VERSION = '0.27.0';
 const CACHE_NAME = 'lockley-v' + VERSION;
 const PRECACHE = [
   "./",
@@ -84,6 +84,7 @@ const PRECACHE = [
   "assets/audio/cries/fs-power-up.ogg",
   "assets/audio/cries/fs-servo.ogg",
   "assets/audio/cries/fs-shine-chime.ogg",
+  "assets/audio/cries/fs-shock-stab.ogg",
   "assets/audio/cries/fs-skeleton-gasp.ogg",
   "assets/audio/cries/fs-slash.ogg",
   "assets/audio/cries/fs-steam-engine.ogg",

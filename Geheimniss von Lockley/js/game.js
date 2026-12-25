@@ -302,51 +302,11 @@
     loadMusicBuffer(track).then((buf) => { if (buf && token === musicToken && musicWant === track) tryStartMusic(); });
     tryStartMusic();
   }
-  // Kampf-Alarm beim Aufeinandertreffen: kurze aufsteigende Tonfolge mit Rausch-Schwung, die in einen gehaltenen Akkord mündet.
-  // Läuft über den Musik-Bus und folgt damit Lautstärke und Stumm-Schaltung.
+  // 0.27.0: Gruseliger Encounter-Klang beim Beginn jedes Kampfes (Zufalls-Encounter in Ravenshollow, wilde Monster,
+  // besondere Gegner, Minibosse). Das Rezept '*#encounter' in js/cries.js schichtet den Freesound-Shock-Stab
+  // (fs-shock-stab.ogg) mit tiefem Grollen, Flüstern und Sub-Bass. Läuft über den Musik-Bus und folgt Lautstärke/Stumm.
   function playEncounterSting() {
-    const ctx = ensureAudioCtx(), out = musicGain;
-    if (!ctx || !out) return;
-    if (ctx.state === 'suspended') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* egal */ } }
-    try {
-      const t0 = ctx.currentTime + 0.04;
-      const bus = ctx.createGain(); bus.gain.value = 0.9; bus.connect(out);
-      // Rausch-Schwung: steigt von dumpf zu hell, wie ein kurzes Aufblitzen
-      const nLen = Math.floor(ctx.sampleRate * 0.3), nb = ctx.createBuffer(1, nLen, ctx.sampleRate), nd = nb.getChannelData(0);
-      for (let i = 0; i < nLen; i++) { const k = i / nLen; nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 1.6); }
-      const noise = ctx.createBufferSource(); noise.buffer = nb;
-      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
-      bp.frequency.setValueAtTime(500, t0); bp.frequency.exponentialRampToValueAtTime(5200, t0 + 0.28);
-      const ng = ctx.createGain(); ng.gain.setValueAtTime(0.0001, t0); ng.gain.exponentialRampToValueAtTime(0.5, t0 + 0.05); ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.32);
-      noise.connect(bp); bp.connect(ng); ng.connect(bus); noise.start(t0); noise.stop(t0 + 0.34);
-      // Tonfolge G4 – C5 – E5 – G5, dann ein gehaltener Schlussakkord (C6 führt, G5 und C5 stützen)
-      const notes = [
-        [0.00, 0.075, 392.00, 'square', 0.16, 0],
-        [0.075, 0.075, 523.25, 'square', 0.16, 0],
-        [0.15, 0.075, 659.25, 'square', 0.17, 0],
-        [0.225, 0.085, 783.99, 'square', 0.18, 0],
-        [0.32, 0.46, 1046.50, 'square', 0.14, 14],
-        [0.32, 0.46, 783.99, 'triangle', 0.2, 0],
-        [0.32, 0.46, 523.25, 'triangle', 0.22, 0]
-      ];
-      for (const [at, dur, freq, type, vol, vib] of notes) {
-        const s = t0 + at, e = s + dur;
-        const osc = ctx.createOscillator(); osc.type = type; osc.frequency.value = freq;
-        if (vib) {
-          const lfo = ctx.createOscillator(); lfo.frequency.value = vib;
-          const lg = ctx.createGain(); lg.gain.value = 9; lfo.connect(lg); lg.connect(osc.frequency);
-          lfo.start(s); lfo.stop(e + 0.02);
-        }
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.0001, s);
-        g.gain.exponentialRampToValueAtTime(vol, s + 0.012);
-        g.gain.setValueAtTime(vol, Math.max(s + 0.014, e - 0.045));
-        g.gain.exponentialRampToValueAtTime(0.0001, e);
-        osc.connect(g); g.connect(bus);
-        osc.start(s); osc.stop(e + 0.02);
-      }
-      setTimeout(() => { try { bus.disconnect(); } catch (e) { /* egal */ } }, 1400);
-    } catch (e) { /* ohne Jingle weiter */ }
+    try { if (NB.Cries && NB.Cries.playEncounter) NB.Cries.playEncounter(); } catch (e) { /* ohne Ton weiter */ }
   }
   // Browser starten Ton erst nach einer Eingabe: beim ersten Klick oder Tastendruck die Musik starten.
   let criesPreloaded = false;
@@ -602,6 +562,70 @@
   let worldCanvas = null, wctx = null, warping = false;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  /* ---------- Zufalls-Encounter in Ravenshollow (0.27.0) ---------- */
+  // Nur in der ersten Stadt (nebelhain): Auf freiem Kopfsteinpflaster außerhalb der Schutzzonen (Kathedralenplatz,
+  // Nordvorplatz, Stadteingang) steigt mit jedem Schritt die Chance auf einen Hinterhalt; nach 8 Schritten würfelt
+  // das Spiel (12 % je Schritt), nach 24 Schritten ist es sicher. Nach jedem Kampf folgen 20–40 Schritte Pause.
+  let townGrace = 0, townCooldown = 0, townSteps = 0, townAmbushLock = false;
+  function townCfg() { return D.CITY_ENCOUNTERS && D.CITY_ENCOUNTERS.nebelhain; }
+  function resetTownEncounters() {
+    const c = townCfg();
+    townGrace = c ? c.graceSteps : 0; townCooldown = 0; townSteps = 0; townAmbushLock = false;
+  }
+  function pickWeighted(list) {
+    const total = list.reduce((s, e) => s + e.weight, 0); let r = Math.random() * total;
+    for (const e of list) { r -= e.weight; if (r <= 0) return e; }
+    return list[list.length - 1];
+  }
+  function makeTownEncounterTeam(cfg) {
+    const ally = state && state.party[state.active];
+    const plvl = ally ? ally.level : 5;
+    const sw = cfg.singles.reduce((s, e) => s + e.weight, 0), pw = cfg.pairs.reduce((s, e) => s + e.weight, 0);
+    const named = (species, level) => ({ species, level, name: cfg.variants[species] || null });
+    if (Math.random() * (sw + pw) < sw) {
+      const e = pickWeighted(cfg.singles);
+      return [named(e.species, 2 + Math.floor(Math.random() * 3))]; // Einzelgegner Lv 2–4
+    }
+    const e = pickWeighted(cfg.pairs);
+    // Paare wachsen mit: Lv 2–3 auf Spielerlevel 5, Lv 3–4 auf Lv 6, Lv 5–6 ab Lv 7 (immer im Bereich Lv 2–6).
+    const lo = plvl <= 5 ? 2 : (plvl === 6 ? 3 : 5);
+    return e.species.map((sp) => named(sp, lo + Math.floor(Math.random() * 2)));
+  }
+  // true = Encounter wurde gestartet; false = kein Stadt-Encounter in diesem Schritt.
+  function onTownStep() {
+    const cfg = townCfg();
+    if (!cfg || !state || state.area !== cfg.area) return false;
+    // Pause nach dem letzten Stadtkampf (zählt auf jedem Schritt in der Stadt, auch auf geschütztem Pflaster).
+    if (townCooldown > 0) { townCooldown--; return false; }
+    // Kein Überfall in Dialogen, Menüs, Läden, beim Gebietswechsel oder während eines Kampfes.
+    if (townAmbushLock || dialogActive || modalOpen || warping || Battle.isActive() || uiMode !== 'world') return false;
+    if (townGrace > 0) { townGrace--; return false; }
+    if (!hasFighter() || !World.townEncounterAt(P.x, P.y)) return false;
+    townSteps++;
+    const roll = townSteps >= cfg.minSteps && Math.random() < cfg.chance;
+    if (!roll && townSteps < cfg.maxSteps) return false;
+    return beginTownAmbush(cfg);
+  }
+  function beginTownAmbush(cfg) {
+    if (townAmbushLock || Battle.isActive()) return false;
+    townAmbushLock = true; townSteps = 0;
+    townCooldown = cfg.cooldownMin + Math.floor(Math.random() * (cfg.cooldownMax - cfg.cooldownMin + 1));
+    const team = makeTownEncounterTeam(cfg);
+    const line = cfg.intro[Math.floor(Math.random() * cfg.intro.length)];
+    P.frame = 0; P.walkDist = 0; P.walkStart = 0;
+    Promise.resolve(runTownAmbush(cfg, line, team)).catch((err) => { console.error('Stadt-Encounter:', err); townAmbushLock = false; });
+    return true;
+  }
+  // Weicher Kampfstart: kurze Ankündigung als Dialog, danach der Kampf; nach Sieg oder Flucht steht der Spieler wieder
+  // auf derselben Kachel (leaveBattle setzt P auf P.tx/P.ty). Bei einer Niederlage geht es wie gewohnt zur Quelle.
+  async function runTownAmbush(cfg, line, team) {
+    await dialog([line], { name: cfg.name });
+    if (!state || state.area !== cfg.area || uiMode !== 'world' || modalOpen || Battle.isActive() || !hasFighter()) { townAmbushLock = false; return; }
+    try {
+      await Battle.start({ kind: 'wild', enemyTeam: team, biome: biomeForTown(cfg.area), zone: cfg.area, xpMult: cfg.xpMult, townAmbush: true });
+    } finally { townAmbushLock = false; }
+  }
+
   function setPlayerTile(x, y, dir) {
     P.x = x; P.y = y; P.tx = x; P.ty = y; P.px = x * 16; P.py = y * 16; P.dir = dir || P.dir || 'up'; P.frame = 0; P.moving = false; P.walkDist = 0; P.walkStart = 0;
     if (state) state.player = { x, y, dir: P.dir };
@@ -618,6 +642,7 @@
     setPlayerTile(pos.x, pos.y, pos.dir || 'up');
     closeDialogSilent(); closeModal();
     uiMode = 'world'; showScreen('world'); warping = false; grassSteps = 0; encCooldown = 2; dirStack.length = 0;
+    resetTownEncounters();
     playMusic(musicTrackForArea(state.area));
     updateHud(); saveGame();
   }
@@ -647,6 +672,7 @@
       if (state.lastTown !== tw.id) { state.lastTown = tw.id; encCooldown = Math.max(encCooldown, 2); }
     }
     updateHud();
+    if (onTownStep()) return;
     if (encCooldown > 0) { encCooldown--; grassSteps = 0; checkSight(); return; }
     const z = hasFighter() ? World.encounterAt(P.x, P.y, state) : null;
     if (!z) { grassSteps = 0; checkSight(); return; }
@@ -666,6 +692,7 @@
     playMusic(musicTrackForArea(ex.area));
     setPlayerTile(ex.x, ex.y, ex.dir);
     grassSteps = 0; encCooldown = Math.max(encCooldown, 1);
+    resetTownEncounters();
     updateHud(); saveGame();
     await wait(160);
     if (fade) fade.classList.remove('on');
@@ -970,7 +997,7 @@
       const tid = state.lastTown || 'nebelhain', tw = D.TOWNS[tid], sp = World.townSpawn(tid);
       World.setArea(sp.area); state.area = sp.area;
       playMusic(musicTrackForArea(state.area));
-      setPlayerTile(sp.x, sp.y, sp.dir); encCooldown = 3; grassSteps = 0; updateHud(); saveGame();
+      setPlayerTile(sp.x, sp.y, sp.dir); encCooldown = 3; grassSteps = 0; resetTownEncounters(); updateHud(); saveGame();
       await dialog(['Dein Begleiter ist erschöpft. Du wachst in ' + tw.name + ' an der Nebelquelle auf.', HEALERS[tid] + ' hat deinen Begleiter vollständig geheilt.' + (lost > 0 ? ' Du hast ' + lost + ' Gold verloren.' : '')], { name: tw.name });
       const foeDef = res.kind === 'trainer' ? D.NPCS[opts.trainerId] : res.kind === 'guardian' ? D.NPCS[opts.guardianId] : res.kind === 'miniboss' ? (D.MINIBOSSES || []).find((b) => b.id === opts.minibossId) : res.kind === 'rare' ? (World.RARES || {})[opts.rareKey] : null;
       if (foeDef && Array.isArray(foeDef.lose) && foeDef.lose.length) await dialog(foeDef.lose, { name: foeDef.name });
@@ -1590,7 +1617,12 @@
       sightLock = false; encCooldown = 3; grassSteps = 0; updateHud();
       if (state) playMusic(musicTrackForArea(state.area));
     },
-    onBattleEnd: onBattleEnd
+    onBattleEnd: onBattleEnd,
+    // Für Prüfzwecke: Zustand und Zusammensetzung der Ravenshollow-Zufalls-Encounter.
+    townEncounter: {
+      info: () => ({ area: state && state.area, grace: townGrace, cooldown: townCooldown, steps: townSteps, lock: townAmbushLock, cfg: townCfg() }),
+      team: () => makeTownEncounterTeam(townCfg())
+    }
   };
 
   /* ---------- Start ---------- */

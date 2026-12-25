@@ -746,6 +746,16 @@
       ['fs-crimson-roar.ogg', 0, 0.75, 0.8, 1.5, { re: 0.62, fo: 0.55 }],
       ['fs-drache-death.ogg', 0.2, 0.8, 0.6, 1.4, { s: 1.1, re: 0.7, lp: 3200 }],
       ['fs-hit6.ogg', 1.0, 0.55, 0.7, 0.5, { lp: 1400 }]
+    ] },
+
+    /* ===== 0.27.0: Gruseliger Encounter-Klang =====
+       Ersetzt den alten hellen Synth-Jingle beim Kampfbeginn. Wird von Game.playEncounterSting() über Cries.playEncounter()
+       gespielt: bei jedem Zufalls-Encounter in Ravenshollow, auf den Routen, bei besonderen Gegnern, Minibossen und Bossen.
+       Dunkler, nach unten gestimmter Shock Stab (Freesound, CC0) mit tiefem Grollen, Flüstern und Sub-Bass. */
+    '*#encounter': { fx: { rev: 0.34, revLen: 2.1, drive: 0.34, lp: 3600, gain: 1.08, sub: [41, 0.36, 2.0] }, lay: [
+      ['fs-shock-stab.ogg', 0, 0.8, 0.62, 2.8, { lp: 3400, att: 0.004, fo: 0.95 }],
+      ['fs-huge-growl.ogg', 0.03, 0.7, 0.42, 2.1, { s: 0.2, lp: 1600, am: [18, 0.22], fo: 0.5 }],
+      ['fs-demon-whisper.ogg', 0.34, 0.82, 0.3, 1.9, { s: 0.5, lp: 2600, hp: 140, fo: 0.6 }]
     ] }
   });
 
@@ -761,7 +771,7 @@
     DUR[id] = Math.round(Math.min(3.0, d + 0.06) * 100) / 100;
   }
 
-  let active = [], activeEv = [], sharedBus = null, sharedOut = null, sharedCtx = null, playSeq = 0, evSeq = 0, lastCry = null, lastEv = null;
+  let active = [], activeEv = [], activeSting = [], sharedBus = null, sharedOut = null, sharedCtx = null, playSeq = 0, evSeq = 0, stingSeq = 0, lastCry = null, lastEv = null;
   const buffers = {}, loading = {};
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -936,6 +946,22 @@
     Cries.stopEvent();
     const seq = evSeq, ev = lastEv;
     const fire = () => { if (seq !== evSeq || sharedCtx !== ctx || !sharedBus) return; try { buildCry(ctx, sharedBus, key, ctx.currentTime + 0.02, activeEv); ev.played = true; } catch (e) { /* ohne Ton weiter */ } };
+    const wait = sp.lay.filter((L) => !buffers[L[0]]).map((L) => loadBuf(ctx, L[0]));
+    if (wait.length) Promise.all(wait).then(fire); else fire();
+    return DUR[key] || 0;
+  };
+  // 0.27.0: Encounter-Klang ('*#encounter') auf einem eigenen Kanal. So schneidet der erste Monsterschrei im Intro
+  // den Stich nicht ab; erst der nächste Encounter beendet ihn. Läuft ebenfalls über den gemeinsamen Musik-Bus.
+  Cries.playEncounter = function () {
+    const key = '*#encounter', sp = CRY[key]; if (!sp) return 0;
+    lastEv = { id: '*', kind: 'encounter', key: key, t: Date.now(), played: false };
+    const a = audio(); if (!a) return 0;
+    const ctx = a.ctx; if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { /* egal */ } }
+    const seq = ++stingSeq;
+    for (const s of activeSting) { try { s.stop(); } catch (e) { /* schon beendet */ } }
+    activeSting.length = 0;
+    const ev = lastEv;
+    const fire = () => { if (seq !== stingSeq || sharedCtx !== ctx || !sharedBus) return; try { buildCry(ctx, sharedBus, key, ctx.currentTime + 0.02, activeSting); ev.played = true; } catch (e) { /* ohne Ton weiter */ } };
     const wait = sp.lay.filter((L) => !buffers[L[0]]).map((L) => loadBuf(ctx, L[0]));
     if (wait.length) Promise.all(wait).then(fire); else fire();
     return DUR[key] || 0;

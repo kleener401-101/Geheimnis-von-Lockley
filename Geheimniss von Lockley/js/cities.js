@@ -95,6 +95,13 @@
       monsterAreas: [],
       spawn: { x: 3, y: 14, dir: 'right' },
       fountain: [27, 15], sign: [14, 12],
+      // 0.27.0: Schutzzonen für die Zufalls-Encounter in Ravenshollow. Hier lauern keine Straßenmonster:
+      // Kathedralenplatz (zentraler Platz), Nordvorplatz (Wegweiser-Boss) und die Fläche direkt am Stadteingang im Westen.
+      encounterSafe: [
+        { name: 'Kathedralenplatz', x: 14, y: 13, w: 29, h: 8 },
+        { name: 'Nordvorplatz', x: 12, y: 1, w: 8, h: 4 },
+        { name: 'Stadteingang', x: 1, y: 9, w: 12, h: 13 }
+      ],
       houseArt: {
         '1': { style: 'ws_chapel', drawH: 96 }, '2': { style: 'nh_a', drawH: 96 },
         '3': { style: 'ws_tower', drawH: 128 }, '4': { style: 'nh_c', drawH: 144 },

@@ -657,6 +657,49 @@
     ] }
   };
 
+  /* ===== ZUFALLS-ENCOUNTER IN RAVENSHOLLOW (0.27.0) ===== */
+  // Nur in der ersten Stadt: Auf dem Kopfsteinpflaster außerhalb der Schutzzonen (Kathedralenplatz, Nordvorplatz,
+  // Stadteingang) bricht nach einigen gelaufenen Schritten mit Zufallswahrscheinlichkeit ein Hinterhalt aus 1–2
+  // schwachen Anfangsarten (Lv 2–6) aus. Die Namen sind düstere Stadt-Varianten; Technik, Werte und Attacken
+  // bleiben die der bekannten Arten. Stadtkämpfe geben 1,5-faches EP, damit sie für den ersten Miniboss reichen.
+  NB.Data.CITY_ENCOUNTERS = {
+    nebelhain: {
+      area: 'nebelhain', name: 'Ravenshollow',
+      graceSteps: 10,       // Schonfrist nach dem Betreten der Stadt (keine Überfälle in den ersten Schritten)
+      minSteps: 8,          // frühestens nach 8 Schritten auf freiem Pflaster
+      maxSteps: 24,         // spätestens nach 24 Schritten
+      chance: 0.12,         // Wahrscheinlichkeit je Schritt ab minSteps
+      cooldownMin: 20, cooldownMax: 40, // Pause nach jedem Stadtkampf (Schritte)
+      xpMult: 1.5,          // Stadt-EP-Bonus (nur EP, nicht Gold)
+      intro: [
+        'Aus der Gasse löst sich eine Gestalt.',
+        'Schritte im Dunkeln. Dann ein Knurren aus der Seitenstraße.',
+        'Zwischen den Laternen regt sich etwas. Es hat dich längst gesehen.',
+        'Ein Schatten löst sich vom Gemäuer und tritt dir in den Weg.'
+      ],
+      variants: {
+        eule: 'Nebelkäuzchen', ninetails: 'Rußfuchs', giftspinne: 'Kellerkriecher',
+        waldbaer: 'Gemäuerbär', sirfluffy: 'Gassenschleicher'
+      },
+      // Einzelgegner: Lv 2–4. Paare: Lv 2–3 auf Spielerlevel 5, Lv 3–4 auf Lv 6, Lv 5–6 ab Lv 7. Keine Elie-Monster, keine Minibosse.
+      singles: [
+        { species: 'eule', weight: 5 }, { species: 'ninetails', weight: 5 },
+        { species: 'giftspinne', weight: 4 }, { species: 'sirfluffy', weight: 4 }, { species: 'waldbaer', weight: 3 }
+      ],
+      pairs: [
+        { species: ['eule', 'giftspinne'], weight: 11 },
+        { species: ['ninetails', 'sirfluffy'], weight: 11 },
+        { species: ['giftspinne', 'ninetails'], weight: 11 },
+        { species: ['sirfluffy', 'eule'], weight: 11 },
+        { species: ['eule', 'ninetails'], weight: 9 },
+        { species: ['giftspinne', 'sirfluffy'], weight: 9 },
+        { species: ['waldbaer', 'eule'], weight: 6 },
+        { species: ['giftspinne', 'waldbaer'], weight: 5 },
+        { species: ['ninetails', 'waldbaer'], weight: 5 }
+      ]
+    }
+  };
+
   // Level der wilden Monster je Karten-Gebiet in Spielfortschritts-Reihenfolge:
   // erstes Gebiet Level 2–4, dann gleichmäßig über 8 Städte und 8 Routen bis Greyfell, danach die 4 Schloss-Etagen bis Level 80 auf dem Dach.
   NB.Data.AREA_LEVELS = {

@@ -878,10 +878,12 @@
     await say(battle.wild ? 'Wildes ' + foe.name + ' wurde besiegt!' : foe.name + ' wurde besiegt!', Math.max(880, Math.round(fm * 0.9)));
     if (fm) { const rest = Math.min(600, fm - (performance.now() - t0)); if (rest > 0) await sleep(rest); view.foeHidden = true; view.faintFoe = 0; }
     const mult = battle.kind === 'wild' ? 1 : 1.35;
+    // 0.27.0: Stadt-Encounter in Ravenshollow geben einen EP-Bonus (opts.xpMult), Gold bleibt wie bei wilden Kämpfen.
+    const xpMult = battle.kind === 'wild' ? (battle.opts.xpMult || 1) : mult;
     const gold = goldGain(foe.species, foe.level, mult);
     if (gold > 0) { state.gold += gold; battle.goldEarned += gold; }
     battle.defeated.push({ species: foe.species, level: foe.level, wild: battle.wild });
-    await awardXp(foe.species, foe.level, mult);
+    await awardXp(foe.species, foe.level, xpMult);
     if (gold > 0) await say('Du erhältst ' + gold + ' Gold!', 800);
     if (battle.foeIndex + 1 < battle.opts.enemyTeam.length) {
       battle.foeIndex++; battle.foe = makeFoe(battle.opts.enemyTeam[battle.foeIndex]); resetStages('foe'); view.foeHidden = false; view.faintFoe = 0; view.faintFoeMax = 0; view.ringFoe = 350; updateHud();

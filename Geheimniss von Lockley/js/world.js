@@ -574,6 +574,11 @@
       a.block.add(ax + ',' + ay);
       if (key === 'brazier') a.lights.push({ x: ax * TILE + 8, y: ay * TILE + 8, r: 50, a: 0.3, ph: hash(ax, ay) * 6 });
     }
+    // 5c) Ravenshollow: Schutzzonen vor Zufalls-Encountern (Kathedralenplatz, Nordvorplatz, Stadteingang).
+    // Die Kacheln bleiben begehbar, sind aber für Straßenmonster gesperrt (a.safe wird von World.townEncounterAt geprüft).
+    if (id === 'nebelhain' && C.encounterSafe) {
+      for (const z of C.encounterSafe) for (let yy = z.y; yy < z.y + z.h; yy++) for (let xx = z.x; xx < z.x + z.w; xx++) if (inA(a, xx, yy)) a.safe[yy * w + xx] = 1;
+    }
     // 6) Ravenshollow: kaltes, dunkles Licht am Ugin-Schacht in der schwarzen Sackgasse
     if (id === 'nebelhain') {
       a.lights.push({ x: UGIN_POS.x * TILE + 8, y: UGIN_POS.y * TILE + 10, r: 112, a: 0.42, cool: true, ph: 1.7 });
@@ -796,6 +801,17 @@
     if (!TALL_IDS.has(grid[i])) return null;
     const z = zoneGrid[i];
     return (z && D.ZONES[z]) ? z : null;
+  };
+  // 0.27.0: Zufalls-Encounter nur in Ravenshollow. Begehbarer Stadtboden (Kopfsteinpflaster der Straßen und Gassen,
+  // Marktplatz) außerhalb der Schutzzonen, ohne Dächer, Requisiten, Figuren und Ausgänge.
+  World.townEncounterAt = function (x, y) {
+    if (!cur || cur.id !== 'nebelhain' || !cur.town) return false;
+    if (!inA(cur, x, y)) return false;
+    const i = y * cur.w + x, t = grid[i];
+    if (t !== T.STREET && t !== T.PLAZA) return false;
+    if (cur.safe[i] || cur.block.has(x + ',' + y)) return false;
+    if (cur.exits[x + ',' + y]) return false;
+    return true;
   };
   World.isCastle = () => !!(cur && cur.def.kind === 'castle');
   World.locationName = () => cur.name;

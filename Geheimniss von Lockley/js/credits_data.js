@@ -1,4 +1,4 @@
-/* Geheimnis von Lockley – Credits-Daten (aus assets/audio/music/CREDITS.txt erzeugt, Stand v0.26.0) */
+/* Geheimnis von Lockley – Credits-Daten (aus assets/audio/music/CREDITS.txt erzeugt, Stand v0.27.0) */
 (function () {
   'use strict';
   const NB = (window.NB = window.NB || {});
@@ -494,6 +494,13 @@
     "title": "Demonic Whisper",
     "author": "Magnesus",
     "id": 438989
+  },
+  {
+    "file": "fs-shock-stab.ogg",
+    "use": "Encounter-Klang '*#encounter' (Beginn jedes Encounters)",
+    "title": "Shock Stab 07",
+    "author": "nomiqbomi",
+    "id": 578377
   }
 ];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
