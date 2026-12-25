@@ -51,7 +51,7 @@ Danach wird `dist/public/` ausgeliefert (siehe `deploy.json`). Der Ordner `dist/
 │   ├── audio/
 │   │   ├── music/          Musikstücke (WAV)
 │   │   └── cries/          Tier- und Monsteraufnahmen für die Schreie, dazu CREDITS.txt
-│   └── fonts/              Schriftarten (Pixelify Sans, Press Start 2P)
+│   └── fonts/              Schriftarten (Spectral, SIL Open Font License; Lizenz in fonts/spectral/OFL.txt)
 ├── server.js               lokaler Webserver für die Entwicklung
 ├── Spiel-starten.bat       Windows: startet den Server und öffnet http://localhost:3000 im Browser
 ├── package.json            npm-Skripte (npm start)

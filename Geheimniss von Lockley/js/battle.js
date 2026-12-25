@@ -399,7 +399,7 @@
     // Schwebetexte
     for (const f of view.floats) {
       const a = Math.max(0, Math.min(1, f.life / 300)); ctx.globalAlpha = a;
-      ctx.font = 'bold ' + f.size + 'px "Press Start 2P", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = 'bold ' + f.size + 'px "Spectral", "DejaVu Sans", "Segoe UI Symbol", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = '#120c1a'; ctx.strokeText(f.text, Math.round(f.x), Math.round(f.y));
       ctx.fillStyle = f.color; ctx.fillText(f.text, Math.round(f.x), Math.round(f.y));
     }

@@ -1291,15 +1291,15 @@
         }
         const l1 = dead ? 'WEGWEISER-BOSS · BESIEGT ✓' : 'WEGWEISER-BOSS', l2 = mb.name + ' · Lv ' + mb.level;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.font = '700 19px "Pixelify Sans", "Trebuchet MS", sans-serif'; const w1 = ctx.measureText(l1).width;
-        ctx.font = '700 24px "Pixelify Sans", "Trebuchet MS", sans-serif'; const w2 = ctx.measureText(l2).width;
+        ctx.font = '700 19px "Spectral", "DejaVu Sans", "Segoe UI Symbol", serif'; const w1 = ctx.measureText(l1).width;
+        ctx.font = '700 24px "Spectral", "DejaVu Sans", "Segoe UI Symbol", serif'; const w2 = ctx.measureText(l2).width;
         const bw = Math.ceil(Math.max(w1, w2)) + 22, bh = 60;
         let by = cy + 24; if (by + bh > ry + rh - 6) by = cy - 24 - bh; if (by < ry + 6) by = ry + 6;
         const bx = Math.max(rx + 6, Math.min(rx + rw - 6 - bw, cx - bw / 2));
         ctx.fillStyle = 'rgba(8,6,20,.88)'; wmRR(ctx, bx, by, bw, bh, 8); ctx.fill();
         ctx.strokeStyle = dead ? 'rgba(95,224,160,.8)' : 'rgba(255,217,94,.85)'; ctx.lineWidth = 2; wmRR(ctx, bx, by, bw, bh, 8); ctx.stroke();
-        ctx.fillStyle = dead ? '#8ff0c8' : '#ffd95e'; ctx.font = '700 19px "Pixelify Sans", "Trebuchet MS", sans-serif'; ctx.fillText(l1, bx + bw / 2, by + 19);
-        ctx.fillStyle = '#fff6e0'; ctx.font = '700 24px "Pixelify Sans", "Trebuchet MS", sans-serif'; ctx.fillText(l2, bx + bw / 2, by + 42);
+        ctx.fillStyle = dead ? '#8ff0c8' : '#ffd95e'; ctx.font = '700 19px "Spectral", "DejaVu Sans", "Segoe UI Symbol", serif'; ctx.fillText(l1, bx + bw / 2, by + 19);
+        ctx.fillStyle = '#fff6e0'; ctx.font = '700 24px "Spectral", "DejaVu Sans", "Segoe UI Symbol", serif'; ctx.fillText(l2, bx + bw / 2, by + 42);
       }
     }
     // Verborgener Schacht in Ravenshollow: auf der Karte erst sichtbar, wenn Ugin besiegt ist
@@ -1349,14 +1349,14 @@
     ctx.strokeStyle = 'rgba(255,217,94,.24)'; ctx.lineWidth = 2; wmRR(ctx, bx + 10, by + 10, bw - 20, bh - 20, 15); ctx.stroke();
     for (const d of [[28, 28], [bw - 28, 28], [28, bh - 28], [bw - 28, bh - 28]]) { ctx.fillStyle = 'rgba(255,217,94,.85)'; wmDiamond(ctx, bx + d[0], by + d[1], 6.5); }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#8ff0dc'; ctx.font = '400 22px "Press Start 2P", monospace'; ctx.fillText('W E L T K A R T E', bx + bw / 2, by + 60);
-    ctx.fillStyle = '#ffd95e'; ctx.font = '700 80px "Pixelify Sans", "Trebuchet MS", sans-serif'; ctx.fillText('Lockley', bx + bw / 2, by + 136);
+    ctx.fillStyle = '#8ff0dc'; ctx.font = '600 22px "Spectral", "DejaVu Sans", "Segoe UI Symbol", serif'; ctx.fillText('W E L T K A R T E', bx + bw / 2, by + 60);
+    ctx.fillStyle = '#ffd95e'; ctx.font = '700 80px "Spectral", "DejaVu Sans", "Segoe UI Symbol", serif'; ctx.fillText('Lockley', bx + bw / 2, by + 136);
     const lg = ctx.createLinearGradient(bx + 60, 0, bx + bw - 60, 0); lg.addColorStop(0, 'rgba(255,217,94,0)'); lg.addColorStop(.5, 'rgba(255,217,94,.85)'); lg.addColorStop(1, 'rgba(255,217,94,0)');
     ctx.strokeStyle = lg; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx + 56, by + 190); ctx.lineTo(bx + bw - 56, by + 190); ctx.stroke();
-    ctx.fillStyle = '#e6e0f8'; ctx.font = '600 28px "Pixelify Sans", "Trebuchet MS", sans-serif'; ctx.fillText('8 Städte · 8 Routen · Schloss Duskcrown', bx + bw / 2, by + 222);
+    ctx.fillStyle = '#e6e0f8'; ctx.font = '600 28px "Spectral", "DejaVu Sans", "Segoe UI Symbol", serif'; ctx.fillText('8 Städte · 8 Routen · Schloss Duskcrown', bx + bw / 2, by + 222);
     const bios = [['wiesen', 'Wiesen'], ['wald', 'Wald'], ['moor', 'Moor'], ['schnee', 'Schnee'], ['kueste', 'Küste'], ['heide', 'Heide'], ['asche', 'Asche'], ['pilz', 'Pilz']];
     const startX = bx + 46, gap = (bw - 92) / 4;
-    ctx.font = '600 21px "Pixelify Sans", "Trebuchet MS", sans-serif';
+    ctx.font = '600 21px "Spectral", "DejaVu Sans", "Segoe UI Symbol", serif';
     bios.forEach((b, i) => {
       const row = i >> 2, col = i & 3, ly = by + 268 + row * 42, ix = startX + gap * col + 9;
       ctx.fillStyle = WM_BIOME_DOT[b[0]]; wmCircle(ctx, ix, ly, 9); ctx.strokeStyle = 'rgba(10,8,24,.85)'; ctx.lineWidth = 2; ctx.stroke();
@@ -1379,8 +1379,8 @@
     }
     ctx.fillStyle = 'rgba(255,217,94,.9)'; wmCircle(ctx, cx, cy, 7); ctx.fillStyle = '#1a153a'; wmCircle(ctx, cx, cy, 3);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#ffd95e'; ctx.font = '400 24px "Press Start 2P", monospace'; ctx.fillText('N', cx, cy - R - 40);
-    ctx.fillStyle = '#8ff0dc'; ctx.font = '600 28px "Pixelify Sans", "Trebuchet MS", sans-serif';
+    ctx.fillStyle = '#ffd95e'; ctx.font = '700 24px "Spectral", "DejaVu Sans", "Segoe UI Symbol", serif'; ctx.fillText('N', cx, cy - R - 40);
+    ctx.fillStyle = '#8ff0dc'; ctx.font = '600 28px "Spectral", "DejaVu Sans", "Segoe UI Symbol", serif';
     ctx.fillText('O', cx + R + 38, cy + 1); ctx.fillText('W', cx - R - 38, cy + 1); ctx.fillText('S', cx, cy + R + 40);
     ctx.restore();
   }

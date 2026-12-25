@@ -11,7 +11,7 @@
  *  - Seitenaufrufe gehen erst ins Netz (frische Version); offline kommt die gespeicherte Startseite.
  *  - Alle Pfade sind relativ, damit der Service Worker auch unter einem Unterpfad (GitHub Pages) läuft.
  */
-const VERSION = '0.17.0';
+const VERSION = '0.18.0';
 const CACHE_NAME = 'lockley-v' + VERSION;
 const PRECACHE = [
   "./",
@@ -135,8 +135,15 @@ const PRECACHE = [
   "assets/audio/music/schloss.mp3",
   "assets/audio/music/thornbury.mp3",
   "assets/audio/music/toadwick.mp3",
-  "assets/fonts/pixelify.woff2",
-  "assets/fonts/pressstart.woff2",
+  "assets/fonts/spectral/OFL.txt",
+  "assets/fonts/spectral/spectral-400-latin-ext.woff2",
+  "assets/fonts/spectral/spectral-400-latin.woff2",
+  "assets/fonts/spectral/spectral-500-latin-ext.woff2",
+  "assets/fonts/spectral/spectral-500-latin.woff2",
+  "assets/fonts/spectral/spectral-600-latin-ext.woff2",
+  "assets/fonts/spectral/spectral-600-latin.woff2",
+  "assets/fonts/spectral/spectral-700-latin-ext.woff2",
+  "assets/fonts/spectral/spectral-700-latin.woff2",
   "assets/images/characters/female/idle-east.png",
   "assets/images/characters/female/idle-north.png",
   "assets/images/characters/female/idle-south.png",
