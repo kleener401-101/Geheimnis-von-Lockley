@@ -1,6 +1,6 @@
 # Release-Anleitung: neue Version bauen und hochladen
 
-Diese Anleitung beschreibt, wie eine neue Version von „Geheimnis von Lockley“ entsteht und wie die fertigen Dateien (Windows-EXE und Android-APK) automatisch an ein GitHub Release gehängt werden. Aktuell: **Beta 0.15.1**, Tag `v0.15.1`, Release als Vorabversion (pre-release). Die Web-App (PWA) liegt unter <https://kleener401-101.github.io/Geheimnis-von-Lockley/>.
+Diese Anleitung beschreibt, wie eine neue Version von „Geheimnis von Lockley“ entsteht und wie die fertigen Dateien (Windows-EXE und Android-APK) automatisch an ein GitHub Release gehängt werden. Aktuell: **Beta 0.15.2**, Tag `v0.15.2`, Release als Vorabversion (pre-release). Die Web-App (PWA) liegt unter <https://kleener401-101.github.io/Geheimnis-von-Lockley/>.
 
 ## Kurzer Ablauf: Buffy (Freebuff) macht das Release
 

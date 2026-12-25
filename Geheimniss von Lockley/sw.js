@@ -11,7 +11,7 @@
  *  - Seitenaufrufe gehen erst ins Netz (frische Version); offline kommt die gespeicherte Startseite.
  *  - Alle Pfade sind relativ, damit der Service Worker auch unter einem Unterpfad (GitHub Pages) läuft.
  */
-const VERSION = '0.15.1';
+const VERSION = '0.15.2';
 const CACHE_NAME = 'lockley-v' + VERSION;
 const PRECACHE = [
   "./",
@@ -2202,6 +2202,12 @@ self.addEventListener('activate', (event) => {
     await self.clients.claim();
     await fillCache(15000, 40);
   })());
+});
+
+// Die Seite bittet alle paar Sekunden darum, weitere Dateien nachzuladen (solange sie online geöffnet ist).
+self.addEventListener('message', (event) => {
+  if (!event.data || event.data.type !== 'fill-cache') return;
+  event.waitUntil(fillCache(3800, 40));
 });
 
 self.addEventListener('fetch', (event) => {

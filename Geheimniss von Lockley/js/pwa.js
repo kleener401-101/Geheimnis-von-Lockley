@@ -13,7 +13,17 @@
   if (proto === 'http:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
 
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function (err) {
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      // Solange die App online geöffnet ist, den Service Worker bitten, die übrigen Spieldateien
+      // (Musik, Rufe, Bilder) nach und nach in den Cache zu laden. So läuft das Spiel später offline.
+      var nudge = function () {
+        if (navigator.onLine === false) return;
+        var sw = navigator.serviceWorker.controller || reg.active || reg.waiting || reg.installing;
+        if (sw) { try { sw.postMessage({ type: 'fill-cache' }); } catch (e) { /* egal */ } }
+      };
+      window.setInterval(nudge, 4000);
+      window.setTimeout(nudge, 1500);
+    }).catch(function (err) {
       if (window.console && console.warn) console.warn('Service Worker nicht registriert:', err);
     });
   });

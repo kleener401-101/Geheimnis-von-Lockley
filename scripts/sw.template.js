@@ -114,6 +114,12 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+// Die Seite bittet alle paar Sekunden darum, weitere Dateien nachzuladen (solange sie online geöffnet ist).
+self.addEventListener('message', (event) => {
+  if (!event.data || event.data.type !== 'fill-cache') return;
+  event.waitUntil(fillCache(3800, 40));
+});
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
