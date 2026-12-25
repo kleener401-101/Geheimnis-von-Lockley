@@ -34,6 +34,23 @@ async function removeOldCaches() {
   await Promise.all(keys.map((k) => caches.delete(k)));
 }
 
+// Holt eine Anfrage aus dem Netz. Bei Drosselung (429) oder vorübergehendem Serverfehler (5xx) wird kurz gewartet und erneut versucht.
+async function fetchWithRetry(req, tries) {
+  tries = tries || 3;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const res = await fetch(req);
+      if (res && res.ok) return res;
+      if (res && (res.status === 429 || res.status >= 500) && i < tries - 1) { await sleep(700 * (i + 1)); continue; }
+      return res;
+    } catch (e) {
+      if (i >= tries - 1) throw e;
+      await sleep(700 * (i + 1));
+    }
+  }
+  return Response.error();
+}
+
 // Lädt eine Adresse einzeln in den Cache. Bei Drosselung (429) oder Serverfehler wird gewartet und erneut versucht.
 async function cacheUrl(cache, url, tries) {
   tries = tries || 3;
@@ -135,7 +152,7 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        return await fetch(req);
+        return await fetchWithRetry(req, 2);
       } catch (err) {
         const cache = await caches.open(CACHE_NAME);
         return (await cache.match('index.html')) || (await cache.match('./')) || Response.error();
@@ -160,7 +177,7 @@ self.addEventListener('fetch', (event) => {
       return cached;
     }
     try {
-      const res = await fetch(req);
+      const res = await fetchWithRetry(req, 3);
       if (res && res.ok) { try { await cache.put(req, res.clone()); } catch (e) { /* Cache voll oder gesperrt */ } }
       return res;
     } catch (err) {
