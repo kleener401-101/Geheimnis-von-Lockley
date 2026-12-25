@@ -2,7 +2,7 @@
 
 Düsteres Pixel-Monster-Rollenspiel in der viktorianischen Grafschaft Lockley (8 Städte, 8 Routen, Schloss Duskcrown, Kämpfe, Musik, Spielstände).
 
-Aktuelle Version: **v0.15.2 Beta** (Vorabversion / pre-release).
+Aktuelle Version: **v0.16.0 Beta** (Vorabversion / pre-release).
 
 **Web-App (PWA) für iPhone und Android:** <https://kleener401-101.github.io/Geheimnis-von-Lockley/> – wird bei jedem Push auf `main` automatisch über GitHub Pages gebaut und aktualisiert.
 
@@ -38,7 +38,7 @@ Das Spiel liegt im Ordner `Geheimniss von Lockley/`. Die Verpackung für Windows
 | Windows-App (portable .exe) | baut der Release-Workflow → Datei am GitHub Release `v0.8.0` (lokal: `npm run dist:win` → `release/windows/Geheimnis-von-Lockley-0.8.0-win-portable.exe`, nicht im Git) |
 | Android-App (APK) | baut GitHub Actions bei jedem neuen Release oder Tag → Datei am GitHub Release `v0.8.0` (als Vorabversion markiert) |
 | iPhone / Web-App (PWA) | <https://kleener401-101.github.io/Geheimnis-von-Lockley/> (GitHub Pages, Workflow `.github/workflows/pages.yml`), siehe unten |
-| Version | steht in `package.json` (`version` und `versionLabel`) und wird im Titelbildschirm und im Spielmenü angezeigt, z. B. `Version v0.15.2 Beta` |
+| Version | steht in `package.json` (`version` und `versionLabel`) und wird im Titelbildschirm und im Spielmenü angezeigt, z. B. `Version v0.16.0 Beta` |
 | Anleitung für neue Versionen | [RELEASE_ANLEITUNG.md](RELEASE_ANLEITUNG.md) |
 
 Die Quellordner `Musik/`, `Charaktere/`, `Monster designs/`, `Designs/` werden nicht ins Spiel gepackt und bleiben unverändert.

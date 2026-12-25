@@ -158,7 +158,8 @@
   // Kampfmusik → alle Kämpfe, Routen Musik → Routen und Schloss Duskcrown, anfangsstadt Musik → Städte.
   // Geladen und nahtlos in Schleife gespielt über die Web Audio API (AudioBufferSourceNode mit loop = true).
   const MUSIC_TRACKS = {
-    menu: 'assets/audio/music/hauptmenue.wav',
+    // 0.16.0: Titelmusik als MP3 (rund 1 MB statt 7,7 MB WAV), damit sie auf dem Handy viel schneller startet.
+    menu: 'assets/audio/music/hauptmenue.mp3',
     town: 'assets/audio/music/anfangsstadt.wav',
     route: 'assets/audio/music/routen.wav',
     battle: 'assets/audio/music/kampf.wav',
@@ -240,6 +241,8 @@
     try {
       audioCtx = new AC();
       musicGain = audioCtx.createGain(); musicGain.gain.value = musicGainValue(); musicGain.connect(audioCtx.destination);
+      // Sobald der Browser den Ton erlaubt (erste Eingabe), startet die vorbereitete Musik sofort.
+      audioCtx.onstatechange = () => { if (audioCtx && audioCtx.state === 'running') tryStartMusic(); };
     } catch (e) { audioCtx = null; }
     return audioCtx;
   }
@@ -268,7 +271,10 @@
   function tryStartMusic() {
     const track = musicWant, buf = track && musicBuffers[track], ctx = ensureAudioCtx();
     if (!track || !buf || !ctx || musicTrack === track) return;
-    if (ctx.state !== 'running') { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); if (ctx.state !== 'running') return; }
+    // Browser erlauben Ton erst nach einer Eingabe: Die Spur wird schon in den (noch gesperrten) Kontext gelegt.
+    // Beim ersten Klick/Touch setzt der Browser den Kontext fort und die Musik beginnt sofort, ohne weitere Wartezeit.
+    // Autoplay-Regeln und Stumm-Schalter bleiben unberührt (ein gesperrter Kontext ist nicht hörbar).
+    if (ctx.state !== 'running') { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); }
     if (musicTrack) stopMusicTrack();
     const src = ctx.createBufferSource();
     src.buffer = buf; src.loop = true; src.connect(musicGain);
@@ -339,13 +345,18 @@
     } catch (e) { /* ohne Jingle weiter */ }
   }
   // Browser starten Ton erst nach einer Eingabe: beim ersten Klick oder Tastendruck die Musik starten.
+  let criesPreloaded = false;
   function unlockMusic() {
     const ctx = ensureAudioCtx(); if (!ctx) return;
     if (ctx.state !== 'running') { const p = ctx.resume(); if (p && p.then) p.then(() => tryStartMusic()).catch(() => {}); }
     else tryStartMusic();
-    if (NB.Cries && NB.Cries.preload) { try { NB.Cries.preload(); } catch (e) { /* Schreie laden im Hintergrund */ } }
+    // Monsterschreie nur einmal im Hintergrund vorladen, damit die erste Eingabe nicht ausgebremst wird.
+    if (!criesPreloaded) { criesPreloaded = true; if (NB.Cries && NB.Cries.preload) { try { NB.Cries.preload(); } catch (e) { /* Schreie laden im Hintergrund */ } } }
   }
-  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, unlockMusic, { passive: true }));
+  ['pointerdown', 'keydown', 'touchstart', 'click'].forEach((ev) => window.addEventListener(ev, unlockMusic, { passive: true }));
+  // Titelmusik schon beim Laden des Skripts anfordern und dekodieren (noch vor dem riesigen Bilderstapel),
+  // damit sie beim ersten Tippen fertig bereitliegt.
+  try { ensureAudioCtx(); loadMusicBuffer('menu'); } catch (e) { /* ohne Vorladen weiter */ }
 
   /* ---------- Toast ---------- */
   function toast(text, ms) {

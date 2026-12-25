@@ -388,6 +388,9 @@ button:disabled { cursor: not-allowed; }
 .b-btn:disabled { opacity: .45; filter: saturate(.5); }
 .b-btn-main { font: 700 clamp(11px, 1.4cqw, 20px) / 1.15 'Pixelify Sans', sans-serif; color: var(--bone); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .b-btn-sub { font: 500 clamp(9px, .9cqw, 12.5px) / 1.15 'Pixelify Sans', sans-serif; color: var(--dim); text-shadow: none; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Schadensangabe am Kampfbefehl ("ca. 14 Schaden"): immer zuerst und golden, Details dahinter */
+.b-btn-dmg { font-weight: 700; color: #ffe08a; }
+.b-btn-sub.has-dmg { color: var(--dim); font-size: clamp(9px, .82cqw, 11px); }
 .b-btn.b-primary { border-color: #b5454f; border-left-color: var(--crimson-hi); background: linear-gradient(180deg, #7a1522 0%, #4e0d17 55%, #2c060c 100%); }
 .b-btn.b-primary:hover:not(:disabled) { background: linear-gradient(180deg, #99202e 0%, #65121d 55%, #390810 100%); border-color: #ff9a9a; }
 .b-btn.b-back { grid-column: 1 / -1; align-items: center; text-align: center; background: linear-gradient(180deg, #1a1626 0%, #100d19 55%, #090712 100%); border-color: #3a304e; border-left: 3px solid #4a3d66; min-height: clamp(22px, 2.5cqw, 34px); }
@@ -894,6 +897,7 @@ body.is-fullscreen #world-screen { padding-top: 0; }
   .b-btn { padding: 2px 6px; min-height: 29px; }
   .b-btn-main { font-size: 12px; }
   .b-btn-sub { display: none; }
+  .b-btn-sub.has-dmg { display: block; font-size: 9.5px; line-height: 1.12; }
   .b-btn.b-back { min-height: 20px; }
   #toast { top: max(8px, var(--safe-t)); padding: .5em 1.2em; }
 }
@@ -905,6 +909,9 @@ body.is-fullscreen #world-screen { padding-top: 0; }
   .b-btn { padding: 0 5px; min-height: 0; }
   .b-btn.b-back { min-height: 15px; }
   .b-submenu .b-btn-sub { display: none; }
+  /* Auf kleinen Querformat-Bildschirmen bleibt die Schadensangabe sichtbar, die Zusatzangaben entfallen */
+  .b-submenu .b-btn-sub.has-dmg, .b-btn-sub.has-dmg { display: block; font-size: clamp(8px, 1.45cqw, 11px); line-height: 1.1; white-space: nowrap; }
+  .b-btn-sub.has-dmg .b-btn-det { display: none; }
   #b-console:has(.b-btn.b-back) { grid-template-columns: 54% 46%; }
 }
 @media (orientation: landscape) and (max-width: 520px) {
@@ -969,10 +976,14 @@ body.is-fullscreen #world-screen { padding-top: 0; }
   #b-cmd { gap: clamp(5px, 1.4vw, 10px); }
   .b-btn { min-height: clamp(50px, 12vw, 70px); min-width: 0; padding: clamp(5px, 1.2vw, 10px) clamp(6px, 1.6vw, 12px); border-radius: 3px; border-left-width: 4px; box-shadow: 0 3px 0 #030206; }
   .b-btn-main { font-size: clamp(16px, 4.1vw, 22px); }
-  .b-btn-sub { display: block; font-size: clamp(10px, 2.7vw, 14px); line-height: 1.2; white-space: normal; }
+  /* Hauptbefehle im Hochformat einspaltig: so werden "Normaler Angriff" und "Spezialangriffe" nicht abgeschnitten */
+  #b-cmd:not(.b-submenu) { grid-template-columns: 1fr; }
+  #b-cmd:not(.b-submenu) .b-btn { min-height: clamp(36px, 9vw, 56px); }
+  .b-btn-sub, .b-btn-sub.has-dmg { display: block; font-size: clamp(10px, 2.7vw, 14px); line-height: 1.2; white-space: normal; }
+  .b-btn-sub.has-dmg .b-btn-det { display: inline; }
   #b-cmd.b-submenu .b-btn:not(.b-back) { padding-left: clamp(3px, .8vw, 8px); padding-right: clamp(3px, .8vw, 8px); }
   #b-cmd.b-submenu .b-btn:not(.b-back) .b-btn-main { font-size: clamp(9px, 2.8vw, 18px); }
-  #b-cmd.b-submenu .b-btn-sub { display: block; font-size: clamp(9.5px, 2.3vw, 13px); }
+  #b-cmd.b-submenu .b-btn-sub, #b-cmd.b-submenu .b-btn-sub.has-dmg { display: block; font-size: clamp(9.5px, 2.3vw, 13px); }
   .b-btn.b-back { min-height: clamp(38px, 9.6vw, 52px); }
   .b-btn.b-back .b-btn-main { font-size: clamp(13px, 3.3vw, 17px); }
   .b-hud { width: 46%; padding: clamp(4px, 1.1vw, 7px) clamp(7px, 1.8vw, 13px) clamp(5px, 1.3vw, 8px); border-width: 1px; border-top-width: 2px; border-radius: 3px; }

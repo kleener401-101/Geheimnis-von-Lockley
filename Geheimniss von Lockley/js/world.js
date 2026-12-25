@@ -1013,15 +1013,11 @@
           const mb = n.def, dead = !!flags[mb.flag];
           if (sx > -80 && sy > -80 && sx < VIEW_W + 80 && sy < VIEW_H + 40) {
             if (dead) {
-              // Besiegt-Markierung: kleines Denkmal mit grünem Haken
+              // Besiegt-Markierung: kleines Denkmal mit grünem Haken (ohne Schild oder Text darüber)
               drawShadow(ctx, sx + 8, sy + 19, 7, 2);
               ctx.fillStyle = 'rgba(10,8,20,0.88)'; ctx.fillRect(sx + 2, sy + 3, 12, 16);
               ctx.fillStyle = '#5d6b78'; ctx.fillRect(sx + 3, sy + 4, 10, 14);
               ctx.fillStyle = '#8ff0c8'; ctx.fillRect(sx + 5, sy + 10, 2, 4); ctx.fillRect(sx + 7, sy + 12, 2, 2); ctx.fillRect(sx + 9, sy + 7, 2, 7);
-              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              ctx.fillStyle = 'rgba(8,6,18,0.88)'; ctx.fillRect(sx + 8 - 22, sy - 13, 44, 11);
-              ctx.strokeStyle = 'rgba(143,240,200,0.6)'; ctx.lineWidth = 1; ctx.strokeRect(sx + 8 - 21.5, sy - 12.5, 43, 10);
-              ctx.fillStyle = '#8ff0c8'; ctx.font = '700 7px "Pixelify Sans", "Trebuchet MS", sans-serif'; ctx.fillText('✓ Besiegt', sx + 8, sy - 7);
             } else {
               const pulse = 0.5 + 0.5 * Math.sin(t / 260);
               ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.34 + 0.26 * pulse; ctx.drawImage(V.lightWarm, Math.round(sx + 8 - 36), Math.round(sy - 38), 72, 72); ctx.restore();
@@ -1031,19 +1027,7 @@
               drawShadow(ctx, sx + 8, sy + 19, 13, 3.5);
               const f = Math.floor(t / 140) % 9;
               NB.Art.drawSpecies(ctx, mb.species, f, sx + 8 - 25, sy + 19 - 48, 50);
-              // Namensschild: WEGWEISER-BOSS · Name · Lv
-              const l1 = 'WEGWEISER-BOSS', l2 = mb.name + ' · Lv ' + mb.level;
-              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              ctx.font = '700 7px "Pixelify Sans", "Trebuchet MS", sans-serif'; const w1 = ctx.measureText(l1).width;
-              ctx.font = '700 9px "Pixelify Sans", "Trebuchet MS", sans-serif'; const w2 = ctx.measureText(l2).width;
-              const pw = Math.ceil(Math.max(w1, w2)) + 12, ph = 25, px = Math.round(sx + 8 - pw / 2), py = Math.round(sy - 48);
-              ctx.fillStyle = 'rgba(8,6,20,0.9)'; ctx.fillRect(px, py, pw, ph);
-              ctx.strokeStyle = '#ffd95e'; ctx.lineWidth = 1; ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
-              ctx.fillStyle = '#ffd95e'; ctx.font = '700 7px "Pixelify Sans", "Trebuchet MS", sans-serif'; ctx.fillText(l1, sx + 8, py + 8);
-              ctx.fillStyle = '#fff6e0'; ctx.font = '700 9px "Pixelify Sans", "Trebuchet MS", sans-serif'; ctx.fillText(l2, sx + 8, py + 18);
-              // Ausrufezeichen-Marke über dem Schild
-              const by = Math.round(py - 11 + Math.sin(t / 300) * 2);
-              ctx.fillStyle = 'rgba(8,6,20,0.92)'; ctx.fillRect(sx + 3, by, 10, 10); ctx.fillStyle = '#ff5d5d'; ctx.fillRect(sx + 6, by + 2, 4, 4); ctx.fillRect(sx + 7, by + 6, 2, 2);
+              // 0.16.0: kein Schild, Banner oder Ausrufezeichen mehr über dem Kopf – der Miniboss steht nur als Monster da.
             }
           }
         } else if (sx > -24 && sy > -24 && sx < VIEW_W + 8 && sy < VIEW_H + 8) {

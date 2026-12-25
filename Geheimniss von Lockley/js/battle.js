@@ -436,9 +436,11 @@
       const wrap = $('b-cmd'); wrap.innerHTML = ''; wrap.scrollTop = 0;
       // Optionen fuellen den Menue-Platz: normale Buttons teilen sich die Hoehe, der Zurueck-Knopf bleibt eine schmale Zeile
       const hasBack = list.some((b) => b.back);
-      const rowCount = Math.max(1, Math.ceil((list.length - (hasBack ? 1 : 0)) / 2));
-      wrap.style.gridTemplateRows = 'repeat(' + rowCount + ', minmax(min-content, 1fr))' + (hasBack ? ' auto' : '');
       wrap.classList.toggle('b-submenu', hasBack);
+      // Spaltenzahl aus dem Layout lesen: im Hochformat sind die Hauptbefehle einspaltig (volle Breite für die Namen).
+      const cols = Math.max(1, getComputedStyle(wrap).gridTemplateColumns.split(' ').filter(Boolean).length);
+      const rowCount = Math.max(1, Math.ceil((list.length - (hasBack ? 1 : 0)) / cols));
+      wrap.style.gridTemplateRows = 'repeat(' + rowCount + ', minmax(min-content, 1fr))' + (hasBack ? ' auto' : '');
       list.forEach((b) => {
         const el = document.createElement('button');
         el.type = 'button'; el.className = 'b-btn' + (b.cls ? ' ' + b.cls : '') + (b.back ? ' b-back' : '');
@@ -446,7 +448,13 @@
         if (b.style) el.style.setProperty('--type-color', b.style);
         if (b.img) { const ico = document.createElement('img'); ico.className = 'b-btn-ico'; ico.src = b.img; ico.alt = ''; ico.draggable = false; el.appendChild(ico); }
         const main = document.createElement('span'); main.className = 'b-btn-main'; main.textContent = b.label; el.appendChild(main);
-        if (b.sub) { const sub = document.createElement('span'); sub.className = 'b-btn-sub'; sub.textContent = b.sub; el.appendChild(sub); }
+        if (b.dmg) {
+          // Schadensangabe zuerst (golden), danach die übrigen Angaben in derselben Zeile
+          const sub = document.createElement('span'); sub.className = 'b-btn-sub has-dmg';
+          const dm = document.createElement('span'); dm.className = 'b-btn-dmg'; dm.textContent = b.dmg; sub.appendChild(dm);
+          if (b.det) { const det = document.createElement('span'); det.className = 'b-btn-det'; det.textContent = ' · ' + b.det; sub.appendChild(det); }
+          el.appendChild(sub);
+        } else if (b.sub) { const sub = document.createElement('span'); sub.className = 'b-btn-sub'; sub.textContent = b.sub; el.appendChild(sub); }
         el.addEventListener('click', () => { if (el.disabled) return; resolve(b.back ? BACK : b.value); });
         wrap.appendChild(el);
       });
@@ -463,7 +471,9 @@
     setMsg('Welchen Spezialangriff soll ' + sp.name + ' einsetzen?');
     const list = moves.slice(0, 4).map((id) => {
       const mv = D.MOVES[id], cost = moveCost(mv);
-      return { label: mv.name, sub: D.TYPES[mv.type].name + ' · ' + abilityLabel(mv) + ' · ' + cost + ' Mana', value: { type: 'move', move: id }, style: D.TYPES[mv.type].color, disabled: cost > (ally.mana || 0) };
+      const est = estimateDamage(ally, battle.foe, mv, 'ally', 'foe');
+      const dmg = (mv.cat === 'status' || !(mv.power > 0)) ? 'kein Schaden' : 'ca. ' + est + ' Schaden';
+      return { label: mv.name, dmg: dmg, det: D.TYPES[mv.type].name + ' · ' + abilityLabel(mv) + ' · ' + cost + ' Mana', value: { type: 'move', move: id }, style: D.TYPES[mv.type].color, disabled: cost > (ally.mana || 0) };
     });
     list.push({ label: '◀ Zurück', back: true });
     return renderButtons(list);
@@ -506,8 +516,10 @@
     while (true) {
       const ally = activeAlly(), sp = speciesOf(ally.species);
       setMsg('Was soll ' + sp.name + ' tun?');
+      const normal = D.MOVES.normaler_angriff;
+      const normalEst = estimateDamage(ally, battle.foe, normal, 'ally', 'foe');
       const r = await renderButtons([
-        { label: D.MOVES.normaler_angriff.name, sub: 'Physisch · kein Mana', value: { type: 'move', move: 'normaler_angriff' }, cls: 'b-primary', style: D.TYPES.normal.color },
+        { label: normal.name, dmg: normalEst > 0 ? 'ca. ' + normalEst + ' Schaden' : 'kein Schaden', det: 'Physisch', value: { type: 'move', move: 'normaler_angriff' }, cls: 'b-primary', style: D.TYPES.normal.color },
         { label: 'Spezialangriffe', sub: 'Mana-Attacken', value: 'special' },
         { label: 'Beutel', sub: 'Items', value: 'bag' },
         { label: 'Flucht', sub: battle.canRun ? 'Entkommen' : 'nicht möglich', value: 'run' }
@@ -521,19 +533,33 @@
     }
   }
 
-  function calcDamage(attacker, defender, mv, side, defSide) {
+  // Gemeinsamer Schadensteil: Angriff/Verteidigung mit Zustands- und Stufenboni, Typenstärke (STAB) und Typentabelle.
+  function baseDamage(attacker, defender, mv, side, defSide) {
     const physical = mv.cat !== 'spec';
     const A = effStat(attacker, physical ? 'atk' : 'spa', side);
     const Df = Math.max(1, effStat(defender, physical ? 'def' : 'mdef', defSide));
-    const crit = Math.random() < 0.0625;
     let dmg = Math.floor(((2 * attacker.level / 5 + 2) * mv.power * A / Df) / 25) + 3;
     if (mv.type === speciesOf(attacker.species).type) dmg = Math.floor(dmg * 1.2);
     const eff = typeEff(mv.type, speciesOf(defender.species).type);
     dmg = Math.floor(dmg * eff);
+    return { dmg, eff };
+  }
+  function calcDamage(attacker, defender, mv, side, defSide) {
+    const b = baseDamage(attacker, defender, mv, side, defSide);
+    const crit = Math.random() < 0.0625;
+    let dmg = b.dmg;
     if (crit) dmg = Math.floor(dmg * 1.5);
     dmg = Math.floor(dmg * (0.85 + Math.random() * 0.15));
-    return { dmg: Math.max(1, dmg), eff, crit };
+    return { dmg: Math.max(1, dmg), eff: b.eff, crit };
   }
+  // Erwarteter Schaden für die Anzeige am Kampfbefehl ("ca. X Schaden"): gleiche Formel wie calcDamage,
+  // aber ohne Volltreffer und mit dem mittleren Zufallsfaktor 0,925 (echte Treffer liegen bei 85 % bis 100 % davon).
+  function estimateDamage(attacker, defender, mv, side, defSide) {
+    if (!attacker || !defender || !mv || mv.cat === 'status' || !(mv.power > 0)) return 0;
+    const r = baseDamage(attacker, defender, mv, side, defSide);
+    return Math.max(1, Math.round(r.dmg * 0.925));
+  }
+  Battle.calcDamage = calcDamage; Battle.estimateDamage = estimateDamage;
 
   async function applyStatus(side, mon, id, turns) {
     const name = side === 'ally' ? speciesOf(mon.species).name : foeLabel(mon);

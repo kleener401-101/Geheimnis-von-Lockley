@@ -207,3 +207,5 @@ mit ihrer aktuellen Verwendung aufgefuehrt.
   Titel: Creature Monster Alien Vocal FX-8.wav (Freesound ID: 803037)
   Urheber: CVLTIV8R | Dauer: 8,02 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
   Quelle: https://freesound.org/people/CVLTIV8R/sounds/803037/
+
+0.16.0: hauptmenue.mp3 ist aus hauptmenue.wav erzeugt (MP3 192 kbit/s) und wird fuer die Web-App genutzt, damit die Titelmusik schneller startet. Die WAV-Datei bleibt unveraendert.
