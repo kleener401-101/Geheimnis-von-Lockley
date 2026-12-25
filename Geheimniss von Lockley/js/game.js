@@ -371,7 +371,7 @@
 
   /* ---------- Bildschirme ---------- */
   function showScreen(name) {
-    ['title', 'intro', 'character', 'starter', 'world', 'battle', 'ending'].forEach((id) => { const el = $(id + '-screen'); if (el) el.classList.toggle('on', id === name); });
+    ['title', 'credits', 'intro', 'character', 'starter', 'world', 'battle', 'ending'].forEach((id) => { const el = $(id + '-screen'); if (el) el.classList.toggle('on', id === name); });
     document.body.dataset.screen = name;
   }
 
@@ -477,6 +477,20 @@
     uiMode = 'title'; showScreen('title');
     playMusic('menu');
     const cont = $('btn-continue'); cont.disabled = !hasSave();
+  }
+  // Credits aus dem Startmenü: eigener dunkler Bildschirm mit allen Angaben (Gebäude, Grafik, Schrift, Musik, Sounds)
+  function showCreditsScreen() {
+    stopCharAnim(); stopStarterAnim();
+    closeModal(); closeDialogSilent();
+    uiMode = 'credits'; showScreen('credits');
+    const body = $('credits-body'); if (body) body.innerHTML = NB.creditsHTML ? NB.creditsHTML() : '';
+    const sc = $('credits-scroll'); if (sc) { sc.scrollTop = 0; }
+    const back = $('btn-credits-back'); if (back) back.focus({ preventScroll: true });
+  }
+  function leaveCreditsScreen() {
+    if (uiMode !== 'credits') return;
+    showTitle();
+    const b = $('btn-credits'); if (b) b.focus({ preventScroll: true });
   }
   function startNewGame() {
     state = defaultState(); introIndex = 0; uiMode = 'intro'; showScreen('intro'); renderIntro();
@@ -1144,11 +1158,7 @@
     return '';
   }
   function creditsHTML() {
-    return '<h3 class="sec-title">Credits <span class="sec-note">Bild &amp; Ton</span></h3>' +
-      '<div class="music-help" style="text-align:left;line-height:1.6">' +
-      '<p><b>ELIE WORLDSMITH (elie automata)</b> – gotische Gebäude für Ravenshollow: Wachturm, Bauernhof (Kornhof) und Sägewerk. 100 % gratis, Credit „elie automata“; die 256×256-Bilder wurden per Nearest-Neighbor auf 128×128 bzw. 96×96 verkleinert. Quelle: elie-worldsmith.itch.io</p>' +
-      '<p><b>Welt &amp; Klang:</b> Weitere Bild- und Tonquellen stehen im Projekt in README.md und assets/audio/music/CREDITS.txt.</p>' +
-      '</div>';
+    return '<div class="credits-body">' + (NB.creditsHTML ? NB.creditsHTML() : '') + '</div>';
   }
   function musicHTML() {
     // Werte, Texte und aria-Zustände setzt updateMusicUI(), damit Titel- und Menü-Regler nie auseinanderlaufen.
@@ -1471,6 +1481,10 @@
       }
       return;
     }
+    if (uiMode === 'credits') {
+      if (e.key === 'Escape') { e.preventDefault(); leaveCreditsScreen(); }
+      return;
+    }
     if (uiMode === 'world') {
       if (e.repeat) { if (KEYMAP[e.key] || e.key === ' ' || e.key === 'Enter') e.preventDefault(); return; }
       const dir = KEYMAP[e.key];
@@ -1521,6 +1535,8 @@
       else startNewGame();
     });
     $('btn-continue').addEventListener('click', () => { if (loadGame()) enterWorld(); });
+    $('btn-credits').addEventListener('click', showCreditsScreen);
+    $('btn-credits-back').addEventListener('click', leaveCreditsScreen);
     initFullscreen();
     wireMusicControls('title');
     $('btn-intro-next').addEventListener('click', () => nextIntro());

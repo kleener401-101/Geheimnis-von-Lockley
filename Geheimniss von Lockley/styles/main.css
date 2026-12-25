@@ -168,6 +168,71 @@ button:disabled { cursor: not-allowed; }
 .title-version { font: 600 11.5px 'Spectral', 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', serif; color: #8f82a8; letter-spacing: .08em; text-shadow: 0 1px 0 #050308; }
 .menu-version { margin-right: auto; font: 600 12px 'Spectral', 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', serif; color: var(--dim, #8f82a8); letter-spacing: .04em; }
 
+/* ---------- Credits: eigener Bildschirm im Startmenü + Credits-Liste (auch im Spiel-Menü) ---------- */
+#credits-screen {
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(168, 31, 46, .28), rgba(0, 0, 0, 0) 58%),
+    radial-gradient(ellipse at 85% 110%, rgba(60, 32, 96, .30), rgba(0, 0, 0, 0) 55%),
+    linear-gradient(180deg, #0a0714 0%, #050308 48%, #0c0816 100%);
+  align-items: stretch; justify-content: center; overflow: hidden;
+}
+#credits-screen::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background: var(--tex) center / 512px repeat; mix-blend-mode: soft-light;
+}
+.credits-wrap {
+  position: relative; z-index: 1; width: 100%; max-width: 900px; height: 100dvh; max-height: 100%; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: max(clamp(10px, 2.4vh, 22px), var(--safe-t)) max(clamp(12px, 4vw, 36px), var(--safe-r)) max(clamp(8px, 2vh, 18px), var(--safe-b)) max(clamp(12px, 4vw, 36px), var(--safe-l));
+}
+.credits-head { flex: none; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--line-hi); }
+.credits-heading { margin: 0; font: 700 clamp(22px, 3.4vw, 34px) / 1.1 'Spectral', 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', serif; color: #e2535a; letter-spacing: .04em; text-shadow: 2px 2px 0 #2a060d, 0 0 18px rgba(190, 40, 50, .35); }
+.credits-ver { margin-left: auto; }
+.credits-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 2px 12px 26px 4px; scrollbar-color: #4a3d66 rgba(8, 6, 14, .5); outline: none;
+}
+.credits-scroll:focus-visible { box-shadow: inset 0 0 0 1px rgba(217, 180, 108, .4); border-radius: 3px; }
+.credits-body {
+  background: var(--tex); border: 1px solid var(--line-hi); border-left: 2px solid var(--crimson); border-radius: 3px;
+  padding: clamp(14px, 3vw, 24px) clamp(14px, 3vw, 26px) clamp(16px, 3vw, 22px); box-shadow: 0 14px 34px rgba(0, 0, 0, .6);
+  font-family: 'Spectral', 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', serif;
+}
+.credits-intro { text-align: center; padding: 4px 0 14px; border-bottom: 1px solid var(--line); }
+.credits-game { margin: 0; font: 700 clamp(18px, 2.6vw, 26px) / 1.2 'Spectral', 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', serif; color: var(--bone); letter-spacing: .04em; text-shadow: 2px 2px 0 #2a060d; }
+.credits-sub { margin: 4px 0 0; font-size: 14px; color: var(--cream); }
+.credits-sub b { color: var(--gold); }
+.credits-sec { margin-top: 18px; }
+.credits-sec h3 {
+  margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  font: 700 clamp(15px, 2vw, 18px) / 1.25 'Spectral', 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', serif;
+  color: var(--gold); letter-spacing: .06em; text-transform: uppercase;
+}
+.credits-count { font: 600 11.5px / 1.4 'Spectral', 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', serif; color: var(--muted); letter-spacing: .04em; text-transform: none; }
+.credits-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.credits-list li { min-width: 0; padding: 7px 10px 8px; background: rgba(8, 6, 16, .55); border: 1px solid var(--line); border-left: 2px solid var(--line-hi); border-radius: 3px; }
+.credits-work { display: block; font: 600 14.5px / 1.35 'Spectral', 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', serif; color: #f3e9d8; overflow-wrap: anywhere; word-break: break-word; hyphens: auto; }
+.credits-work small { font-weight: 500; font-size: .88em; color: #b9a98d; }
+.credits-by { display: block; margin-top: 2px; font: 500 12.5px / 1.45 'Spectral', 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', serif; color: #b7abc9; overflow-wrap: anywhere; word-break: break-word; }
+.credits-by b { color: #e7d8ef; font-weight: 600; }
+.credits-src { color: #8fe6d8; text-decoration: none; border-bottom: 1px dotted rgba(143, 230, 216, .5); }
+.credits-src:hover { color: #d8fff6; border-bottom-color: #d8fff6; }
+.credits-tracks li { padding: 6px 10px 7px; }
+.credits-tracks .credits-work { font-size: 13.5px; }
+.credits-tracks .credits-by { font-size: 12px; }
+.credits-note { margin: 18px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.5; color: var(--dim); overflow-wrap: anywhere; }
+.credits-note code { font-size: 11.5px; color: #cfc4dd; }
+.modal-body .credits-body { border: none; box-shadow: none; padding: 2px 2px 6px; background: transparent; }
+@media (max-width: 640px) {
+  .credits-wrap { gap: 8px; padding-left: max(10px, var(--safe-l)); padding-right: max(10px, var(--safe-r)); }
+  .credits-head { gap: 8px; }
+  .credits-heading { font-size: 22px; }
+  #btn-credits-back { min-height: 38px; padding: .5em .9em; }
+  .credits-scroll { padding: 2px 4px 22px 2px; }
+  .credits-body { padding: 12px 11px 14px; }
+  .credits-work { font-size: 14px; }
+  .credits-by { font-size: 12px; }
+}
 /* ---------- Musik-Regler ---------- */
 .music-bar { display: flex; align-items: center; gap: 7px; padding: 4px 8px; max-width: 100%; background: rgba(8, 6, 14, .72); border: 1px solid var(--line); border-radius: 3px; }
 .music-note { color: var(--gold); font: 700 15px/1 'Spectral', 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', serif; }

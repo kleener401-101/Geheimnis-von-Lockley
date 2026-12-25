@@ -32,6 +32,7 @@
           <span class="frame-c tl" aria-hidden="true"></span><span class="frame-c tr" aria-hidden="true"></span><span class="frame-c bl" aria-hidden="true"></span><span class="frame-c br" aria-hidden="true"></span>
           <button id="btn-new" class="px-btn primary">Neues Abenteuer</button>
           <button id="btn-continue" class="px-btn">Weiter</button>
+          <button id="btn-credits" class="px-btn" type="button">Credits</button>
           <button id="btn-fs-title" class="px-btn ghost fs-btn" type="button" data-fullscreen aria-pressed="false"><span class="fs-ico" aria-hidden="true"><svg class="ico-enter" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="ico-exit" viewBox="0 0 24 24"><path d="M9 9H4V4M15 9h5V4M9 15H4v5M15 15h5v5"/></svg></span><span class="fs-label">Vollbild</span></button>
         </nav>
         <div class="title-foot">
@@ -44,6 +45,20 @@
           </div>
           <div class="title-credit">made by Paul Beinersdorf</div>
           <div class="title-version">Version <span class="js-version">v0.8.0 Beta</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CREDITS ===== -->
+    <section id="credits-screen" class="screen" aria-label="Credits">
+      <div class="credits-wrap">
+        <header class="credits-head">
+          <button id="btn-credits-back" class="px-btn small ghost" type="button" aria-label="Zurück ins Startmenü">◂ Zurück</button>
+          <h2 class="credits-heading">Credits</h2>
+          <span class="credits-ver title-version">Version <span class="js-version">v0.25.0 Beta</span></span>
+        </header>
+        <div id="credits-scroll" class="credits-scroll" tabindex="0">
+          <div id="credits-body" class="credits-body"></div>
         </div>
       </div>
     </section>
@@ -229,6 +244,7 @@
   <script src="js/cities.js"></script>
   <script src="js/castle.js"></script>
   <script src="js/cries.js"></script>
+  <script src="js/credits_data.js"></script>
   <script src="js/world.js"></script>
   <script src="js/battle.js"></script>
   <script src="js/game.js"></script>

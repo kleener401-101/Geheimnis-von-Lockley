@@ -11,7 +11,7 @@
  *  - Seitenaufrufe gehen erst ins Netz (frische Version); offline kommt die gespeicherte Startseite.
  *  - Alle Pfade sind relativ, damit der Service Worker auch unter einem Unterpfad (GitHub Pages) läuft.
  */
-const VERSION = '0.24.0';
+const VERSION = '0.25.0';
 const CACHE_NAME = 'lockley-v' + VERSION;
 const PRECACHE = [
   "./",
@@ -2107,6 +2107,7 @@ const PRECACHE = [
   "js/battle.js",
   "js/castle.js",
   "js/cities.js",
+  "js/credits_data.js",
   "js/cries.js",
   "js/data.js",
   "js/game.js",
