@@ -81,27 +81,29 @@
     zerberus: imgDef('zerberus'),
     uchchaihshravas: imgDef('uchchaihshravas'),
     giftspinne: imgDef('giftspinne'),
-    eule: imgDef('eule'),
+    eule: imgDef('eule', { hover: true }),
     ninetails: imgDef('ninetails'),
     werwolf: imgDef('werwolf'),
     waldbaer: imgDef('waldbaer', { atkFrames: { south: 21, north: 27 } }),
     reaper: imgDef('reaper'),
     skelettdrache: imgDef('skelettdrache'),
     odin: imgDef('odin'),
-    archangel: imgDef('archangel'),
+    // 0.23.0: Schwebe-Arten (aus den Sprites abgeleitet: Flügel-/Schwebehaltung ohne Bodenkontakt).
+    // Sie stehen nicht auf dem Kreis, sondern schweben darüber und bekommen dort einen kleinen, weichen Schatten.
+    archangel: imgDef('archangel', { hover: true }),
     tiamat: dragonLineDef('tiamat', 8, { atkFrames: { south: 13, north: 13 } }),
-    ugin: imgDef('ugin', { atkFrames: { south: 29, north: 41 } }),
+    ugin: imgDef('ugin', { atkFrames: { south: 29, north: 41 }, hover: true }),
     sirfluffy: imgDef('sirfluffy'),
-    ghostofnature: imgDef('ghostofnature'),
+    ghostofnature: imgDef('ghostofnature', { hover: true }),
     jester: imgDef('jester'),
     chimare: imgDef('chimare'),
     troll: imgDef('troll', { atkFrames: { south: 9, north: 13 } }),
     kinglessknight: imgDef('kinglessknight', { idleFrames: 21 }),
     vampir: imgDef('vampir', { atkFrames: { south: 17, north: 17 } }),
     koenigin: imgDef('koenigin'),
-    regenbogen: imgDef('regenbogen'),
+    regenbogen: imgDef('regenbogen', { hover: true }),
     rotdrache: dragonLineDef('rotdrache', 8),
-    sternstaub: imgDef('sternstaub'),
+    sternstaub: imgDef('sternstaub', { hover: true }),
     // 0.8.0: Rote Drachenlinie (Glut-Weg): Glutwelpe → Brandschwinge → Schlackenfürst → Weltenreißer.
     drache: dragonLineDef('drache', 8),
     starter2: dragonLineDef('starter2', 17),
@@ -234,8 +236,46 @@
     if (base) for (const [name, recs] of body) put(name, cropList(recs, base));
     if (evo.length) { const eb = boundsOf(evo.map((x) => x[1])); if (eb) for (const [name, recs] of evo) put(name, cropList(recs, eb)); }
     if (!out.idle && !out.atk && !Object.keys(out.anims).length) return null;
+    // Bezugspunkt der Art für diesen Blick (0..1 im Sprite-Quadrat), aus den Ruhebildern gemessen:
+    // unterste nicht durchsichtige Zeile = Fußlinie; bei Bodenmonstern zusätzlich die Mitte der Fußzone als x.
+    // Schwebe-Arten behalten die Mitte als x, die Fußlinie dient dort als Unterkante über dem Kreis.
+    st.anchor = st.anchor || {};
+    st.anchor[view] = anchorOf(out.idle, !!def.hover);
     st.sq[view] = out; return out;
   }
+  // Misst den Fußpunkt aus den zugeschnittenen Ruhebildern (nur die untersten Zeilen werden gelesen).
+  function anchorOf(frames, hover) {
+    let bottom = -1, left = SPECIES_SIZE, right = -1;
+    const band = Math.round(SPECIES_SIZE * 0.08);
+    if (frames && frames.length) {
+      for (const c of frames) {
+        const d = c.getContext('2d').getImageData(0, 0, SPECIES_SIZE, SPECIES_SIZE).data;
+        for (let y = SPECIES_SIZE - 1; y >= 0; y--) {
+          const row = y * SPECIES_SIZE * 4;
+          let any = false;
+          for (let x = 0; x < SPECIES_SIZE; x++) if (d[row + x * 4 + 3] > 24) {
+            any = true;
+            if (!hover && bottom >= 0 && y >= bottom - band) { if (x < left) left = x; if (x > right) right = x; }
+          }
+          if (any && bottom < 0) bottom = y;
+          if (bottom >= 0 && y < bottom - band) break;
+        }
+      }
+    }
+    if (bottom < 0) return { x: 0.5, y: 0.94 };
+    const y = (bottom + 1) / SPECIES_SIZE;
+    if (hover || right < 0) return { x: 0.5, y };
+    const cx = Math.max(0.34, Math.min(0.66, (left + right + 1) / 2 / SPECIES_SIZE));
+    return { x: cx, y };
+  }
+  // Gehört die Art zu den schwebenden Monstern?
+  Art.isHover = function (id) { return !!(IMG_DEFS[id] && IMG_DEFS[id].hover); };
+  // Fußpunkt (x, y) der Art als Anteil der Sprite-Größe (0..1); back = true für die Rückansicht.
+  Art.spriteAnchor = function (id, back) {
+    const st = IMG[id], v = back ? 'north' : 'south';
+    if (st && st.anchor) return st.anchor[v] || st.anchor.south || { x: 0.5, y: 0.94 };
+    return { x: 0.5, y: 0.94 };
+  };
   // Ersatzzeichnung, falls einmal Bilder fehlen: schlichter Schattenumriss mit zwei Augen (2 Bilder)
   function placeholderFrames(id) {
     if (!frameCache[id]) {

@@ -145,6 +145,23 @@
       ctx.fillRect(Math.round(cx - hw), Math.round(cy + dy), hw * 2, 2);
     }
   }
+  // Weicher, runder Schatten für schwebende Monster: halbtransparent in der Mitte, nach außen ausblendend.
+  function softShadow(ctx, cx, cy, rx, ry) {
+    if (rx <= 0 || ry <= 0) return;
+    ctx.save();
+    ctx.translate(cx, cy); ctx.scale(1, ry / rx);
+    const g = ctx.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx);
+    g.addColorStop(0, 'rgba(8,6,18,0.42)');
+    g.addColorStop(0.55, 'rgba(8,6,18,0.26)');
+    g.addColorStop(1, 'rgba(8,6,18,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // Fußpunkt auf der Plattform: Grundstellung in der Kreismitte, Schwebe-Arten um einen festen Abstand darüber.
+  function standPoint(pl, size, hover) {
+    return { x: pl.x, y: pl.y - 2 - (hover ? Math.round(size * 0.1) : 0) };
+  }
   /* ---------- Kampf-Layout: Querformat und Hochformat mit schraeg gegenueberstehenden Monstern (Gegner oben rechts, Partner unten links) ---------- */
   function isPortraitBattle() {
     return !!(window.matchMedia && window.matchMedia('(orientation: portrait) and (max-width: 820px), (orientation: portrait) and (pointer: coarse)').matches);
@@ -305,15 +322,28 @@
     });
     L.tufts.forEach(([px, py], i) => { ctx.fillStyle = platCol(i < L.tufts.length / 2 ? 0 : 1)[0]; ctx.fillRect(px, py, 3, 2); });
     L.tufts2.forEach(([px, py], i) => { ctx.fillStyle = platCol(i < L.tufts2.length / 2 ? 0 : 1)[2]; ctx.fillRect(px, py, 2, 2); });
-    // weiche Schatten unter den Monstern (Gegnerschatten blendet beim Einlaufen ein, Partnerschatten wächst mit)
+    // weiche Schatten unter den Monstern (Gegnerschatten blendet beim Einlaufen ein, Partnerschatten wächst mit);
+    // schwebende Arten bekommen einen kleinen, runden Schatten auf dem Kreis, der beim Besiegtwerden mit verschwindet.
     const foe = battle && battle.foe, ally = battle && activeAlly();
     if (foe && !view.foeHidden) {
       const sa = view.foeX ? Math.max(0, Math.min(1, 1 - view.foeX / 60)) : 1;
-      if (sa > 0.02) { ctx.globalAlpha = sa; pixelEllipse(ctx, L.foeShadow.x, L.foeShadow.y, L.foeShadow.rx, L.foeShadow.ry, 'rgba(10,8,24,0.22)'); ctx.globalAlpha = 1; }
+      const fk = view.faintFoe > 0 ? Math.max(0, view.faintFoe / view.faintFoeMax) : 1;
+      if (sa > 0.02 && fk > 0.02) {
+        ctx.globalAlpha = sa * fk;
+        if (Art.isHover(foe.species)) softShadow(ctx, L.foePlat.x, L.foePlat.y, Math.round(L.foe.s * 0.2), Math.round(L.foe.s * 0.052));
+        else pixelEllipse(ctx, L.foeShadow.x, L.foeShadow.y, L.foeShadow.rx, L.foeShadow.ry, 'rgba(10,8,24,0.22)');
+        ctx.globalAlpha = 1;
+      }
     }
     if (ally && !view.allyHidden) {
       const as = Math.max(0, Math.min(1, view.allyAlpha == null ? 1 : view.allyAlpha)), sc0 = view.allyScale == null ? 1 : view.allyScale;
-      ctx.globalAlpha = as; pixelEllipse(ctx, L.allyShadow.x, L.allyShadow.y, Math.max(2, Math.round(L.allyShadow.rx * sc0)), Math.max(1, Math.round(L.allyShadow.ry * sc0)), 'rgba(10,8,24,0.22)'); ctx.globalAlpha = 1;
+      const ak = view.faintAlly > 0 ? Math.max(0, view.faintAlly / view.faintAllyMax) : 1;
+      if (as > 0.02 && ak > 0.02) {
+        ctx.globalAlpha = as * ak;
+        if (Art.isHover(ally.species)) softShadow(ctx, L.allyPlat.x, L.allyPlat.y, Math.max(3, Math.round(L.ally.s * 0.2 * sc0)), Math.max(1, Math.round(L.ally.s * 0.052 * sc0)));
+        else pixelEllipse(ctx, L.allyShadow.x, L.allyShadow.y, Math.max(2, Math.round(L.allyShadow.rx * sc0)), Math.max(1, Math.round(L.allyShadow.ry * sc0)), 'rgba(10,8,24,0.22)');
+        ctx.globalAlpha = 1;
+      }
     }
     // Gegner
     if (foe && !view.foeHidden) {
@@ -335,7 +365,10 @@
       const blink = !hitInfo && view.hitFoe > 0 && Math.floor(t / 55) % 2 === 0;
       const sh = (!hitInfo && view.hitFoe > 0 ? Math.round(Math.sin(Math.max(0, view.hitFoeMax - view.hitFoe) / 18) * 3) : 0) + (cryOn && !faintInfo ? Math.round(Math.sin(t / 13) * 2.5) : 0);
       const tr = cryOn && !faintInfo ? Math.round(Math.cos(t / 10) * 1.5) : 0;
-      const x = L.foe.x + Math.round(view.foeX || 0) + Math.round(view.lungeFoe * L.foeLunge.x) + sh, y = L.foe.y + bob + tr + Math.round(view.lungeFoe * L.foeLunge.y);
+      // Über den gemessenen Fußpunkt platzieren, damit die Füße auf dem Kreis stehen (Schwebe-Arten darüber).
+      const fa = Art.spriteAnchor(foe.species, false), fs = standPoint(L.foePlat, L.foe.s, Art.isHover(foe.species));
+      const x = Math.round(fs.x - fa.x * L.foe.s) + Math.round(view.foeX || 0) + Math.round(view.lungeFoe * L.foeLunge.x) + sh;
+      const y = Math.round(fs.y - fa.y * L.foe.s) + bob + tr + Math.round(view.lungeFoe * L.foeLunge.y);
       if (view.ringFoe > 0) {
         const p = 1 - view.ringFoe / 350;
         ctx.strokeStyle = '#fff2b0'; ctx.lineWidth = 2; ctx.globalAlpha = 1 - p;
@@ -361,7 +394,9 @@
       const blink = !hitInfo && view.hitAlly > 0 && Math.floor(t / 55) % 2 === 0;
       const sh = (!hitInfo && view.hitAlly > 0 ? Math.round(Math.sin(Math.max(0, view.hitAllyMax - view.hitAlly) / 18) * 3) : 0) + (cryOn && !faintInfo ? Math.round(Math.sin(t / 13 + 1) * 2.5) : 0);
       const tr = cryOn && !faintInfo ? Math.round(Math.cos(t / 10 + 1) * 1.5) : 0;
-      const x = L.ally.x + Math.round(view.lungeAlly * L.allyLunge.x) + sh, y = L.ally.y + bob + tr + Math.round(view.lungeAlly * L.allyLunge.y);
+      const aa = Art.spriteAnchor(ally.species, true), as0 = standPoint(L.allyPlat, L.ally.s, Art.isHover(ally.species));
+      const x = Math.round(as0.x - aa.x * L.ally.s) + Math.round(view.lungeAlly * L.allyLunge.x) + sh;
+      const y = Math.round(as0.y - aa.y * L.ally.s) + bob + tr + Math.round(view.lungeAlly * L.allyLunge.y);
       if (view.ringAlly > 0) {
         const p = 1 - view.ringAlly / 350;
         ctx.strokeStyle = '#8ff0dc'; ctx.lineWidth = 2; ctx.globalAlpha = 1 - p;
@@ -372,8 +407,8 @@
         const sc = view.allyScale == null ? 1 : view.allyScale, al = view.allyAlpha == null ? 1 : view.allyAlpha;
         if (sc !== 1 || al < 1) {
           const size = Math.max(1, Math.round(L.ally.s * sc));
-          const ax = Math.round(L.ally.x + L.ally.s * 0.5 + sh + Math.round(view.lungeAlly * L.allyLunge.x) - size * 0.5);
-          const ay = Math.round(L.ally.y + L.ally.s * 0.93 + bob + tr + Math.round(view.lungeAlly * L.allyLunge.y) - size * 0.93);
+          const ax = Math.round(as0.x - aa.x * size) + sh + Math.round(view.lungeAlly * L.allyLunge.x);
+          const ay = Math.round(as0.y - aa.y * size) + bob + tr + Math.round(view.lungeAlly * L.allyLunge.y);
           ctx.globalAlpha = Math.max(0, Math.min(1, al));
           Art.drawSpeciesAnim(ctx, ally.species, anim, fr, ax, ay, size, true);
           if (al < 1) {
