@@ -320,6 +320,435 @@
     ] }
   };
 
+  /* ===== 0.26.0: Elie-Monster (Gratis-Teile) =====
+     Jede neue Art hat einen eigenen Ruf (Auftritt) und Aktionsklänge für normalen Angriff, physischen/magischen
+     Spezialangriff, Treffer und Besiegt. Alle neuen Aufnahmen stehen in assets/audio/music/CREDITS.txt. */
+  Object.assign(CRY, {
+    /* Abyssal Hierophant: Glocke, dunkles Flüstern, kalter Hauch */
+    hierophant: { fx: { rev: 0.42, revLen: 2.0, drive: 0.26, lp: 3600, gain: 1.05, sub: [42, 0.28, 1.6] }, lay: [
+      ['fs-wraith-moan.ogg', 0, 0.8, 0.8, 1.5, { s: 0.2, lp: 3200, att: 0.1 }],
+      ['fs-dark-bell.ogg', 0.05, 0.7, 0.55, 1.8, { s: 0.4, lp: 3600 }],
+      ['fs-demon-whisper.ogg', 0.35, 0.85, 0.5, 1.6, { s: 0.1 }]
+    ] },
+    'hierophant#atk': { fx: { drive: 0.18, lp: 5600, gain: 1.12 }, lay: [
+      ['fs-swipe-whoosh.ogg', 0, 1.0, 0.55, 0.45, { hp: 300 }],
+      ['fs-slash.ogg', 0.05, 0.9, 0.75, 0.55, { hp: 250 }],
+      ['fs-demon-growl.ogg', 0.04, 0.95, 0.42, 0.7, { s: 0.2, lp: 3200 }]
+    ] },
+    'hierophant#phys': { fx: { drive: 0.24, lp: 5200, gain: 1.12 }, lay: [
+      ['fs-demon-growl.ogg', 0, 0.88, 0.8, 0.9, { s: 0.1, lp: 3600 }],
+      ['fs-swipe-whoosh.ogg', 0.08, 1.0, 0.55, 0.5, { hp: 250 }],
+      ['fs-metal-impact.ogg', 0.22, 0.8, 0.75, 0.5, { lp: 4800 }],
+      ['fs-slash.ogg', 0.16, 0.85, 0.6, 0.55, { hp: 300 }]
+    ] },
+    'hierophant#magic': { fx: { rev: 0.3, revLen: 1.6, drive: 0.2, lp: 5200, gain: 1.1 }, lay: [
+      ['fs-dark-bell.ogg', 0, 0.85, 0.8, 1.5, { s: 0.2, lp: 4200, re: 0.9 }],
+      ['fs-demon-whisper.ogg', 0.18, 0.9, 0.6, 1.4, { s: 0.05 }],
+      ['fs-magic-blast.ogg', 0.45, 0.9, 0.55, 0.9, { s: 0.3, hp: 250 }]
+    ] },
+    'hierophant#hit': { fx: { drive: 0.24, lp: 4800, gain: 1.18 }, lay: [
+      ['fs-hit5.ogg', 0, 1.05, 0.9, 0.32, { hp: 120 }],
+      ['fs-demon-growl.ogg', 0.04, 1.12, 0.45, 0.55, { s: 0.25, lp: 3200 }],
+      ['armor-hit.ogg', 0, 0.8, 0.4, 0.35, { mid: 1, lp: 3200 }]
+    ] },
+    'hierophant#faint': { fx: { rev: 0.32, revLen: 1.8, drive: 0.2, lp: 3800, gain: 1.06 }, lay: [
+      ['fs-wraith-moan.ogg', 0, 0.72, 0.82, 1.3, { s: 0.2, re: 0.68, fo: 0.5 }],
+      ['fs-dark-bell.ogg', 0.1, 0.55, 0.5, 1.5, { s: 0.6, re: 0.7 }],
+      ['fs-hit6.ogg', 0.85, 0.6, 0.7, 0.5, { lp: 1400 }]
+    ] },
+
+    /* Eldritch Horror: Cthulhu-Ruf, Tentakel, schleimiges Bersten */
+    eldritch: { fx: { rev: 0.42, revLen: 2.1, drive: 0.36, lp: 4000, gain: 1.08, sub: [38, 0.34, 1.8] }, lay: [
+      ['fs-cthulhu-roar.ogg', 0, 0.9, 0.95, 1.7, { lp: 4000, att: 0.06 }],
+      ['fs-tentacle-strike.ogg', 0.25, 1.0, 0.55, 1.4, { hp: 150 }],
+      ['fs-gore-splat.ogg', 0.7, 0.85, 0.5, 1.1, { lp: 3000 }]
+    ] },
+    'eldritch#atk': { fx: { drive: 0.26, lp: 5000, gain: 1.15 }, lay: [
+      ['fs-tentacle-strike.ogg', 0, 1.15, 0.8, 0.8, { hp: 150 }],
+      ['fs-bite-chomp.ogg', 0.2, 0.9, 0.6, 0.5],
+      ['fs-gore-splat.ogg', 0.3, 1.1, 0.55, 0.8]
+    ] },
+    'eldritch#phys': { fx: { drive: 0.3, lp: 4800, gain: 1.14 }, lay: [
+      ['fs-tentacle-strike.ogg', 0, 0.95, 0.95, 1.2, { hp: 120 }],
+      ['fs-deep-roar.ogg', 0.08, 0.8, 0.55, 0.9, { s: 0.3, lp: 3200 }],
+      ['fs-gore-splat.ogg', 0.5, 0.9, 0.7, 0.9]
+    ] },
+    'eldritch#magic': { fx: { rev: 0.28, revLen: 1.5, drive: 0.24, lp: 5200, gain: 1.1 }, lay: [
+      ['fs-cthulhu-roar.ogg', 0, 1.05, 0.7, 1.2, { lp: 5000, re: 0.85 }],
+      ['fs-magic-spell.ogg', 0.1, 0.9, 0.5, 1.1, { lp: 6000 }],
+      ['fs-magic-blast.ogg', 0.45, 0.85, 0.6, 0.9, { s: 0.3 }]
+    ] },
+    'eldritch#hit': { fx: { drive: 0.24, lp: 5000, gain: 1.2 }, lay: [
+      ['fs-hit5.ogg', 0, 1.0, 0.9, 0.32, { hp: 120 }],
+      ['fs-gore-splat.ogg', 0.03, 1.2, 0.65, 0.7],
+      ['fs-tentacle-strike.ogg', 0.05, 1.3, 0.35, 0.5, { hp: 250 }]
+    ] },
+    'eldritch#faint': { fx: { rev: 0.36, revLen: 1.9, drive: 0.3, lp: 3600, gain: 1.08 }, lay: [
+      ['fs-cthulhu-roar.ogg', 0, 0.75, 0.8, 1.5, { re: 0.65, fo: 0.6 }],
+      ['fs-gore-splat.ogg', 0.4, 0.8, 0.7, 1.1],
+      ['fs-hit6.ogg', 0.9, 0.6, 0.7, 0.5, { lp: 1200 }]
+    ] },
+
+    /* Die Gruftklage: geisterhaftes Kreischen und Klagen */
+    gruftklage: { fx: { rev: 0.44, revLen: 2.0, drive: 0.18, lp: 4200, gain: 1.02, sub: [46, 0.16, 1.3] }, lay: [
+      ['fs-eerie-scream.ogg', 0, 0.9, 0.8, 1.5, { lp: 4200, att: 0.08 }],
+      ['fs-wraith-moan.ogg', 0.2, 0.85, 0.62, 1.5, { s: 0.3, lp: 3000 }],
+      ['fs-demon-whisper.ogg', 0.5, 0.8, 0.4, 1.3, { s: 0.1, lp: 3600 }]
+    ] },
+    'gruftklage#atk': { fx: { drive: 0.14, lp: 5600, gain: 1.05 }, lay: [
+      ['fs-eerie-scream.ogg', 0, 1.12, 0.55, 0.5, { hp: 500 }],
+      ['fs-swipe-whoosh.ogg', 0.04, 0.9, 0.5, 0.45]
+    ] },
+    'gruftklage#phys': { fx: { rev: 0.2, revLen: 1.0, drive: 0.16, lp: 5200, gain: 1.05 }, lay: [
+      ['fs-wraith-moan.ogg', 0, 1.15, 0.75, 0.85, { s: 0.1, hp: 180 }],
+      ['fs-swipe-whoosh.ogg', 0.05, 1.0, 0.6, 0.5],
+      ['fs-hit5.ogg', 0.2, 0.85, 0.5, 0.35, { hp: 250 }]
+    ] },
+    'gruftklage#magic': { fx: { rev: 0.3, revLen: 1.4, drive: 0.12, lp: 5200, gain: 1.06 }, lay: [
+      ['fs-eerie-scream.ogg', 0, 0.76, 0.62, 1.15, { lp: 3600 }],
+      ['fs-magic-spell.ogg', 0.1, 0.8, 0.5, 1.1],
+      ['fs-magic-blast.ogg', 0.45, 0.8, 0.45, 0.85, { s: 0.3, lp: 5000 }]
+    ] },
+    'gruftklage#hit': { fx: { drive: 0.14, lp: 4800, gain: 1.08 }, lay: [
+      ['fs-hit5.ogg', 0, 1.05, 0.85, 0.32, { hp: 150 }],
+      ['fs-eerie-scream.ogg', 0.03, 1.3, 0.42, 0.55, { hp: 600, lp: 4200 }]
+    ] },
+    'gruftklage#faint': { fx: { rev: 0.4, revLen: 1.8, drive: 0.14, lp: 3800, gain: 1.04 }, lay: [
+      ['fs-wraith-moan.ogg', 0, 0.72, 0.82, 1.4, { s: 0.1, re: 0.68, fo: 0.5 }],
+      ['fs-demon-whisper.ogg', 0.3, 0.7, 0.5, 1.2, { s: 0.1, re: 0.8 }],
+      ['fs-hit6.ogg', 0.75, 0.6, 0.7, 0.5, { lp: 1400 }]
+    ] },
+
+    /* Der Pestkriecher: gurgelndes Zombie-Grollen und feuchtes Schaben */
+    pestkriecher: { fx: { rev: 0.2, revLen: 1.5, drive: 0.3, lp: 4000, gain: 1.06, sub: [44, 0.26, 1.4] }, lay: [
+      ['fs-zombie-growl.ogg', 0, 0.95, 0.9, 1.4, { lp: 3800 }],
+      ['fs-tentacle-strike.ogg', 0.2, 1.1, 0.42, 1.0, { hp: 200 }],
+      ['fs-gore-splat.ogg', 0.5, 0.9, 0.5, 0.9]
+    ] },
+    'pestkriecher#atk': { fx: { drive: 0.24, lp: 5200, gain: 1.14 }, lay: [
+      ['fs-bite-chomp.ogg', 0.1, 1.0, 0.75, 0.5],
+      ['fs-zombie-growl.ogg', 0.04, 0.95, 0.55, 0.75, { s: 0.1, lp: 3600 }],
+      ['fs-claw-rip.ogg', 0.15, 1.05, 0.75, 0.7, { s: 0.2, hp: 250 }]
+    ] },
+    'pestkriecher#phys': { fx: { drive: 0.28, lp: 5000, gain: 1.14 }, lay: [
+      ['fs-tentacle-strike.ogg', 0, 1.15, 0.8, 0.9, { hp: 150 }],
+      ['fs-claw-rip.ogg', 0.15, 1.05, 0.75, 0.75, { s: 0.15, hp: 200 }],
+      ['fs-swipe-whoosh.ogg', 0.04, 0.95, 0.55, 0.5]
+    ] },
+    'pestkriecher#magic': { fx: { rev: 0.16, revLen: 1.1, drive: 0.22, lp: 4800, gain: 1.08 }, lay: [
+      ['fs-gore-splat.ogg', 0, 0.85, 0.75, 1.0],
+      ['fs-zombie-growl.ogg', 0.12, 0.82, 0.55, 1.0, { s: 0.3, lp: 3600 }],
+      ['fs-magic-spell.ogg', 0.2, 0.85, 0.45, 1.1]
+    ] },
+    'pestkriecher#hit': { fx: { drive: 0.24, lp: 4800, gain: 1.18 }, lay: [
+      ['fs-hit5.ogg', 0, 1.05, 0.9, 0.32, { hp: 120 }],
+      ['fs-zombie-growl.ogg', 0.04, 1.2, 0.5, 0.6, { s: 0.1, lp: 3600 }],
+      ['fs-gore-splat.ogg', 0.06, 1.25, 0.5, 0.7]
+    ] },
+    'pestkriecher#faint': { fx: { rev: 0.18, revLen: 1.4, drive: 0.24, lp: 3800, gain: 1.08 }, lay: [
+      ['fs-zombie-death.ogg', 0, 0.95, 0.9, 1.2, { lp: 3800 }],
+      ['fs-zombie-growl.ogg', 0.1, 0.7, 0.58, 1.1, { s: 0.2, re: 0.7, lp: 3200 }],
+      ['fs-hit6.ogg', 0.6, 0.6, 0.7, 0.5, { lp: 1400 }]
+    ] },
+
+    /* Der Berserkerwolf: Geisterwolf-Heulen, Knurren, Klauen */
+    berserkerwolf: { fx: { rev: 0.3, revLen: 1.8, drive: 0.34, lp: 4200, gain: 1.06, sub: [48, 0.24, 1.4] }, lay: [
+      ['fs-ghost-wolf.ogg', 0, 0.95, 0.9, 1.6, { lp: 4200 }],
+      ['snarl2.ogg', 0.2, 0.8, 0.6, 0.9, { lp: 3600 }],
+      ['fs-demon-growl.ogg', 0.5, 0.8, 0.45, 1.0, { s: 0.2, lp: 3200 }]
+    ] },
+    'berserkerwolf#atk': { fx: { drive: 0.26, lp: 5400, gain: 1.16 }, lay: [
+      ['fs-jaw-snap.ogg', 0, 1.0, 0.9, 0.42, { hp: 250 }],
+      ['snarl2.ogg', 0, 1.0, 0.6, 0.6],
+      ['fs-claw-rip.ogg', 0.08, 1.1, 0.7, 0.7, { s: 0.2, hp: 250 }]
+    ] },
+    'berserkerwolf#phys': { fx: { drive: 0.3, lp: 5200, gain: 1.16 }, lay: [
+      ['fs-claw-rip.ogg', 0, 1.05, 0.9, 0.8, { s: 0.1, hp: 200 }],
+      ['fs-swipe-whoosh.ogg', 0, 1.0, 0.65, 0.5, { hp: 250 }],
+      ['fs-bite-chomp.ogg', 0.18, 1.0, 0.75, 0.5],
+      ['snarl4.ogg', 0.12, 0.9, 0.5, 0.7, { lp: 4000 }]
+    ] },
+    'berserkerwolf#magic': { fx: { rev: 0.24, revLen: 1.3, drive: 0.22, lp: 5000, gain: 1.08 }, lay: [
+      ['fs-ghost-wolf.ogg', 0, 1.25, 0.6, 0.9, { s: 0.8, lp: 4200 }],
+      ['fs-magic-blast.ogg', 0.2, 1.05, 0.5, 0.85, { s: 0.3 }]
+    ] },
+    'berserkerwolf#hit': { fx: { drive: 0.26, lp: 4800, gain: 1.18 }, lay: [
+      ['fs-hit5.ogg', 0, 1.05, 0.9, 0.32, { hp: 120 }],
+      ['snarl4.ogg', 0.03, 1.1, 0.55, 0.55, { lp: 4200 }],
+      ['fs-beast-growl8.ogg', 0.04, 1.0, 0.45, 0.6, { s: 0.1, lp: 3600 }]
+    ] },
+    'berserkerwolf#faint': { fx: { rev: 0.28, revLen: 1.6, drive: 0.24, lp: 3800, gain: 1.06 }, lay: [
+      ['long-howl.ogg', 0, 0.8, 0.75, 1.2, { s: 0.5, re: 0.62, fo: 0.5 }],
+      ['fs-hit6.ogg', 0.7, 0.6, 0.7, 0.5, { lp: 1400 }],
+      ['fs-zombie-death.ogg', 0.3, 0.8, 0.4, 0.9]
+    ] },
+
+    /* Der Glutkoloss: Dampf, Ofengebrüll, schweres Eisen */
+    glutkoloss: { fx: { rev: 0.22, revLen: 1.6, drive: 0.32, lp: 3800, gain: 1.06, sub: [42, 0.32, 1.6] }, lay: [
+      ['fs-steam-hiss.ogg', 0, 0.85, 0.75, 1.2],
+      ['fs-deep-roar.ogg', 0.08, 0.85, 0.8, 1.4, { s: 0.2, lp: 2800 }],
+      ['fs-giant-stomp.ogg', 0.5, 0.9, 0.7, 1.0],
+      ['fs-metal-impact.ogg', 0.7, 0.7, 0.5, 0.6]
+    ] },
+    'glutkoloss#atk': { fx: { drive: 0.28, lp: 5000, gain: 1.16 }, lay: [
+      ['fs-metal-impact.ogg', 0, 0.8, 0.9, 0.55, { lp: 4800 }],
+      ['fs-swipe-whoosh.ogg', 0.02, 0.85, 0.65, 0.5],
+      ['fs-deep-roar.ogg', 0.05, 0.9, 0.4, 0.6, { s: 0.3, lp: 2800 }]
+    ] },
+    'glutkoloss#phys': { fx: { drive: 0.32, lp: 4600, gain: 1.18 }, lay: [
+      ['fs-giant-stomp.ogg', 0, 0.9, 0.9, 1.0],
+      ['fs-metal-impact.ogg', 0.1, 0.72, 0.85, 0.7, { lp: 4800 }],
+      ['fs-deep-roar.ogg', 0.15, 0.85, 0.5, 0.8, { s: 0.2, lp: 2800 }]
+    ] },
+    'glutkoloss#magic': { fx: { rev: 0.2, revLen: 1.3, drive: 0.26, lp: 4600, gain: 1.1 }, lay: [
+      ['fs-steam-hiss.ogg', 0, 0.8, 0.7, 1.0],
+      ['fs-fire-whoosh.ogg', 0.1, 0.8, 0.7, 0.8],
+      ['fs-magic-blast.ogg', 0.3, 0.85, 0.6, 0.9, { s: 0.3 }]
+    ] },
+    'glutkoloss#hit': { fx: { drive: 0.28, lp: 4400, gain: 1.2 }, lay: [
+      ['fs-hit6.ogg', 0, 0.95, 0.9, 0.4, { hp: 120 }],
+      ['fs-metal-impact.ogg', 0.02, 1.0, 0.7, 0.5, { lp: 5000 }],
+      ['fs-deep-roar.ogg', 0.05, 1.1, 0.42, 0.55, { s: 0.3, lp: 2800 }]
+    ] },
+    'glutkoloss#faint': { fx: { rev: 0.24, revLen: 1.6, drive: 0.28, lp: 3600, gain: 1.08 }, lay: [
+      ['fs-steam-hiss.ogg', 0, 0.7, 0.8, 1.3, { re: 0.7 }],
+      ['fs-deep-roar.ogg', 0.2, 0.7, 0.75, 1.3, { s: 0.2, re: 0.65, lp: 2800 }],
+      ['fs-metal-impact.ogg', 0.8, 0.6, 0.8, 0.6],
+      ['fs-hit6.ogg', 1.1, 0.55, 0.7, 0.5, { lp: 1400 }]
+    ] },
+
+    /* Der Blutrichter: Axt, Eisen, dunkles Grollen */
+    blutrichter: { fx: { rev: 0.26, revLen: 1.7, drive: 0.34, lp: 4000, gain: 1.06, sub: [46, 0.26, 1.4] }, lay: [
+      ['fs-demon-growl.ogg', 0, 0.85, 0.9, 1.4, { s: 0.1, lp: 3800 }],
+      ['fs-demon-whisper.ogg', 0.2, 0.8, 0.45, 1.2],
+      ['fs-slash.ogg', 0.5, 0.8, 0.5, 0.6, { lp: 4200 }],
+      ['fs-metal-impact.ogg', 0.7, 0.7, 0.5, 0.6]
+    ] },
+    'blutrichter#atk': { fx: { drive: 0.24, lp: 5200, gain: 1.16 }, lay: [
+      ['fs-slash.ogg', 0, 1.0, 0.85, 0.6, { hp: 250 }],
+      ['fs-swipe-whoosh.ogg', 0, 0.9, 0.55, 0.45],
+      ['fs-demon-growl.ogg', 0.05, 0.9, 0.4, 0.6, { s: 0.3, lp: 3200 }]
+    ] },
+    'blutrichter#phys': { fx: { drive: 0.3, lp: 5000, gain: 1.16 }, lay: [
+      ['fs-swipe-whoosh.ogg', 0, 0.9, 0.7, 0.5],
+      ['fs-slash.ogg', 0.08, 0.85, 0.9, 0.7, { hp: 200 }],
+      ['fs-metal-impact.ogg', 0.2, 0.75, 0.7, 0.5],
+      ['fs-demon-growl.ogg', 0.15, 0.9, 0.55, 0.8, { s: 0.2, lp: 3400 }]
+    ] },
+    'blutrichter#magic': { fx: { rev: 0.22, revLen: 1.2, drive: 0.24, lp: 5000, gain: 1.08 }, lay: [
+      ['fs-slash.ogg', 0, 0.7, 0.6, 0.7, { lp: 4200 }],
+      ['fs-magic-spell.ogg', 0.1, 0.85, 0.5, 1.0],
+      ['fs-demon-whisper.ogg', 0.3, 0.8, 0.5, 1.1]
+    ] },
+    'blutrichter#hit': { fx: { drive: 0.28, lp: 4600, gain: 1.2 }, lay: [
+      ['fs-hit5.ogg', 0, 1.05, 0.9, 0.32, { hp: 120 }],
+      ['fs-metal-impact.ogg', 0.02, 1.0, 0.75, 0.5],
+      ['fs-demon-growl.ogg', 0.05, 1.15, 0.5, 0.55, { s: 0.25, lp: 3200 }]
+    ] },
+    'blutrichter#faint': { fx: { rev: 0.26, revLen: 1.6, drive: 0.26, lp: 3800, gain: 1.06 }, lay: [
+      ['fs-demon-growl.ogg', 0, 0.7, 0.8, 1.4, { s: 0.1, re: 0.65, lp: 3600 }],
+      ['fs-zombie-death.ogg', 0.35, 0.85, 0.7, 0.9],
+      ['fs-metal-impact.ogg', 0.8, 0.55, 0.8, 0.6],
+      ['fs-hit6.ogg', 1.1, 0.55, 0.7, 0.5, { lp: 1400 }]
+    ] },
+
+    /* Der Siechenprediger: Flüstern, faules Grollen, Predigt */
+    siechenprediger: { fx: { rev: 0.36, revLen: 1.8, drive: 0.24, lp: 3800, gain: 1.04, sub: [42, 0.24, 1.5] }, lay: [
+      ['fs-demon-whisper.ogg', 0, 0.85, 0.85, 1.6, { lp: 3600 }],
+      ['fs-zombie-growl.ogg', 0.2, 0.85, 0.6, 1.2, { s: 0.2, lp: 3400 }],
+      ['curse.ogg', 0.5, 0.8, 0.5, 1.2, { lp: 3600 }]
+    ] },
+    'siechenprediger#atk': { fx: { drive: 0.2, lp: 5200, gain: 1.12 }, lay: [
+      ['fs-swipe-whoosh.ogg', 0, 1.0, 0.55, 0.45, { hp: 250 }],
+      ['fs-demon-whisper.ogg', 0.05, 0.95, 0.6, 0.9, { hp: 300 }],
+      ['fs-hit5.ogg', 0.2, 0.85, 0.55, 0.35]
+    ] },
+    'siechenprediger#phys': { fx: { drive: 0.24, lp: 5000, gain: 1.12 }, lay: [
+      ['fs-swipe-whoosh.ogg', 0, 0.9, 0.6, 0.5],
+      ['fs-gore-splat.ogg', 0.1, 0.9, 0.8, 0.9],
+      ['fs-demon-growl.ogg', 0.05, 0.85, 0.55, 0.8, { s: 0.25, lp: 3400 }]
+    ] },
+    'siechenprediger#magic': { fx: { rev: 0.28, revLen: 1.4, drive: 0.2, lp: 5000, gain: 1.08 }, lay: [
+      ['fs-demon-whisper.ogg', 0, 0.9, 0.8, 1.3, { s: 0.05 }],
+      ['fs-magic-spell.ogg', 0.1, 0.9, 0.55, 1.2],
+      ['fs-gore-splat.ogg', 0.4, 0.85, 0.5, 1.0]
+    ] },
+    'siechenprediger#hit': { fx: { drive: 0.22, lp: 4800, gain: 1.16 }, lay: [
+      ['fs-hit6.ogg', 0, 1.0, 0.85, 0.38, { hp: 120 }],
+      ['fs-zombie-growl.ogg', 0.04, 1.15, 0.5, 0.55, { s: 0.2, lp: 3400 }],
+      ['fs-gore-splat.ogg', 0.06, 1.2, 0.45, 0.6]
+    ] },
+    'siechenprediger#faint': { fx: { rev: 0.34, revLen: 1.7, drive: 0.2, lp: 3800, gain: 1.06 }, lay: [
+      ['fs-demon-whisper.ogg', 0, 0.72, 0.8, 1.4, { s: 0.05, re: 0.7 }],
+      ['fs-zombie-death.ogg', 0.2, 0.9, 0.8, 1.0],
+      ['fs-hit6.ogg', 0.75, 0.6, 0.7, 0.5, { lp: 1400 }]
+    ] },
+
+    /* Das Eisenbild: Servo, Dampf, rostiges Grollen */
+    eisenbild: { fx: { rev: 0.24, revLen: 1.6, drive: 0.28, lp: 4000, gain: 1.06, sub: [44, 0.24, 1.4] }, lay: [
+      ['fs-servo.ogg', 0, 0.9, 0.8, 1.0],
+      ['fs-steam-hiss.ogg', 0.2, 0.85, 0.6, 1.0],
+      ['fs-demon-growl.ogg', 0.3, 0.8, 0.55, 1.0, { s: 0.2, lp: 3200 }]
+    ] },
+    'eisenbild#atk': { fx: { drive: 0.22, lp: 5400, gain: 1.14 }, lay: [
+      ['fs-servo.ogg', 0, 0.95, 0.8, 0.6],
+      ['fs-metal-impact.ogg', 0.1, 0.85, 0.85, 0.55, { lp: 5000 }],
+      ['fs-swipe-whoosh.ogg', 0, 0.8, 0.5, 0.4]
+    ] },
+    'eisenbild#phys': { fx: { drive: 0.26, lp: 5000, gain: 1.14 }, lay: [
+      ['fs-servo.ogg', 0, 0.8, 0.7, 0.7],
+      ['fs-metal-impact.ogg', 0.08, 0.75, 0.95, 0.7, { lp: 4600 }],
+      ['heavy-thud.ogg', 0.1, 0.85, 0.7, 0.8, { lp: 3600 }]
+    ] },
+    'eisenbild#magic': { fx: { rev: 0.18, revLen: 1.2, drive: 0.22, lp: 5000, gain: 1.08 }, lay: [
+      ['fs-servo.ogg', 0, 0.7, 0.6, 0.8],
+      ['fs-magic-blast.ogg', 0.1, 0.85, 0.6, 0.9, { s: 0.3 }],
+      ['fs-steam-hiss.ogg', 0.25, 0.85, 0.5, 0.9]
+    ] },
+    'eisenbild#hit': { fx: { drive: 0.24, lp: 4800, gain: 1.18 }, lay: [
+      ['fs-hit5.ogg', 0, 1.05, 0.9, 0.32, { hp: 120 }],
+      ['fs-metal-impact.ogg', 0.02, 1.0, 0.8, 0.55, { lp: 5000 }],
+      ['fs-servo.ogg', 0.05, 1.2, 0.45, 0.5]
+    ] },
+    'eisenbild#faint': { fx: { rev: 0.22, revLen: 1.5, drive: 0.24, lp: 3800, gain: 1.06 }, lay: [
+      ['fs-servo.ogg', 0, 0.6, 0.8, 1.2, { re: 0.4 }],
+      ['fs-steam-hiss.ogg', 0.2, 0.75, 0.7, 1.2, { re: 0.7 }],
+      ['fs-metal-impact.ogg', 0.7, 0.55, 0.8, 0.7],
+      ['fs-hit6.ogg', 1.0, 0.55, 0.7, 0.5, { lp: 1400 }]
+    ] },
+
+    /* Die Bronzelast: Kanonenschlag, Dampfmaschine, schwerer Stahl */
+    bronzelast: { fx: { rev: 0.26, revLen: 1.8, drive: 0.34, lp: 3600, gain: 1.08, sub: [38, 0.34, 1.7] }, lay: [
+      ['fs-cannon-shot.ogg', 0, 0.85, 0.9, 1.6, { lp: 3800 }],
+      ['fs-steam-engine.ogg', 0.2, 0.8, 0.55, 1.2, { s: 0.5, lp: 4000 }],
+      ['fs-deep-roar.ogg', 0.1, 0.8, 0.6, 1.4, { s: 0.2, lp: 3000 }]
+    ] },
+    'bronzelast#atk': { fx: { drive: 0.3, lp: 5000, gain: 1.16 }, lay: [
+      ['heavy-thud.ogg', 0, 0.9, 0.8, 0.7, { lp: 3600 }],
+      ['fs-metal-impact.ogg', 0.05, 0.75, 0.85, 0.6, { lp: 4600 }]
+    ] },
+    'bronzelast#phys': { fx: { drive: 0.32, lp: 4600, gain: 1.18 }, lay: [
+      ['fs-giant-stomp.ogg', 0, 0.85, 0.9, 0.9],
+      ['fs-metal-impact.ogg', 0.15, 0.7, 0.9, 0.7, { lp: 4200 }],
+      ['fs-steam-hiss.ogg', 0.1, 0.8, 0.5, 0.9]
+    ] },
+    'bronzelast#magic': { fx: { rev: 0.24, revLen: 1.5, drive: 0.3, lp: 4200, gain: 1.12 }, lay: [
+      ['fs-cannon-shot.ogg', 0, 0.9, 0.95, 1.4, { lp: 4200 }],
+      ['explosion-distant.ogg', 0.25, 0.85, 0.7, 1.2, { lp: 3200 }],
+      ['fs-steam-hiss.ogg', 0.1, 0.85, 0.5, 0.9]
+    ] },
+    'bronzelast#hit': { fx: { drive: 0.3, lp: 4400, gain: 1.2 }, lay: [
+      ['fs-hit6.ogg', 0, 0.95, 0.9, 0.4, { hp: 120 }],
+      ['fs-metal-impact.ogg', 0.02, 1.0, 0.85, 0.55, { lp: 4800 }],
+      ['fs-steam-hiss.ogg', 0.04, 1.1, 0.45, 0.5]
+    ] },
+    'bronzelast#faint': { fx: { rev: 0.28, revLen: 1.9, drive: 0.3, lp: 3400, gain: 1.08 }, lay: [
+      ['fs-cannon-shot.ogg', 0, 0.6, 0.7, 1.0, { lp: 3400 }],
+      ['fs-steam-engine.ogg', 0.05, 0.65, 0.75, 1.3, { s: 0.4, re: 0.5, lp: 3600 }],
+      ['explosion-distant.ogg', 0.5, 0.7, 0.8, 1.2],
+      ['fs-metal-impact.ogg', 0.9, 0.5, 0.8, 0.7]
+    ] },
+
+    /* Der Eiswinter: Tiefes Grollen, Eis das bricht und gefriert */
+    eiswinter: { fx: { rev: 0.3, revLen: 1.8, drive: 0.28, lp: 3600, gain: 1.06, sub: [40, 0.32, 1.6] }, lay: [
+      ['fs-deep-roar.ogg', 0, 0.85, 0.9, 1.5, { s: 0.1, lp: 3400 }],
+      ['fs-ice-freeze.ogg', 0.25, 0.85, 0.75, 1.2],
+      ['fs-ice-crack.ogg', 0.6, 0.8, 0.6, 0.9]
+    ] },
+    'eiswinter#atk': { fx: { drive: 0.24, lp: 5000, gain: 1.14 }, lay: [
+      ['fs-claw-rip.ogg', 0, 0.9, 0.8, 0.7, { s: 0.15, hp: 200 }],
+      ['fs-ice-crack.ogg', 0.08, 0.9, 0.65, 0.7],
+      ['fs-deep-roar.ogg', 0.05, 0.85, 0.4, 0.6, { s: 0.3, lp: 3000 }]
+    ] },
+    'eiswinter#phys': { fx: { drive: 0.3, lp: 4600, gain: 1.16 }, lay: [
+      ['fs-giant-stomp.ogg', 0, 0.85, 0.9, 0.9],
+      ['fs-ice-crack.ogg', 0.1, 0.85, 0.7, 0.8],
+      ['fs-deep-roar.ogg', 0.15, 0.85, 0.5, 0.8, { s: 0.2, lp: 3000 }]
+    ] },
+    'eiswinter#magic': { fx: { rev: 0.26, revLen: 1.5, drive: 0.2, lp: 5200, gain: 1.08 }, lay: [
+      ['fs-ice-freeze.ogg', 0, 0.9, 0.9, 1.4],
+      ['fs-magic-blast.ogg', 0.25, 0.75, 0.55, 0.9, { s: 0.3 }],
+      ['fs-ice-crack.ogg', 0.5, 0.8, 0.6, 0.8]
+    ] },
+    'eiswinter#hit': { fx: { drive: 0.24, lp: 4600, gain: 1.18 }, lay: [
+      ['fs-hit5.ogg', 0, 1.05, 0.9, 0.32, { hp: 120 }],
+      ['fs-ice-crack.ogg', 0.02, 1.0, 0.7, 0.5],
+      ['fs-deep-roar.ogg', 0.05, 1.15, 0.4, 0.55, { s: 0.3, lp: 3000 }]
+    ] },
+    'eiswinter#faint': { fx: { rev: 0.3, revLen: 1.8, drive: 0.24, lp: 3600, gain: 1.06 }, lay: [
+      ['fs-deep-roar.ogg', 0, 0.7, 0.8, 1.4, { s: 0.2, re: 0.65, lp: 3200 }],
+      ['fs-ice-crack.ogg', 0.3, 0.65, 0.75, 1.0],
+      ['fs-ice-freeze.ogg', 0.4, 0.7, 0.6, 1.2],
+      ['fs-hit6.ogg', 0.9, 0.55, 0.7, 0.5, { lp: 1400 }]
+    ] },
+
+    /* Der Abgrundhetzer: Geisterwolf, dunkles Grollen, Cthulhu-Echo */
+    abgrundhetzer: { fx: { rev: 0.34, revLen: 1.9, drive: 0.34, lp: 4000, gain: 1.06, sub: [42, 0.28, 1.5] }, lay: [
+      ['fs-ghost-wolf.ogg', 0, 0.88, 0.9, 1.7, { lp: 4000 }],
+      ['fs-demon-growl.ogg', 0.25, 0.82, 0.55, 1.1, { s: 0.2, lp: 3400 }],
+      ['fs-cthulhu-roar.ogg', 0.55, 0.7, 0.35, 0.9, { lp: 3000 }]
+    ] },
+    'abgrundhetzer#atk': { fx: { drive: 0.28, lp: 5200, gain: 1.16 }, lay: [
+      ['fs-jaw-snap.ogg', 0, 1.0, 0.9, 0.42, { hp: 250 }],
+      ['fs-claw-rip.ogg', 0.08, 1.05, 0.8, 0.7, { s: 0.15, hp: 220 }],
+      ['snarl2.ogg', 0.04, 0.9, 0.5, 0.6, { lp: 3800 }]
+    ] },
+    'abgrundhetzer#phys': { fx: { drive: 0.32, lp: 5000, gain: 1.16 }, lay: [
+      ['fs-swipe-whoosh.ogg', 0, 0.9, 0.6, 0.5],
+      ['fs-claw-rip.ogg', 0.05, 0.9, 0.95, 0.8, { s: 0.1, hp: 200 }],
+      ['fs-ghost-wolf.ogg', 0.1, 1.2, 0.45, 0.7, { s: 0.8, hp: 200 }],
+      ['fs-demon-growl.ogg', 0.2, 0.85, 0.4, 0.7, { s: 0.25, lp: 3200 }]
+    ] },
+    'abgrundhetzer#magic': { fx: { rev: 0.3, revLen: 1.6, drive: 0.28, lp: 4600, gain: 1.08 }, lay: [
+      ['fs-cthulhu-roar.ogg', 0, 0.95, 0.65, 1.2, { lp: 4000, re: 0.85 }],
+      ['fs-magic-blast.ogg', 0.25, 0.9, 0.55, 0.9, { s: 0.3 }],
+      ['fs-ghost-wolf.ogg', 0.1, 1.1, 0.35, 0.8, { s: 0.8, lp: 3600 }]
+    ] },
+    'abgrundhetzer#hit': { fx: { drive: 0.28, lp: 4600, gain: 1.18 }, lay: [
+      ['fs-hit5.ogg', 0, 1.05, 0.9, 0.32, { hp: 120 }],
+      ['fs-demon-growl.ogg', 0.05, 1.1, 0.55, 0.55, { s: 0.25, lp: 3200 }],
+      ['fs-beast-growl8.ogg', 0.04, 0.95, 0.45, 0.6, { s: 0.1, lp: 3600 }]
+    ] },
+    'abgrundhetzer#faint': { fx: { rev: 0.32, revLen: 1.8, drive: 0.28, lp: 3600, gain: 1.06 }, lay: [
+      ['fs-ghost-wolf.ogg', 0, 0.75, 0.8, 1.3, { re: 0.62, fo: 0.55 }],
+      ['fs-demon-growl.ogg', 0.2, 0.7, 0.6, 1.2, { s: 0.2, re: 0.7, lp: 3200 }],
+      ['fs-hit6.ogg', 0.8, 0.6, 0.7, 0.5, { lp: 1400 }]
+    ] },
+
+    /* Die Karminschwinge: Drachenruf, Flammenatem, Klauen */
+    karminschwinge: { fx: { rev: 0.28, revLen: 1.8, drive: 0.34, lp: 4200, gain: 1.08, sub: [40, 0.28, 1.5] }, lay: [
+      ['fs-crimson-roar.ogg', 0, 0.95, 0.95, 1.6, { lp: 4200 }],
+      ['fs-dragon-breath-fire.ogg', 0.25, 0.85, 0.55, 1.2],
+      ['fs-deep-roar.ogg', 0.1, 0.8, 0.4, 1.0, { s: 0.2, lp: 3200 }]
+    ] },
+    'karminschwinge#atk': { fx: { drive: 0.28, lp: 5200, gain: 1.16 }, lay: [
+      ['fs-jaw-snap.ogg', 0, 0.85, 0.9, 0.45, { hp: 200 }],
+      ['fs-claw-rip.ogg', 0.08, 0.95, 0.85, 0.75, { s: 0.15, hp: 200 }],
+      ['fs-crimson-roar.ogg', 0, 1.25, 0.35, 0.7, { lp: 4200 }]
+    ] },
+    'karminschwinge#phys': { fx: { drive: 0.3, lp: 5000, gain: 1.16 }, lay: [
+      ['fs-swipe-whoosh.ogg', 0, 0.9, 0.6, 0.5],
+      ['fs-claw-rip.ogg', 0.05, 0.95, 0.9, 0.8, { s: 0.1, hp: 200 }],
+      ['fs-crimson-roar.ogg', 0.1, 1.15, 0.45, 0.8, { lp: 4000 }],
+      ['fs-fire-whoosh.ogg', 0.2, 0.95, 0.5, 0.7]
+    ] },
+    'karminschwinge#magic': { fx: { rev: 0.2, revLen: 1.4, drive: 0.26, lp: 4600, gain: 1.1 }, lay: [
+      ['fs-dragon-breath-fire.ogg', 0, 0.95, 0.9, 1.4, { s: 0.2, hp: 100 }],
+      ['fs-fire-breath.ogg', 0.2, 0.95, 0.6, 1.2, { s: 0.3, lp: 4600 }],
+      ['fs-crimson-roar.ogg', 0.1, 1.05, 0.5, 1.0, { lp: 4200 }]
+    ] },
+    'karminschwinge#hit': { fx: { drive: 0.28, lp: 4600, gain: 1.18 }, lay: [
+      ['fs-hit5.ogg', 0, 0.95, 0.9, 0.32, { hp: 120 }],
+      ['fs-crimson-roar.ogg', 0.04, 1.2, 0.5, 0.6, { lp: 3800 }],
+      ['fs-beast-growl8.ogg', 0.06, 0.9, 0.5, 0.6, { s: 0.1, lp: 3600 }]
+    ] },
+    'karminschwinge#faint': { fx: { rev: 0.3, revLen: 1.8, drive: 0.28, lp: 3600, gain: 1.08 }, lay: [
+      ['fs-crimson-roar.ogg', 0, 0.75, 0.8, 1.5, { re: 0.62, fo: 0.55 }],
+      ['fs-drache-death.ogg', 0.2, 0.8, 0.6, 1.4, { s: 1.1, re: 0.7, lp: 3200 }],
+      ['fs-hit6.ogg', 1.0, 0.55, 0.7, 0.5, { lp: 1400 }]
+    ] }
+  });
+
   /* ===== DATEILISTE (automatisch aus den Bauplänen) ===== */
   const FILES = [];
   for (const id of Object.keys(CRY)) for (const l of CRY[id].lay) if (FILES.indexOf(l[0]) < 0) FILES.push(l[0]);

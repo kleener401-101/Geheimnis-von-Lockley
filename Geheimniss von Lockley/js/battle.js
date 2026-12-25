@@ -247,11 +247,12 @@
       schnee: ['#ffffff', '#dcecf8', '#e8f2fa'], grat: ['#ffffff', '#b8c8ff', '#e8f0ff'], riss: ['#ff8fe0', '#8ff0ff', '#b48cff'],
       kueste: ['#e8f4ff', '#fff2c0', '#b8dce8'], heide: ['#d0a8e8', '#f0e0a0', '#e8c8f0'], asche: ['#ff9a44', '#ffd078', '#c85a2a'],
       pilz: ['#8fe6d8', '#d8fff6', '#b48cff'], schloss: ['#c8a0ff', '#8fa8e0', '#ffe2a0'],
-      mb_nebelhain: ['#d8c8a8', '#fff0d0', '#ffd98a'], mb_kiefernklamm: ['#c8d4e8', '#e8eef8', '#b8c8dc'], mb_toadwick: ['#ffd8a0', '#e8a0b8', '#fff0c8'], mb_ashford: ['#ff9a44', '#ffd078', '#ffe6a0'], mb_thornbury: ['#d0a8e8', '#f0e0a0', '#b8a0d8'], mb_blackwater: ['#cfe8f8', '#9fb8cc', '#e8f4fc'], mb_moorfurt: ['#7ff0d0', '#d8fff6', '#a8e8c8'], mb_graugrat: ['#ffffff', '#dce8f8', '#a8c8ff']
+      mb_nebelhain: ['#d8c8a8', '#fff0d0', '#ffd98a'], mb_kiefernklamm: ['#c8d4e8', '#e8eef8', '#b8c8dc'], mb_toadwick: ['#ffd8a0', '#e8a0b8', '#fff0c8'], mb_ashford: ['#ff9a44', '#ffd078', '#ffe6a0'], mb_thornbury: ['#d0a8e8', '#f0e0a0', '#b8a0d8'], mb_blackwater: ['#cfe8f8', '#9fb8cc', '#e8f4fc'], mb_moorfurt: ['#7ff0d0', '#d8fff6', '#a8e8c8'], mb_graugrat: ['#ffffff', '#dce8f8', '#a8c8ff'],
+      mb_hierophant: ['#d8a8f0', '#ffb0c8', '#ffe0a8'], mb_eldritch: ['#ff8ab0', '#c08aff', '#ffd0e0']
     };
     const cols = kinds[biome] || kinds.wiese;
     const snowy = biome === 'schnee' || biome === 'grat' || biome === 'kueste' || biome === 'mb_blackwater' || biome === 'mb_graugrat';
-    const rising = biome === 'moor' || biome === 'riss' || biome === 'wald' || biome === 'asche' || biome === 'pilz' || biome === 'schloss' || biome === 'heide' || biome === 'mb_ashford' || biome === 'mb_moorfurt' || biome === 'mb_toadwick' || biome === 'mb_kiefernklamm' || biome === 'mb_nebelhain' || biome === 'mb_thornbury';
+    const rising = biome === 'moor' || biome === 'riss' || biome === 'wald' || biome === 'asche' || biome === 'pilz' || biome === 'schloss' || biome === 'heide' || biome === 'mb_ashford' || biome === 'mb_moorfurt' || biome === 'mb_toadwick' || biome === 'mb_kiefernklamm' || biome === 'mb_nebelhain' || biome === 'mb_thornbury' || biome === 'mb_hierophant' || biome === 'mb_eldritch';
     const area = Math.max(0.8, Math.min(1.35, (W * H) / (480 * 270)));
     const n = Math.round((snowy ? 26 : (biome === 'riss' || biome === 'asche') ? 22 : 16) * area);
     for (let i = 0; i < n; i++) {
@@ -273,7 +274,7 @@
     ctx.globalAlpha = 1;
   }
   function initView(biome) {
-    view = { biome: biome || 'wiese', t: 0, foeHidden: false, allyHidden: false, foeX: 0, allyScale: 1, allyAlpha: 1, smoke: [], hitFoe: 0, hitAlly: 0, hitFoeMax: 0, hitAllyMax: 0, atkFoe: 0, atkAlly: 0, atkKindFoe: 'atk', atkKindAlly: 'atk', faintFoe: 0, faintFoeMax: 0, faintAlly: 0, faintAllyMax: 0, cryFoe: 0, cryAlly: 0, cryFoeMax: 0, cryAllyMax: 0, cryFoeStart: 0, cryAllyStart: 0, lungeAlly: 0, lungeFoe: 0, shake: 0, floats: [], particles: [], flash: 0, ringAlly: 0, ringFoe: 0, endFade: 0 };
+    view = { biome: biome || 'wiese', t: 0, foeHidden: false, allyHidden: false, foeX: 0, allyScale: 1, allyAlpha: 1, smoke: [], hitFoe: 0, hitAlly: 0, hitFoeMax: 0, hitAllyMax: 0, atkFoe: 0, atkAlly: 0, atkKindFoe: 'atk', atkKindAlly: 'atk', atkProcMs: 0, faintFoe: 0, faintFoeMax: 0, faintAlly: 0, faintAllyMax: 0, cryFoe: 0, cryAlly: 0, cryFoeMax: 0, cryAllyMax: 0, cryFoeStart: 0, cryAllyStart: 0, lungeAlly: 0, lungeFoe: 0, shake: 0, floats: [], particles: [], flash: 0, ringAlly: 0, ringFoe: 0, endFade: 0 };
   }
   function addFloat(text, x, y, color, size, vy) {
     view.floats.push({ text, x, y, color: color || '#fff6e0', size: size || 13, life: 950, max: 950, vy: vy == null ? -20 : vy });
@@ -295,6 +296,58 @@
       function step(now) { const p = Math.min(1, (now - t0) / Math.max(1, ms)); fn(p); if (p < 1) requestAnimationFrame(step); else res(); }
       requestAnimationFrame(step);
     });
+  }
+  // 0.26.0: Prozedur-Angriff für Gegner ohne eigene Angriffsbilder (Elie-Gratis-Pakete).
+  function procColor(style, kind) {
+    const c = { hierophant: ['#c88aff', '#ff7a9a'], eldritch: ['#ff5a8a', '#b06aff'], ghost: ['#a8e8ff', '#d8f6ff'], plague: ['#b8e05a', '#7a9a3a'], brute: ['#ffb24a', '#ff6a3a'], slash: ['#ffd8c8', '#ff8a7a'], machine: ['#ffd27a', '#b8c8d8'], ice: ['#a8e0ff', '#ffffff'], dragon: ['#ff7a5a', '#ffd06a'] }[style] || ['#fff2b0', '#ffd27a'];
+    return kind === 'magic' ? [c[1], c[0]] : c;
+  }
+  function drawProcFx(ctx, proc, p, plat, size) {
+    if (p < 0.22 || p > 0.86) return;
+    const q = (p - 0.22) / 0.64, fade = Math.sin(q * Math.PI), cols = procColor(proc.style, proc.kind);
+    const cx = plat.x - size * 0.18, cy = plat.y - size * 0.42;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    if (proc.kind === 'magic') {
+      ctx.globalAlpha = 0.7 * fade; ctx.strokeStyle = cols[0]; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(cx, cy + size * 0.12, 12 + q * size * 0.5, 5 + q * size * 0.2, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = cols[1]; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(cx, cy + size * 0.12, 6 + q * size * 0.38, 3 + q * size * 0.14, 0, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + q * 1.4, r0 = size * 0.12, r1 = size * (0.26 + q * 0.3); ctx.globalAlpha = 0.55 * fade; ctx.strokeStyle = i % 2 ? cols[0] : cols[1]; ctx.lineWidth = i % 3 === 0 ? 2.5 : 1.5; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0 * 0.75); ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1 * 0.75); ctx.stroke(); }
+    } else {
+      for (let k = 0; k < (proc.style === 'eldritch' ? 3 : 2); k++) {
+        const rad = size * (0.34 + q * 0.2) + k * 9;
+        ctx.globalAlpha = (0.8 - k * 0.2) * fade; ctx.strokeStyle = cols[k % 2]; ctx.lineWidth = 3 - k * 0.5;
+        ctx.beginPath(); ctx.arc(cx, cy, rad, Math.PI * 0.66 + q * 0.5, Math.PI * (1.28 + k * 0.06) + q * 0.5); ctx.stroke();
+      }
+      if (proc.style === 'machine' || proc.style === 'brute' || proc.style === 'dragon') {
+        ctx.globalAlpha = 0.5 * fade; ctx.fillStyle = cols[1];
+        for (let i = 0; i < 5; i++) { const a = -0.4 + i * 0.55 + q, r = size * (0.28 + q * 0.35); ctx.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * 0.7), 3, 3); }
+      }
+    }
+    ctx.restore();
+  }
+  function drawFoeProc(ctx, foe, proc, fs, fa, sh, blink, t) {
+    const p = Math.max(0, Math.min(1, 1 - Math.max(0, view.atkFoe) / Math.max(1, view.atkProcMs || proc.ms)));
+    // 0..0.3 Ausholen (zurück, zusammensinken, dunkler), 0.3..0.65 Zuschlagen (vor, größer, heller), 0.65..1 zurückgleiten.
+    const s = p < 0.3 ? -(p / 0.3) : p < 0.65 ? Math.sin(((p - 0.3) / 0.35) * Math.PI * 0.5) : Math.cos(((p - 0.65) / 0.35) * Math.PI * 0.5);
+    const lx = proc.kind === 'magic' ? 10 : 30, ly = proc.kind === 'magic' ? 6 : 24;
+    const dx = Math.round(-lx * s * 0.85), dy = Math.round(ly * s * (proc.kind === 'magic' ? 0.4 : 1));
+    let sc = 1;
+    if (p < 0.3) sc = 1 - 0.08 * (p / 0.3);
+    else if (p < 0.65) sc = 1 + 0.15 * Math.sin(((p - 0.3) / 0.35) * Math.PI * 0.5);
+    else sc = 1.15 - 0.15 * ((p - 0.65) / 0.35);
+    if (proc.kind === 'magic') sc *= 1.03 + 0.04 * Math.sin(p * Math.PI);
+    const dark = p < 0.3 ? 1 - 0.26 * (p / 0.3) : p < 0.65 ? 0.74 + 0.32 * ((p - 0.3) / 0.35) : 1;
+    const size = Math.round(L.foe.s * sc);
+    const px = Math.round(fs.x - fa.x * size) + Math.round(view.foeX || 0) + sh + dx;
+    const py = Math.round(fs.y - fa.y * size) + dy;
+    drawProcFx(ctx, proc, p, L.foePlat, L.foe.s);
+    if (!blink) {
+      ctx.save();
+      if (dark < 0.995) ctx.filter = 'brightness(' + dark.toFixed(2) + ') saturate(1.18)';
+      Art.drawSpeciesAnim(ctx, foe.species, 'idle', Art.animIndex(foe.species, t, 0), px, py, size, false);
+      ctx.restore();
+    }
   }
   function drawStage() {
     const canvas = $('battle-canvas'); if (!canvas || !view) return;
@@ -352,6 +405,7 @@
       const cryOn = view.cryFoe > 0, cryInfo = (cryOn || view.atkFoe > 0) ? Art.attackAnim(foe.species, false, 'atk') : null;
       const cryAnim = cryOn && view.atkFoe <= 0 && !!cryInfo;
       const atkInfo = view.atkFoe > 0 ? Art.attackAnim(foe.species, false, view.atkKindFoe) : null;
+      const proc = (view.atkFoe > 0 && !atkInfo && Art.procAttack) ? Art.procAttack(foe.species, view.atkKindFoe) : null;
       const faintInfo = view.faintFoe > 0 ? Art.animInfo(foe.species, 'south', 'faint') : null;
       const hitInfo = view.hitFoe > 0 && !faintInfo ? Art.animInfo(foe.species, 'south', 'hit') : null;
       let anim = 'idle', fr;
@@ -374,8 +428,10 @@
         ctx.strokeStyle = '#fff2b0'; ctx.lineWidth = 2; ctx.globalAlpha = 1 - p;
         ctx.beginPath(); ctx.ellipse(L.foeRing.x, L.foeRing.y, 20 + p * 50, 7 + p * 18, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
       }
-      if (!blink) Art.drawSpeciesAnim(ctx, foe.species, anim, fr, x, y, L.foe.s, false);
+            if (proc) drawFoeProc(ctx, foe, proc, fs, fa, sh, blink, t);
+      else if (!blink) Art.drawSpeciesAnim(ctx, foe.species, anim, fr, x, y, L.foe.s, false);
     }
+
     // Verbündeter
     if (ally && !view.allyHidden) {
       const cryOn = view.cryAlly > 0, cryInfo = (cryOn || view.atkAlly > 0) ? Art.attackAnim(ally.species, true, 'atk') : null;
@@ -663,9 +719,12 @@
     // Animationsart der Attacke: normaler Angriff, Spezialangriff physisch oder magisch. Bild-Monster spielen ihre eigene Animation,
     // der Sprung dauert so lange wie sie; ohne eigene Animation bleibt es bei 250 ms.
     const kind = mv.basic ? 'atk' : mv.cat === 'phys' ? 'phys' : mv.cat === 'spec' ? 'magic' : 'atk';
-    const atkAnim = Art.attackAnim(attacker.species, side === 'ally', kind), lungeMs = atkAnim ? atkAnim.ms : 250;
+    const atkAnim = Art.attackAnim(attacker.species, side === 'ally', kind);
+    const proc = !atkAnim && side === 'foe' && Art.procAttack ? Art.procAttack(attacker.species, kind) : null;
+    const lungeMs = atkAnim ? atkAnim.ms : proc ? proc.ms : 250;
     playEventSfx(attacker.species, kind);
-    if (side === 'ally') { view.atkKindAlly = kind; if (atkAnim) view.atkAlly = lungeMs; await tween(lungeMs, (p) => { view.lungeAlly = Math.sin(p * Math.PI); }); view.lungeAlly = 0; view.atkAlly = 0; }
+    if (!atkAnim && proc) { view.atkKindFoe = kind; view.atkProcMs = proc.ms; view.atkFoe = proc.ms; await tween(proc.ms, () => {}); view.lungeFoe = 0; view.atkFoe = 0; view.atkProcMs = 0; }
+    else if (side === 'ally') { view.atkKindAlly = kind; if (atkAnim) view.atkAlly = lungeMs; await tween(lungeMs, (p) => { view.lungeAlly = Math.sin(p * Math.PI); }); view.lungeAlly = 0; view.atkAlly = 0; }
     else { view.atkKindFoe = kind; if (atkAnim) view.atkFoe = lungeMs; await tween(lungeMs, (p) => { view.lungeFoe = Math.sin(p * Math.PI); }); view.lungeFoe = 0; view.atkFoe = 0; }
     defender.hp = Math.max(0, defender.hp - r.dmg);
     playEventSfx(defender.species, 'hit');
@@ -813,7 +872,9 @@
     const foe = battle.foe; foe.hp = 0; view.hitFoe = 0; updateHud();
     // Besiegt-Animation: Der Gegner bricht sichtbar zusammen, bevor er ausgeblendet wird (ohne Animation wie bisher sofort ausblenden).
     const fm = Art.faintMs(foe.species, false), t0 = performance.now();
-    if (fm) { view.faintFoe = fm; view.faintFoeMax = fm; playEventSfx(foe.species, 'faint'); } else view.foeHidden = true;
+    // 0.26.0: Auch ohne eigene Besiegt-Bilder (Elie-Gratis-Pakete) ertönt der Besiegt-Klang.
+    playEventSfx(foe.species, 'faint');
+    if (fm) { view.faintFoe = fm; view.faintFoeMax = fm; } else view.foeHidden = true;
     await say(battle.wild ? 'Wildes ' + foe.name + ' wurde besiegt!' : foe.name + ' wurde besiegt!', Math.max(880, Math.round(fm * 0.9)));
     if (fm) { const rest = Math.min(600, fm - (performance.now() - t0)); if (rest > 0) await sleep(rest); view.foeHidden = true; view.faintFoe = 0; }
     const mult = battle.kind === 'wild' ? 1 : 1.35;

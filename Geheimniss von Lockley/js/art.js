@@ -109,7 +109,22 @@
     starter2: dragonLineDef('starter2', 17),
     // 0.14.0: Der Kapellenchor (Wegweiser-Miniboss von Ravenshollow): 8 Rotationen, davon Ruhe in Süd/Nord (1 Bild)
     // und ein Angriff in Süd/Nord (5 Bilder). Fehlende Ansichten/Animationen fallen auf Süd/Ruhe/Angriff zurück.
-    kapellenchor: imgDef('kapellenchor', { idleFrames: { south: 1, north: 1 }, atkFrames: { south: 5, north: 5 } })
+    kapellenchor: imgDef('kapellenchor', { idleFrames: { south: 1, north: 1 }, atkFrames: { south: 5, north: 5 } }),
+    // 0.26.0: Elie-Studio-Pakete (Gratis-Teile). Idle aus dem Paket, Laufen wo enthalten; fehlende Angriffsbilder
+    // ersetzt die Prozedur-Animation in js/battle.js (Verschieben, Skalieren, Abdunkeln, VFX).
+    hierophant: imgDef('hierophant', { atk: null, anims: { walk: { south: 8, north: 8, east: 8, west: 8 } } }),
+    eldritch: imgDef('eldritch', { atk: null }),
+    gruftklage: imgDef('gruftklage', { atk: null, hover: true }),
+    pestkriecher: imgDef('pestkriecher', { atk: null, anims: { walk: { south: 8, north: 8, east: 8, west: 8 } } }),
+    berserkerwolf: imgDef('berserkerwolf', { atkFrames: { south: 16, north: 18 }, anims: { walk: { south: 8, north: 8, east: 8, west: 8 } } }),
+    glutkoloss: imgDef('glutkoloss', { atk: null }),
+    blutrichter: imgDef('blutrichter', { atk: null }),
+    siechenprediger: imgDef('siechenprediger', { atk: null, anims: { walk: { south: 8, north: 8, east: 8, west: 8 } } }),
+    eisenbild: imgDef('eisenbild', { atk: null, anims: { walk: { south: 8, north: 8, east: 8, west: 8 } } }),
+    bronzelast: imgDef('bronzelast', { atk: null, anims: { walk: { south: 8, north: 8, east: 8, west: 8 } } }),
+    eiswinter: imgDef('eiswinter', { atk: null, anims: { walk: { south: 8, north: 8, east: 8, west: 8 } } }),
+    abgrundhetzer: imgDef('abgrundhetzer', { atkFrames: { south: 16, north: 16 }, anims: { walk: { south: 8, north: 8, east: 8, west: 8 } } }),
+    karminschwinge: imgDef('karminschwinge', { atk: null, anims: { walk: { south: 8, north: 8, east: 8, west: 8 } } })
   };
   const IMG = {};
   (function loadImgSpecies() {
@@ -268,6 +283,21 @@
     const cx = Math.max(0.34, Math.min(0.66, (left + right + 1) / 2 / SPECIES_SIZE));
     return { x: cx, y };
   }
+  // 0.26.0: Prozedur-Angriffe für Bild-Monster ohne eigene Angriffsbilder (Gratis-Teile der Elie-Pakete).
+  // Der Schaden, das Zielen und die Trefferwirkung bleiben im Kampfsystem; hier kommt nur die Bewegung dazu.
+  const PROC = {
+    hierophant: { style: 'hierophant', ms: 560 }, eldritch: { style: 'eldritch', ms: 620 },
+    gruftklage: { style: 'ghost', ms: 460 }, pestkriecher: { style: 'plague', ms: 460 },
+    glutkoloss: { style: 'brute', ms: 560 }, blutrichter: { style: 'slash', ms: 500 },
+    siechenprediger: { style: 'plague', ms: 500 }, eisenbild: { style: 'machine', ms: 520 },
+    bronzelast: { style: 'machine', ms: 580 }, eiswinter: { style: 'ice', ms: 580 },
+    karminschwinge: { style: 'dragon', ms: 520 }
+  };
+  Art.procAttack = function (id, kind) {
+    const p = PROC[id]; if (!p) return null;
+    const k = kind === 'phys' || kind === 'magic' ? kind : 'atk';
+    return { style: p.style, kind: k, ms: Math.round(p.ms * (k === 'magic' ? 1.15 : k === 'phys' ? 1.05 : 1)) };
+  };
   // Gehört die Art zu den schwebenden Monstern?
   Art.isHover = function (id) { return !!(IMG_DEFS[id] && IMG_DEFS[id].hover); };
   // Fußpunkt (x, y) der Art als Anteil der Sprite-Größe (0..1); back = true für die Rückansicht.
@@ -2147,6 +2177,90 @@
     shadeScene(x, { horizon: HZ, vignette: 0.42, bottom: 0.32, top: 0.14 });
   };
   SCENES.mb_toadwick.hd = true;
+
+  // 0.26.0: Eigener Kampfhintergrund für den Abyssal Hierophant (Pinecliff). Versunkene Abtei unter rotem Mond,
+  // gotische Bögen, schwingende Glocke, Kerzen im Wasser – Farben wie das Monster (Elfenbein, Karmin, Violett).
+  SCENES.mb_hierophant = function (x) {
+    const HZ = 306;
+    gradDither(x, 0, 0, DW, HZ, ['#07050e', '#100a1e', '#1a0f30', '#2a1242', '#40163e', '#551a3a'], false);
+    starsDev(x, 861, 12, 140);
+    // Roter Mond mit dunklem Kern (Eklipse)
+    glow(x, 742, 96, 150, '#c83a5a', 0.2); glow(x, 742, 96, 92, '#ff7090', 0.16);
+    pad(x, 742, 96, 46, 46, '#6a1e3a'); pad(x, 742, 96, 40, 40, '#3a1024'); pad(x, 744, 94, 35, 35, '#120816');
+    pad(x, 738, 86, 36, 34, '#180b20');
+    cloudDev(x, 330, 128, 210, 0.18, ['#1a0e28', '#2a163a', '#42204a', '#8a5a78']);
+    cloudDev(x, 900, 152, 170, 0.16, ['#1a0e28', '#2a163a', '#42204a', '#8a5a78']);
+    // Gotische Abtei-Silhouette mit hohen Bögen
+    x.fillStyle = '#120a1e'; x.fillRect(0, 180, DW, HZ - 180);
+    for (const [tx, tw, th] of [[40, 34, 160], [150, 28, 130], [250, 30, 150], [610, 30, 150], [700, 28, 130], [818, 34, 160]]) {
+      poly(x, [[tx, HZ], [tx, HZ - th], [tx + tw * 0.5, HZ - th - 34], [tx + tw, HZ - th], [tx + tw, HZ]], '#150c22');
+      poly(x, [[tx + 2, HZ - 4], [tx + 2, HZ - th + 4], [tx + tw * 0.5, HZ - th - 24], [tx + tw - 2, HZ - th + 4], [tx + tw - 2, HZ - 4]], '#1e1230');
+    }
+    // Große Spitzbögen mit violettem Licht dazwischen
+    for (const [ax, aw, ah] of [[310, 96, 150], [430, 110, 176], [560, 96, 150]]) {
+      glow(x, ax + aw * 0.5, HZ - ah * 0.45, aw * 0.9, '#8a4ad8', 0.16);
+      poly(x, [[ax, HZ], [ax, HZ - ah + 24], [ax + aw * 0.5, HZ - ah - 26], [ax + aw, HZ - ah + 24], [ax + aw, HZ]], '#0d0716');
+      poly(x, [[ax + 6, HZ], [ax + 6, HZ - ah + 28], [ax + aw * 0.5, HZ - ah - 14], [ax + aw - 6, HZ - ah + 28], [ax + aw - 6, HZ]], '#2a1646');
+      poly(x, [[ax + 10, HZ], [ax + 10, HZ - ah + 32], [ax + aw * 0.5, HZ - ah - 4], [ax + aw - 10, HZ - ah + 32], [ax + aw - 10, HZ]], '#3c1c5c');
+    }
+    // Rosette im Mittelfenster
+    glow(x, 485, 176, 40, '#ff7aa8', 0.3); pad(x, 485, 176, 14, 14, '#ff9ac0'); pad(x, 485, 176, 7, 7, '#2a0f2e');
+    for (const [dx, dy] of [[-20, 0], [20, 0], [0, -20], [0, 20], [-14, -14], [14, 14], [-14, 14], [14, -14]]) pad(x, 485 + dx, 176 + dy, 5, 5, '#c8547a');
+    // Glocke an langer Kette
+    pixLine(x, 485, 0, 485, 108, 3, '#3a2430'); pixLine(x, 481, 104, 489, 104, 3, '#5a3a3c');
+    glow(x, 485, 128, 34, '#ff8860', 0.18);
+    pad(x, 485, 124, 8, 15, '#6a4a3e'); pad(x, 485, 142, 18, 12, '#8a6248'); pad(x, 485, 152, 22, 7, '#4a3430'); pad(x, 485, 160, 5, 6, '#2a1a1c');
+    pad(x, 477, 136, 3, 8, '#c89a6a');
+    // Boden: überschwemmte Kirche, dunkles Wasser mit Spiegelstreifen
+    gradDither(x, 0, HZ, DW, DH - HZ, ['#241434', '#1c102a', '#150c22', '#10081a', '#0a0612', '#07040c'], false);
+    for (let i = 0; i < 16; i++) { const py = HZ + 8 + i * 17; x.fillStyle = i % 2 ? '#3a1c50' : '#12091e'; x.globalAlpha = 0.45; x.fillRect(0, py, DW, 2); x.globalAlpha = 1; }
+    const R = rng(863);
+    for (let i = 0; i < 24; i++) { const wx = R() * DW, wy = HZ + 12 + R() * 190, wl = 20 + R() * 50; glow(x, wx, wy, 12, '#a05ad8', 0.16); pixLine(x, wx - wl * 0.5, wy, wx + wl * 0.5, wy, 2, i % 3 ? '#5a3a8a' : '#c08ad8'); }
+    for (const [cx2, cy2, ch] of [[90, 336, 34], [140, 342, 26], [360, 330, 30], [590, 332, 32], [650, 340, 24], [880, 334, 30], [920, 342, 24], [260, 350, 22], [760, 348, 24]]) {
+      glow(x, cx2, cy2 - 12, 18, '#ffd27a', 0.45); x.fillStyle = '#fff0c0'; x.fillRect(cx2 - 2, cy2 - 14, 4, 14); x.fillStyle = '#e8b860'; x.fillRect(cx2 - 3, cy2 - 2, 6, 3); x.fillStyle = '#fff6d8'; x.fillRect(cx2 - 1, cy2 - 18, 2, 4);
+    }
+    // Kerzen auf Steinblöcken und ein Altar in der Mitte
+    pad(x, 486, 380, 56, 10, '#1a1024'); pad(x, 486, 368, 46, 8, '#2e1c40'); pad(x, 486, 358, 30, 6, '#4a2a5a');
+    glow(x, 486, 344, 24, '#c85a9a', 0.3); pad(x, 486, 344, 9, 14, '#d8b090');
+    for (let i = 0; i < 26; i++) { const fx = R() * DW, fy = 160 + R() * 190; glow(x, fx, fy, 6, i % 2 ? '#ffb0c8' : '#b07ae8', 0.4); x.fillStyle = i % 2 ? '#ffe0ec' : '#dcc0ff'; x.fillRect(Math.round(fx), Math.round(fy), 2, 2); }
+    fogDev(x, 865, 20, HZ - 40, HZ + 10, '#8a6ab0', 0.16, 0, DW); fogDev(x, 867, 14, 360, 520, '#6a4a90', 0.14, 0, DW);
+    shadeScene(x, { horizon: HZ, vignette: 0.46, bottom: 0.36, top: 0.16 });
+  };
+  SCENES.mb_hierophant.hd = true;
+
+  // 0.26.0: Eigener Kampfhintergrund für den Eldritch Horror (Toadwick). Fleischlicher Schlund im Violett-Rot,
+  // Tentakel, Augen im Dunkeln und ein leuchtender Riss – passend zu Karmin und Violett des Monsters.
+  SCENES.mb_eldritch = function (x) {
+    const HZ = 302;
+    gradDither(x, 0, 0, DW, HZ, ['#0a0410', '#170618', '#2a0820', '#440c26', '#5e102c', '#3a0a24'], false);
+    // Zentraler Riss mit violettem Licht
+    glow(x, 480, 150, 190, '#8a3ac8', 0.22); glow(x, 480, 150, 120, '#ff4a7a', 0.2);
+    poly(x, [[452, 40], [474, 92], [466, 150], [488, 214], [476, 300], [504, 300], [492, 214], [514, 150], [504, 92], [520, 40]], '#1a0820');
+    poly(x, [[468, 70], [482, 108], [477, 152], [492, 210], [485, 270], [496, 270], [490, 208], [505, 150], [496, 108], [506, 70]], '#b04ae0');
+    poly(x, [[480, 104], [487, 150], [482, 206], [490, 206], [495, 150], [489, 104]], '#ffd0f0');
+    // Riesige Tentakel von links, rechts und oben
+    const tent = (pts, col, col2) => { for (let i = 0; i < pts.length - 1; i++) { const [x0, y0, r0] = pts[i], [x1, y1, r1] = pts[i + 1]; for (let s = 0; s <= 6; s++) { const t2 = s / 6, cx2 = x0 + (x1 - x0) * t2, cy2 = y0 + (y1 - y0) * t2, cc = s % 2 ? col : col2; pad(x, cx2 + 2, cy2 + 3, r0 + (r1 - r0) * t2, (r0 + (r1 - r0) * t2) * 0.82, '#12061a'); } for (let s = 0; s <= 5; s++) { const t2 = s / 6, cx2 = x0 + (x1 - x0) * t2, cy2 = y0 + (y1 - y0) * t2, cc = s % 2 ? col : col2; pad(x, cx2, cy2, (r0 + (r1 - r0) * t2) * 0.82, (r0 + (r1 - r0) * t2) * 0.68, cc); } } };
+    tent([[-20, 330, 34], [70, 280, 28], [130, 220, 22], [110, 150, 16], [60, 120, 10], [20, 140, 5]], '#5a1030', '#7a183c');
+    tent([[-10, 190, 28], [60, 170, 22], [140, 185, 18], [210, 150, 12], [220, 100, 7], [200, 70, 4]], '#6a1438', '#8a2044');
+    tent([[980, 340, 34], [900, 290, 28], [840, 230, 22], [870, 160, 16], [920, 130, 10], [950, 150, 5]], '#5a1030', '#7a183c');
+    tent([[990, 200, 28], [910, 180, 22], [830, 195, 18], [760, 160, 12], [750, 108, 7], [770, 76, 4]], '#6a1438', '#8a2044');
+    tent([[300, 20, 26], [340, 70, 22], [400, 90, 18], [430, 60, 12], [420, 20, 6]], '#4a0e2c', '#6a1638');
+    tent([[670, 20, 26], [630, 72, 22], [570, 96, 18], [540, 62, 12], [550, 20, 6]], '#4a0e2c', '#6a1638');
+    // Augen im Dunkeln
+    for (const [ex, ey, er, col] of [[150, 100, 11, '#ffd05a'], [815, 112, 9, '#ffd05a'], [310, 150, 8, '#ff7aa8'], [660, 138, 12, '#ff7aa8'], [250, 60, 6, '#c8ff8a'], [730, 54, 7, '#c8ff8a']]) {
+      glow(x, ex, ey, er * 2.6, col, 0.34); pad(x, ex, ey, er, er * 0.72, '#1a0810'); pad(x, ex, ey, er * 0.62, er * 0.58, col); x.fillStyle = '#1a0810'; x.fillRect(Math.round(ex - 1), Math.round(ey - Math.round(er * 0.58)), 2, Math.round(er * 1.16));
+    }
+    // Fleischboden mit Adern
+    gradDither(x, 0, HZ, DW, DH - HZ, ['#3a0c22', '#321020', '#2a0e1c', '#220a18', '#1a0812', '#12050c'], false);
+    const R = rng(867);
+    for (let i = 0; i < 18; i++) { const yv = HZ + 12 + R() * 200; x.fillStyle = i % 2 ? '#4a1430' : '#160610'; x.globalAlpha = 0.5; x.fillRect(0, yv, DW, 3 + (i % 2)); x.globalAlpha = 1; }
+    for (let i = 0; i < 20; i++) { const vx = R() * DW, vy = HZ + 8 + R() * 170; pixLine(x, vx, vy, vx + (R() - 0.5) * 120, vy + 20 + R() * 40, 2, i % 3 ? '#7a1c40' : '#a82a58'); if (i % 4 === 0) glow(x, vx, vy, 12, '#d84a7a', 0.2); }
+    for (const [px2, py2, pr] of [[120, 410, 26], [230, 430, 18], [780, 416, 28], [870, 438, 18], [480, 470, 34]]) { pad(x, px2, py2, pr * 2.2, pr * 0.42, '#160610'); pad(x, px2, py2 - 2, pr, pr * 0.6, '#5a1434'); pad(x, px2 - pr * 0.2, py2 - pr * 0.3, pr * 0.5, pr * 0.3, '#8a2450'); }
+    for (let i = 0; i < 34; i++) { const fx = R() * DW, fy = 80 + R() * 300, col = i % 3 ? '#ff7aa8' : '#c08aff'; glow(x, fx, fy, 7, col, 0.4); x.fillStyle = col; x.fillRect(Math.round(fx), Math.round(fy), 2, 2); }
+    fogDev(x, 869, 20, HZ - 40, HZ + 14, '#a04ad0', 0.15, 0, DW); fogDev(x, 871, 14, 360, 520, '#7a2a9a', 0.14, 0, DW);
+    shadeScene(x, { horizon: HZ, vignette: 0.46, bottom: 0.36, top: 0.16 });
+  };
+  SCENES.mb_eldritch.hd = true;
 
   SCENES.mb_ashford = function (x) {
     const HZ = 300;

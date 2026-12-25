@@ -1,4 +1,4 @@
-/* Geheimnis von Lockley – Credits-Daten (aus assets/audio/music/CREDITS.txt erzeugt, Stand v0.25.0) */
+/* Geheimnis von Lockley – Credits-Daten (aus assets/audio/music/CREDITS.txt erzeugt, Stand v0.26.0) */
 (function () {
   'use strict';
   const NB = (window.NB = window.NB || {});
@@ -340,6 +340,160 @@
     "title": "Creature Monster Alien Vocal FX-8.wav",
     "author": "CVLTIV8R",
     "id": 803037
+  },
+  {
+    "file": "fs-wraith-moan.ogg",
+    "use": "Schrei & Besiegt: Die Gruftklage; Schrei: Abyssal Hierophant",
+    "title": "Ghost Scream",
+    "author": "onderwish",
+    "id": 469141
+  },
+  {
+    "file": "fs-eerie-scream.ogg",
+    "use": "Normaler Angriff & Magischer Angriff: Die Gruftklage",
+    "title": "synthetic eerie scream 03",
+    "author": "rubberduck9999",
+    "id": 676313
+  },
+  {
+    "file": "fs-zombie-growl.ogg",
+    "use": "Schrei & Angriffe: Der Pestkriecher; Schrei: Der Siechenprediger",
+    "title": "Zombie Growl 2.wav",
+    "author": "tonsil5",
+    "id": 555415
+  },
+  {
+    "file": "fs-zombie-death.ogg",
+    "use": "Besiegt: Der Pestkriecher, Der Siechenprediger, Der Blutrichter",
+    "title": "Rotten Zombie Death",
+    "author": "scorpion67890",
+    "id": 151710
+  },
+  {
+    "file": "fs-demon-growl.ogg",
+    "use": "Schrei & Angriffe: Der Blutrichter, Der Siechenprediger, Der Abgrundhetzer; Schrei: Das Eisenbild",
+    "title": "Demon Growl for Halloween Spooky Creepy Scary Monster Ghoul Ghost Sounds",
+    "author": "Voices_Of_Marz",
+    "id": 444445
+  },
+  {
+    "file": "fs-deep-roar.ogg",
+    "use": "Schrei & Angriffe: Der Glutkoloss, Die Bronzelast, Der Eiswinter",
+    "title": "NPX Deep Roar Echo 1.wav",
+    "author": "noahpardo",
+    "id": 345736
+  },
+  {
+    "file": "fs-steam-hiss.ogg",
+    "use": "Schrei & Angriffe: Der Glutkoloss, Das Eisenbild, Die Bronzelast",
+    "title": "R19-39-Steam Hiss.wav",
+    "author": "craigsmith",
+    "id": 479296
+  },
+  {
+    "file": "fs-ice-freeze.ogg",
+    "use": "Schrei & Magischer Angriff: Der Eiswinter",
+    "title": "Ice Spell Freeze",
+    "author": "Qvantor",
+    "id": 880760
+  },
+  {
+    "file": "fs-ice-crack.ogg",
+    "use": "Schrei & Angriffe: Der Eiswinter",
+    "title": "Ice Crack 1",
+    "author": "j_p_higgins",
+    "id": 262635
+  },
+  {
+    "file": "fs-ghost-wolf.ogg",
+    "use": "Schrei & Angriffe: Der Berserkerwolf, Der Abgrundhetzer",
+    "title": "Scary Ghost Wolf Howling.wav",
+    "author": "BrainClaim",
+    "id": 267179
+  },
+  {
+    "file": "fs-crimson-roar.ogg",
+    "use": "Schrei & Angriffe: Die Karminschwinge",
+    "title": "Dragon Roar",
+    "author": "tambascot",
+    "id": 203105
+  },
+  {
+    "file": "fs-cthulhu-roar.ogg",
+    "use": "Schrei & Angriffe: Eldritch Horror; Schrei: Der Abgrundhetzer",
+    "title": "Cthulhu Roar.wav",
+    "author": "scorpion67890",
+    "id": 151709
+  },
+  {
+    "file": "fs-tentacle-strike.ogg",
+    "use": "Angriffe: Eldritch Horror; Schrei: Der Pestkriecher",
+    "title": "DCA Wet Tentacle Strikes.aif",
+    "author": "darcyadam",
+    "id": 651505
+  },
+  {
+    "file": "fs-gore-splat.ogg",
+    "use": "Angriffe & Treffer: Eldritch Horror, Der Pestkriecher, Der Siechenprediger",
+    "title": "goreSplat.wav",
+    "author": "ThefitzyG",
+    "id": 414296
+  },
+  {
+    "file": "fs-metal-impact.ogg",
+    "use": "Angriffe, Treffer & Besiegt: Der Glutkoloss, Der Blutrichter, Das Eisenbild, Die Bronzelast; Spezialangriff: Abyssal Hierophant",
+    "title": "snd_ImpactHeavyMetal05.wav",
+    "author": "dorian.mastin",
+    "id": 381589
+  },
+  {
+    "file": "fs-slash.ogg",
+    "use": "Angriffe: Der Blutrichter, Abyssal Hierophant",
+    "title": "Slash1.ogg",
+    "author": "Wenpire",
+    "id": 574821
+  },
+  {
+    "file": "fs-cannon-shot.ogg",
+    "use": "Schrei & Magischer Angriff: Die Bronzelast",
+    "title": "GUNArtl_69thFieldArtilleryGun01_InMotionAudio_FREESampleSunday.wav",
+    "author": "InMotionAudio",
+    "id": 702245
+  },
+  {
+    "file": "fs-servo.ogg",
+    "use": "Schrei & Angriffe: Das Eisenbild",
+    "title": "MOTRSrvo_Robotic Servo Short Arm Movement",
+    "author": "harrisonlace",
+    "id": 875419
+  },
+  {
+    "file": "fs-dark-bell.ogg",
+    "use": "Schrei & Magischer Angriff: Abyssal Hierophant",
+    "title": "Dissonant Bell — Haunted Toll",
+    "author": "lucasmorgan1",
+    "id": 884127
+  },
+  {
+    "file": "fs-giant-stomp.ogg",
+    "use": "Schrei: Der Glutkoloss; Angriffe: Der Eiswinter, Die Bronzelast",
+    "title": "Giant Monster Stomp",
+    "author": "JoelEleven",
+    "id": 719353
+  },
+  {
+    "file": "fs-steam-engine.ogg",
+    "use": "Schrei & Besiegt: Die Bronzelast",
+    "title": "steam engine loop.wav",
+    "author": "stib",
+    "id": 487748
+  },
+  {
+    "file": "fs-demon-whisper.ogg",
+    "use": "Schrei & Magischer Angriff: Abyssal Hierophant, Der Siechenprediger, Der Blutrichter",
+    "title": "Demonic Whisper",
+    "author": "Magnesus",
+    "id": 438989
   }
 ];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -358,6 +512,7 @@
       '</ul></section>' +
       '<section class="credits-sec"><h3>Grafik</h3><ul class="credits-list">' +
         '<li><span class="credits-work">PixelLab</span><span class="credits-by">Generierte Monster, Charaktere und Items.</span></li>' +
+        '<li><span class="credits-work">elie automata</span><span class="credits-by">Monster-Pakete: Eldritch Horror, Voidstalker / Sanctuary Plague Inquisitor, Grave Wraith, Plague Aberration, Mutated Executioner, Furnace Juggernaut, Wasted Land Pack, Blizzard Crystal Behemoth, Abyssal Dreadwolf, Crimson Dragon, Werewolf Berserker. Pflicht-Credit laut Paketlizenzen (&bdquo;elie automata&ldquo;). Quelle: <a class="credits-src" href="https://elie-automata.itch.io" target="_blank" rel="noopener">elie-automata.itch.io &#8599;</a></span></li>' +
       '</ul></section>' +
       '<section class="credits-sec"><h3>Schrift</h3><ul class="credits-list">' +
         '<li><span class="credits-work">Spectral</span><span class="credits-by">Production Type &middot; SIL Open Font License 1.1 &middot; Lizenztext: <a class="credits-src" href="assets/fonts/spectral/OFL.txt" target="_blank" rel="noopener">OFL.txt &#8599;</a></span></li>' +

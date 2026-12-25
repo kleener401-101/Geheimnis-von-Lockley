@@ -21,6 +21,64 @@
     rotdrache: { key: 'rotdrache', species: 'rotdrache', name: 'Rotdrache Erzunterweltler', town: 'ashford', x: 8, y: 22, flag: 'dragon_rotdrache', level: 30, gold: 700, block: [[8, 21], [8, 22], [8, 23]] },
     sternstaub: { key: 'sternstaub', species: 'sternstaub', name: 'Sternstaub-Drache', town: 'toadwick', x: 26, y: 12, flag: 'dragon_sternstaub', level: 23, gold: 600, block: [[25, 12], [26, 12], [27, 12]] }
   };
+  // 0.26.0: Besondere Elie-Gegner. Sie stehen sichtbar und ansprechbar auf der Oberwelt, aber ohne Namensanzeige.
+  // Die beiden früheren Minibosse Werwolf (Pinecliff) und Jester (Toadwick) bleiben als besondere Encounter erhalten.
+  // Bei Routen liegt rareT zwischen 0 und 1 (Anteil der Weglänge); der Gegner steht am Wegrand, der Weg bleibt frei.
+  // Bei Städten sucht placeRares einen freien Platz rund um townAnchor.
+  const RARES = {
+    werwolf: { key: 'werwolf', species: 'werwolf', name: 'Werwolf', area: 'kiefernklamm', townAnchor: [16, 19], flag: 'rare_werwolf', level: 16, gold: 160, size: 62, biome: 'wald',
+      intro: ['Der Mond steht schief heute Nacht. Riechst du es? Regen und altes Blut.', 'Ich war einst ein Jäger wie du. Dann kam die Nacht. Zeig mir, was du noch bist.'],
+      win: ['…das Tier schläft. Wehe, du weckst es je wieder.', 'Der Wald ist hungriger geworden. Nimm, was es zurückließ – und geh.'],
+      lose: ['Der Wald verzeiht keine Schwäche. Trink an der Quelle in Pinecliff und komm wieder.'] },
+    jester: { key: 'jester', species: 'jester', name: 'Jester', area: 'toadwick', townAnchor: [15, 16], flag: 'rare_jester', level: 24, gold: 240, size: 56, biome: 'pilz',
+      intro: ['Hihihi… Eine neue Maske für mein Spiel!', 'Das Lachen endet erst, wenn einer von uns liegt. Rate, wer.'],
+      win: ['…aus mit dem Lachen. Wie still es plötzlich ist.', 'Die Bühne ist leer. Die Puppen klatschen nicht mehr.'],
+      lose: ['Hihihi! Die Pilze singen dich in den Schlaf. Wach an der Quelle in Toadwick wieder auf.'] },
+    gruftklage: { key: 'gruftklage', species: 'gruftklage', name: 'Die Gruftklage', area: 'r1', rareT: 0.42, flag: 'rare_gruftklage', level: 8, gold: 80, biome: 'wald', size: 58, cool: true,
+      intro: ['Ein kalter Zug streift den Weg, obwohl kein Blatt sich rührt. Vor dir schwebt ein Leichentuch – darunter klagt etwas, das keinen Mund mehr hat.', 'Sie flüstert deinen Namen. Sie will nicht kämpfen. Sie will, dass du bleibst.'],
+      win: ['Die Klage bricht ab. Das Tuch sinkt in sich zusammen wie trockenes Laub.', 'Zurück bleibt nur ein kalter Fleck Moos – und ein Hauch von Gruft.'],
+      lose: ['Die Klage trägt dich zurück. Wach an der letzten Quelle auf, bevor der Nebel dich ganz holt.'] },
+    berserkerwolf: { key: 'berserkerwolf', species: 'berserkerwolf', name: 'Der Berserkerwolf', area: 'r3', rareT: 0.58, flag: 'rare_berserkerwolf', level: 14, gold: 150, biome: 'wald', size: 60,
+      intro: ['Zwischen den alten Bäumen bricht ein Schatten durch das Unterholz. Eisenplatten knirschen, als der Wolf die Zähne fletscht.', 'Er heult nicht. Er senkt nur den Kopf – und stürmt los.'],
+      win: ['Der Berserkerwolf bricht im Lauf zusammen. Das Eisen auf seinen Schultern ist zersplittert.', 'Aus seinem Fell steigt Dampf. Der Pass ist wieder still.'],
+      lose: ['Seine Klauen sind schneller als dein Blick. Die Quelle in der letzten Stadt wartet auf dich.'] },
+    pestkriecher: { key: 'pestkriecher', species: 'pestkriecher', name: 'Der Pestkriecher', area: 'r8', rareT: 0.5, flag: 'rare_pestkriecher', level: 22, gold: 230, biome: 'pilz', size: 60,
+      intro: ['Der Boden unter den Pilzen bewegt sich. Etwas Bleiches schiebt sich zwischen den Stielen hervor, und aus seinen Wunden tropft schwarze Brühe.', 'Es zischt, als es dich wittert. Der Sporeway riecht plötzlich nach Krankheit.'],
+      win: ['Der Pestkriecher zerfällt in sich zusammen. Die Brühe versickert im Boden und hinterlässt verbrannte Erde.', 'Ein letztes Zucken, dann ist es still.'],
+      lose: ['Die Seuche kriecht in deine Knochen. Du erwachst an der letzten Quelle – schwach, aber am Leben.'] },
+    glutkoloss: { key: 'glutkoloss', species: 'glutkoloss', name: 'Der Glutkoloss', area: 'r7', rareT: 0.55, flag: 'rare_glutkoloss', level: 30, gold: 330, biome: 'asche', size: 66,
+      intro: ['Auf dem Cinder Trail stiebt Funkenregen auf. Ein Koloss aus geschwärztem Eisen stapft aus dem Rauch, in seiner Brust glüht ein Ofen wie ein zweites Herz.', 'Dampf zischt aus seinen Schultern. Er hat dich gesehen.'],
+      win: ['Der Ofen in seiner Brust erlischt. Der Koloss kippt mit einem langen Ächzen in die Schlacke.', 'Aus den Rissen steigt nur noch kalter Rauch.'],
+      lose: ['Die Glut versengt dir die Sinne. Wach an der letzten Quelle auf – der Koloss wartet weiter auf dem Trail.'] },
+    blutrichter: { key: 'blutrichter', species: 'blutrichter', name: 'Der Blutrichter', area: 'r6', rareT: 0.45, flag: 'rare_blutrichter', level: 38, gold: 430, biome: 'heide', size: 64,
+      intro: ['Auf der Heather Rise steht ein geharnischter Henker mit breiter Axt. Aus dem Helm darunter steigt ein Knurren, das kein Mensch mehr ist.', 'Er schleift die Klinge über den Stein. Das Urteil ist bereits gesprochen.'],
+      win: ['Der Blutrichter sinkt auf die Knie, die Axt fällt klirrend ins Heidekraut.', 'Unter dem Helm wird es still. Das Urteil ist vollstreckt – an ihm selbst.'],
+      lose: ['Die Klinge trifft schneller, als du dich wehren kannst. Die letzte Quelle fängt dich auf.'] },
+    karminschwinge: { key: 'karminschwinge', species: 'karminschwinge', name: 'Die Karminschwinge', area: 'r5', rareT: 0.45, flag: 'rare_karminschwinge', level: 45, gold: 520, biome: 'kueste', size: 74,
+      intro: ['Über der Blackwater Road zieht ein Schatten über die Klippen. Ein blutroter Drache landet mit einem Kreischen, das die Brandung übertönt.', 'Seine Schuppen glänzen wie geronnenes Blut. Aus seinen Nüstern steigt heißer Dampf.'],
+      win: ['Die Karminschwinge stößt ein letztes Kreischen aus und stürzt in die Klippen hinab.', 'Über dem Meer liegt plötzlich Stille. Nur eine rote Schuppe bleibt auf dem Weg zurück.'],
+      lose: ['Ihr Odem brennt sich in dein Gedächtnis. Die letzte Quelle heilt dich – und der Drache kreist weiter über der Küste.'] },
+    eisenbild: { key: 'eisenbild', species: 'eisenbild', name: 'Das Eisenbild', area: 'r2', rareT: 0.55, flag: 'rare_eisenbild', level: 47, gold: 560, biome: 'moor', size: 64,
+      intro: ['Im Nebel des Mire Causeway steht ein Panzer, größer als ein Mensch, mit bleicher Totenmaske und einem Kessel auf dem Rücken.', 'Es dreht den Kopf. Etwas Dampfendes zischt aus den Augenlöchern, und die Ketten an seinen Armen spannen sich.'],
+      win: ['Der Panzer bricht auseinander, als hätte man eine morsche Truhe geöffnet. Der Kessel fällt in den Schlamm und verstummt.', 'Über dem Moor liegt nur noch das Ticken erkaltenden Eisens.'],
+      lose: ['Das Eisenbild lässt dich erst gehen, als du nicht mehr stehen kannst. Die letzte Quelle sammelt dich wieder auf.'] },
+    siechenprediger: { key: 'siechenprediger', species: 'siechenprediger', name: 'Der Siechenprediger', area: 'moorfurt', townAnchor: [17, 14], flag: 'rare_siechenprediger', level: 51, gold: 620, biome: 'moor', size: 62,
+      intro: ['Auf dem Platz von Mireford steht ein aufgequollener Prediger mit krummen Hörnern. In seinen Händen flüstert ein Buch aus Haut.', 'Er hebt den Blick und lächelt. „Die Seuche macht alle gleich, Jäger. Auch dich.“'],
+      win: ['Das Buch zerfällt zu Staub, der Prediger sackt in seinen eigenen Gewändern zusammen.', 'Die Seuche weicht aus der Luft von Mireford. Zum ersten Mal seit langem riecht der Nebel nur nach Regen.'],
+      lose: ['Seine Worte brennen sich in dein Blut. Die letzte Quelle wäscht sie aus – fürs Erste.'] },
+    eiswinter: { key: 'eiswinter', species: 'eiswinter', name: 'Der Eiswinter', area: 'r4', rareT: 0.65, flag: 'rare_eiswinter', level: 56, gold: 690, biome: 'schnee', size: 68, cool: true,
+      intro: ['Im hohen Schnee des Moor Ridge Way bewegt sich eine Wand aus blauem Eis. Krallen aus Kristall reißen Furchen in den gefrorenen Boden.', 'Der Koloss hebt den Kopf. Sein Atem gefriert die Luft zu Nadeln.'],
+      win: ['Der Eiswinter zerspringt in tausend Splitter, die im Schnee verglühen.', 'Der Frostgrat ist wieder nur kalt – nicht mehr tödlich.'],
+      lose: ['Die Kälte nimmt dir die Kraft. Die letzte Quelle taut dich auf, während der Koloss weiter durch den Schnee zieht.'] },
+    abgrundhetzer: { key: 'abgrundhetzer', species: 'abgrundhetzer', name: 'Der Abgrundhetzer', area: 'graugrat', townAnchor: [16, 15], flag: 'rare_abgrundhetzer', level: 60, gold: 760, biome: 'schnee', size: 64,
+      intro: ['Zwischen den verschneiten Gassen von Greyfell blitzt violettes Feuer auf. Ein gepanzerter Wolf tritt aus dem Schneetreiben, die Augen wie zwei kalte Sterne.', 'Seine Klauen reißen Risse in die Luft. Er senkt den Kopf – und springt.'],
+      win: ['Der Abgrundhetzer jault auf und die violetten Flammen auf seinem Rücken verlöschen.', 'Aus seinem Fell steigt schwarzer Rauch. Die Gassen von Greyfell sind wieder still.'],
+      lose: ['Der Hetzer ist schneller als der Winter selbst. Die letzte Quelle in Greyfell fängt dich auf.'] },
+    bronzelast: { key: 'bronzelast', species: 'bronzelast', name: 'Die Bronzelast', area: 'thornbury', townAnchor: [16, 17], flag: 'rare_bronzelast', level: 35, gold: 380, biome: 'heide', size: 70,
+      intro: ['Auf dem Marktplatz von Thornbury steht ein Kriegskoloss aus brüniertem Erz, den linken Arm zu einem Geschütz umgebaut.', 'Hinter dem Visier flackert ein einzelnes rotes Licht auf. Rauch steigt aus seinem Nacken, als er sich in deine Richtung dreht.'],
+      win: ['Die Bronzelast ächzt, kippt vornüber und schlägt mit einem Dröhnen auf das Pflaster.', 'Aus dem zerborstenen Visier fährt eine letzte Rauchwolke in den grauen Himmel.'],
+      lose: ['Die Salve wirft dich um. Die letzte Quelle bringt dich wieder auf die Beine – die Bronzelast steht noch.'] }
+  };
   const CASTLE_IDS = ['schloss', 'schloss_1', 'schloss_2', 'schloss_dach'];
 
   const SOLID = new Set([T.WATER, T.TREE, T.ROCK, T.CLIFF, T.BUILDING, T.SNOW_TREE, T.ICE, T.MUSH, T.LAVA, T.CWALL, T.PARAPET]);
@@ -395,6 +453,7 @@
       const bio = a.mix[i] / 255 > 0.5 ? B : A;
       a.grid[i] = bio.cliff || T.ROCK; a.floor[i] = bio.floor; a.zones[i] = null;
     }
+    a.routeInfo = { cx: Array.from(cx), vertical: !!vertical };
     // 11) 3D-Objekte am Wegesrand (Bäume, Felsen, Ruinen, Kristalle, Pilze, Karren, Zäune …) – sie sind feste Hindernisse
     for (let t = 4; t < L - 4; t++) {
       for (const side of [-1, 1]) {
@@ -601,6 +660,74 @@
       const npc = { id: mb.id, def: mb, x: tx, y: ty, px: tx * TILE, py: ty * TILE, dir: 'down', look: 'traveler', name: mb.name, role: 'miniboss', sortY: (ty + 1) * TILE };
       a.npcs.push(npc); a.npcMap[tx + ',' + ty] = npc;
     }
+    placeRares(a);
+  }
+
+  // 0.26.0: Platziert die besonderen Elie-Gegner. Routen: am Wegrand neben der Straße, damit der Weg frei bleibt.
+  // Städte: sucht einen freien, begehbaren Platz rund um townAnchor, fern von Ausgängen, NPCs, Brunnen und Häusern.
+  function placeRares(a) {
+    a.rareSpots = [];
+    const w = a.w, h = a.h, t = a.town, C = t && NB.Cities ? NB.Cities[t.id] : null;
+    const rareList = Object.keys(RARES).map((k) => RARES[k]).filter((r) => r.area === a.id);
+    if (!rareList.length) return;
+    const takenBySpot = (x, y) => a.rareSpots.some((r) => Math.abs(r.x - x) <= 2 && Math.abs(r.y - y) <= 2);
+    const nearExit = (x, y) => { for (const key of Object.keys(a.exits || {})) { const [ex, ey] = key.split(',').map(Number); if (Math.abs(ex - x) <= 1 && Math.abs(ey - y) <= 1) return true; } return false; };
+    const npcNear = (x, y) => { for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) if (a.npcMap[(x + ox) + ',' + (y + oy)]) return true; return false; };
+    for (const r of rareList) {
+      let bx = -1, by = -1;
+      if (a.routeInfo) {
+        const cx = a.routeInfo.cx, L = cx.length, vert = a.routeInfo.vertical;
+        const xy = (tt, kk) => (vert ? [kk, tt] : [tt, kk]);
+        const tt = clamp(Math.round((r.rareT == null ? 0.5 : r.rareT) * (L - 1)), 6, L - 7);
+        const c = cx[tt];
+        for (const [k, roadK] of [[c - 1, c], [c + 2, c + 1], [c - 2, c], [c + 3, c + 1], [c - 3, c], [c + 4, c + 1]]) {
+          const [x, y] = xy(tt, k), [rx, ry] = xy(tt, roadK);
+          if (!inA(a, x, y) || !inA(a, rx, ry)) continue;
+          if (x < 2 || y < 2 || x >= w - 2 || y >= h - 2) continue;
+          if (!isPathId(a.grid[ry * w + rx])) continue;
+          const i = y * w + x, ttile = a.grid[i];
+          if (ttile === T.WATER || ttile === T.ICE || ttile === T.LAVA || ttile === T.CLIFF || ttile === T.CWALL || ttile === T.BUILDING || ttile === T.BRIDGE) continue;
+          if (a.signMap[x + ',' + y] || a.signMap[rx + ',' + ry] || a.npcMap[x + ',' + y]) continue;
+          if (a.block && a.block.has(x + ',' + y)) continue;
+          bx = x; by = y; break;
+        }
+      } else {
+        const an = r.townAnchor || [16, 16];
+        for (let rad = 0; rad <= 12 && bx < 0; rad++) {
+          for (let oy = -rad; oy <= rad && bx < 0; oy++) for (let ox = -rad; ox <= rad && bx < 0; ox++) {
+            if (Math.max(Math.abs(ox), Math.abs(oy)) !== rad) continue;
+            const x = an[0] + ox, y = an[1] + oy;
+            if (x < 2 || y < 2 || x >= w - 2 || y >= h - 2) continue;
+            const i = y * w + x, ttile = a.grid[i];
+            if (SOLID.has(ttile) || TALL_IDS.has(ttile) || ttile === T.BUILDING) continue;
+            if (a.houseBase && a.houseBase[i]) continue;
+            if (a.block && a.block.has(x + ',' + y)) continue;
+            if (a.signMap[x + ',' + y] || npcNear(x, y) || nearExit(x, y) || takenBySpot(x, y)) continue;
+            if (C && C.fountain && Math.abs(x - C.fountain[0]) <= 1 && Math.abs(y - C.fountain[1]) <= 1) continue;
+            let onDragon = false;
+            for (const dk of Object.keys(DRAGONS)) if (DRAGONS[dk].town === (t && t.id) && DRAGONS[dk].block.some(([dx2, dy2]) => dx2 === x && dy2 === y)) onDragon = true;
+            if (onDragon) continue;
+            let nbrs = 0;
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+              const nx = x + dx, ny = y + dy; if (!inA(a, nx, ny) || nearExit(nx, ny)) continue;
+              const ni = ny * w + nx, nt = a.grid[ni];
+              if (SOLID.has(nt) || TALL_IDS.has(nt) || nt === T.BUILDING || (a.houseBase && a.houseBase[ni]) || (a.block && a.block.has(nx + ',' + ny)) || a.npcMap[nx + ',' + ny]) continue;
+              nbrs++;
+            }
+            if (nbrs < 2) continue;
+            bx = x; by = y;
+          }
+        }
+      }
+      if (bx < 0) { if (window.console) console.warn('Rare ' + r.key + ' konnte in ' + a.id + ' nicht platziert werden.'); continue; }
+      const i = by * w + bx;
+      a.grid[i] = a.floor[i] || (t ? T.STREET : T.PATH);
+      if (a.zones) a.zones[i] = null;
+      if (a.props && a.props.length) a.props = a.props.filter((p) => !(p.x === bx && p.y === by && p.type === 'prop'));
+      if (a.block) a.block.delete(bx + ',' + by);
+      for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) if (inA(a, bx + ox, by + oy)) a.safe[(by + oy) * w + bx + ox] = 1;
+      a.rareSpots.push({ rare: r, x: bx, y: by });
+    }
   }
 
   /* ===== AUFBAU & GEBIETSWECHSEL ===== */
@@ -644,8 +771,10 @@
   World.inBounds = (x, y) => inA(cur, x, y);
   World.TALL_IDS = TALL_IDS;
   World.GATE_POS = GATE_POS; World.GATE_TILES = GATE_TILES; World.OSTTOR_POS = OSTTOR_POS; World.OSTTOR_TILES = OSTTOR_TILES; World.UGIN_POS = UGIN_POS;
-  World.TIAMAT_POS = TIAMAT_POS; World.TIAMAT_BLOCK = TIAMAT_BLOCK; World.DRAGONS = DRAGONS; World.CASTLE_IDS = CASTLE_IDS;
+  World.TIAMAT_POS = TIAMAT_POS; World.TIAMAT_BLOCK = TIAMAT_BLOCK; World.DRAGONS = DRAGONS; World.RARES = RARES; World.CASTLE_IDS = CASTLE_IDS;
   World.dragonInTown = (townId) => { for (const k of Object.keys(DRAGONS)) if (DRAGONS[k].town === townId) return DRAGONS[k]; return null; };
+  World.rareSpots = () => (cur && cur.rareSpots) || [];
+  World.rareAt = (x, y) => { const r = ((cur && cur.rareSpots) || []).find((rr) => rr.x === x && rr.y === y); return r ? r.rare : null; };
   World.townAt = (x, y) => townRectAt(cur, x, y);
   World.zoneAt = (x, y) => (inA(cur, x, y) ? (zoneGrid[y * cur.w + x] || null) : null);
   World.npcAt = (x, y) => npcAtMap[x + ',' + y] || null;
@@ -696,6 +825,7 @@
       if (dr && !fl[dr.flag]) { for (const [dx2, dy2] of dr.block) if (dx2 === x && dy2 === y) return true; }
     }
     if (cur.id === 'nebelhain' && !fl.uginDefeated && x === UGIN_POS.x && y === UGIN_POS.y) return true;
+    if (cur.rareSpots) for (const rr of cur.rareSpots) if (!fl[rr.rare.flag] && rr.x === x && rr.y === y) return true;
     // Fortschritts-Ausgang einer Stadt: bleibt versperrt, bis ihr Wegweiser-Miniboss besiegt ist.
     if (cur.town && cur.exits[key]) {
       const ex = cur.exits[key];
@@ -950,6 +1080,7 @@
     if (a.id === 'nebelhain' && !flags.uginDefeated) items.push({ y: (UGIN_POS.y + 1) * TILE, kind: 'ugin' });
     const townDragon = a.town ? World.dragonInTown(a.town.id) : null;
     if (townDragon && !flags[townDragon.flag]) items.push({ y: (townDragon.y + 1) * TILE, kind: 'dragon', dr: townDragon });
+    for (const rr of (a.rareSpots || [])) if (!flags[rr.rare.flag]) items.push({ y: (rr.y + 1) * TILE, kind: 'rare', rr });
     items.push({ y: player.py + 16, kind: 'player' });
     items.sort((p, q) => p.y - q.y);
     for (const it of items) {
@@ -1017,6 +1148,18 @@
           ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.3 * pulse; ctx.drawImage(V.lightCool, Math.round(sx - 40), Math.round(groundY - DRAGON_SIZE), DRAGON_SIZE * 2, DRAGON_SIZE * 1.6); ctx.restore();
           drawShadow(ctx, sx + half, groundY + 1, 26, 5);
           NB.Art.drawSpecies(ctx, dr.species, f, sx, sy, DRAGON_SIZE);
+        }
+      } else if (it.kind === 'rare') {
+        // Besondere Elie-Gegner: sichtbar und animiert auf der Oberwelt, aber ohne Namensschild oder Markierung.
+        const rr = it.rr, gr = rr.rare, groundY = (rr.y + 1) * TILE - cam.y, size = gr.size || 62, half = size / 2;
+        const sx = rr.x * TILE + 8 - half - cam.x, sy = Math.max(2, groundY - size);
+        if (sx > -size - 28 && sy > -size - 28 && sx < VIEW_W + 28 && sy < VIEW_H + 16) {
+          const pulse = 0.5 + 0.5 * Math.sin(t / 300 + rr.x * 1.3 + rr.y * 0.7);
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.16 + 0.14 * pulse;
+          ctx.drawImage(gr.cool ? V.lightCool : V.lightWarm, Math.round(sx + half - size * 0.95), Math.round(groundY - size * 0.95), size * 1.9, size * 1.9); ctx.restore();
+          drawShadow(ctx, sx + half, groundY + 1, Math.max(8, Math.round(size * 0.34)), Math.max(2, Math.round(size * 0.07)));
+          const f = NB.Art.animIndex(gr.species, t, rr.x * 0.6 + rr.y * 0.3);
+          NB.Art.drawSpecies(ctx, gr.species, f, sx, sy, size);
         }
       } else if (it.kind === 'gate') {
         const f = Math.floor(t / 420) % 2, sz = NB.Art.objects.gateSize;

@@ -23,7 +23,7 @@
   function defaultState() {
     return {
       version: 1, stage: 0, character: 'male', played: 0,
-      flags: { heroChosen: false, elderTalked: false, ilseTalked: false, osttorOpen: true, nebelschleierOpen: false, bossDefeated: false, uginDefeated: false, dragon_regenbogen: false, dragon_rotdrache: false, dragon_sternstaub: false, endingSeen: false, miniboss_nebelhain: false, miniboss_kiefernklamm: false, miniboss_toadwick: false, miniboss_ashford: false, miniboss_thornbury: false, miniboss_blackwater: false, miniboss_moorfurt: false, miniboss_graugrat: false },
+      flags: { heroChosen: false, elderTalked: false, ilseTalked: false, osttorOpen: true, nebelschleierOpen: false, bossDefeated: false, uginDefeated: false, dragon_regenbogen: false, dragon_rotdrache: false, dragon_sternstaub: false, endingSeen: false, miniboss_nebelhain: false, miniboss_kiefernklamm: false, miniboss_toadwick: false, miniboss_ashford: false, miniboss_thornbury: false, miniboss_blackwater: false, miniboss_moorfurt: false, miniboss_graugrat: false, rare_werwolf: false, rare_jester: false, rare_gruftklage: false, rare_berserkerwolf: false, rare_pestkriecher: false, rare_glutkoloss: false, rare_blutrichter: false, rare_karminschwinge: false, rare_eisenbild: false, rare_siechenprediger: false, rare_eiswinter: false, rare_abgrundhetzer: false, rare_bronzelast: false },
       gold: 60, items: { heiltrank: 2, manaflasche: 2 }, party: [], active: 0, nextUid: 1,
       starter: null, evolution: { path: null, stage: 0 },
       quests: {}, defeatedTrainers: {}, lastTown: 'nebelhain', visited: {}, area: 'nebelhain',
@@ -734,6 +734,8 @@
     if (World.areaId === 'schloss_dach' && !state.flags.bossDefeated && World.TIAMAT_BLOCK.some(([tx, ty]) => tx === fx && ty === fy)) { Promise.resolve(handleBoss()).catch((e) => console.error(e)); return; }
     const dr = World.dragonInTown(World.areaId);
     if (dr && !state.flags[dr.flag] && dr.block.some(([dx, dy]) => dx === fx && dy === fy)) { Promise.resolve(handleDragon(dr.key)).catch((e) => console.error(e)); return; }
+    const rare = World.rareAt ? World.rareAt(fx, fy) : null;
+    if (rare && !state.flags[rare.flag]) { Promise.resolve(handleRare(rare)).catch((e) => console.error(e)); return; }
     if (World.areaId === 'nebelhain' && !state.flags.uginDefeated && fx === World.UGIN_POS.x && fy === World.UGIN_POS.y) { Promise.resolve(handleUgin()).catch((e) => console.error(e)); return; }
   }
 
@@ -851,7 +853,7 @@
     if (state.flags[mb.flag]) { await dialog(mb.after || ['Der Weg ist frei.'], { name: mb.name }); return; }
     if (!hasFighter()) { await dialog(['Ohne deinen Begleiter kann ich dich nicht herausfordern. Heil ihn erst an der Nebelquelle, dann sehen wir weiter!'], { name: mb.name }); return; }
     await dialog(mb.intro || ['Beweise dich!'], { name: 'Wegweiser-Boss ' + mb.name });
-    await Battle.start({ kind: 'miniboss', minibossId: mb.id, enemyTeam: [{ species: mb.species, level: mb.level, name: mb.name }], trainerName: mb.name, biome: 'mb_' + mb.town });
+    await Battle.start({ kind: 'miniboss', minibossId: mb.id, enemyTeam: [{ species: mb.species, level: mb.level, name: mb.name }], trainerName: mb.name, biome: mb.biome || ('mb_' + mb.town) });
   }
 
   async function handleQuest(npc) {
@@ -914,6 +916,15 @@
     await Battle.start({ kind: 'boss', boss: true, bossFlag: dr.flag, enemyTeam: [{ species: dr.species, level: dr.level, name: dr.name }], trainerName: dr.name, biome: biomeForTown(dr.town) });
   }
 
+  // 0.26.0: Besondere Elie-Gegner (eigene Namen). Sie stehen ohne Schild auf der Oberwelt und werden im Gespräch angeboten.
+  async function handleRare(rare) {
+    if (!rare || state.flags[rare.flag]) return;
+    if (!hasFighter()) { await dialog(['Ohne deinen Begleiter kann ich dich nicht herausfordern. Heil ihn erst an der Nebelquelle, dann sehen wir weiter!'], { name: rare.name }); return; }
+    const ans = await dialog(rare.intro, { name: rare.name, choices: [{ label: 'Kämpfen', value: 'yes' }, { label: 'Zurückweichen', value: 'no', ghost: true }] });
+    if (ans !== 'yes') { await dialog(['Du weichst zurück. ' + rare.name + ' lässt dich ziehen – noch.'], { name: rare.name }); return; }
+    await Battle.start({ kind: 'rare', boss: true, bossFlag: rare.flag, rareKey: rare.key, enemyTeam: [{ species: rare.species, level: rare.level, name: rare.name }], trainerName: rare.name, biome: rare.biome || biomeForTown(state.lastTown || 'nebelhain') });
+  }
+
   async function handleUgin() {
     if (state.flags.uginDefeated) return;
     const ans = await dialog([
@@ -961,7 +972,7 @@
       playMusic(musicTrackForArea(state.area));
       setPlayerTile(sp.x, sp.y, sp.dir); encCooldown = 3; grassSteps = 0; updateHud(); saveGame();
       await dialog(['Dein Begleiter ist erschöpft. Du wachst in ' + tw.name + ' an der Nebelquelle auf.', HEALERS[tid] + ' hat deinen Begleiter vollständig geheilt.' + (lost > 0 ? ' Du hast ' + lost + ' Gold verloren.' : '')], { name: tw.name });
-      const foeDef = res.kind === 'trainer' ? D.NPCS[opts.trainerId] : res.kind === 'guardian' ? D.NPCS[opts.guardianId] : res.kind === 'miniboss' ? (D.MINIBOSSES || []).find((b) => b.id === opts.minibossId) : null;
+      const foeDef = res.kind === 'trainer' ? D.NPCS[opts.trainerId] : res.kind === 'guardian' ? D.NPCS[opts.guardianId] : res.kind === 'miniboss' ? (D.MINIBOSSES || []).find((b) => b.id === opts.minibossId) : res.kind === 'rare' ? (World.RARES || {})[opts.rareKey] : null;
       if (foeDef && Array.isArray(foeDef.lose) && foeDef.lose.length) await dialog(foeDef.lose, { name: foeDef.name });
       return;
     }
@@ -995,6 +1006,17 @@
           toast('Seele erhalten (' + soulsNow + ' / 8)! ' + mb.name + ' besiegt, der Weg nach ' + mb.nextName + ' ist frei. Level-Cap: ' + (newCap >= Battle.MAX_LEVEL ? 'Lv 100 (Maximum)' : 'Lv ' + newCap) + '.' + (mb.rewardGold ? ' +' + mb.rewardGold + ' Gold' : ''), 4800);
           await dialog(mb.win || ['Der Weg ist frei!'], { name: 'Wegweiser-Boss ' + mb.name });
           if (soulsNow >= 8) toast('Alle acht Seelen sind beisammen! Der Nebelschleier am Nordtor von Greyfell kann sich öffnen.', 4200);
+          updateHud(); saveGame();
+        }
+        return;
+      }
+      if (res.kind === 'rare') {
+        const rare = (World.RARES || {})[opts.rareKey];
+        if (rare) {
+          if (rare.gold) state.gold += rare.gold;
+          syncMainStage(); updateHud(); saveGame();
+          toast(rare.name + ' ist besiegt! +' + rare.gold + ' Gold', 3600);
+          await dialog(rare.win || ['Es ist vorbei.'], { name: rare.name });
           updateHud(); saveGame();
         }
         return;

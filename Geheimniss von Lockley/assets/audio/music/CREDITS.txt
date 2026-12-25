@@ -208,4 +208,102 @@ mit ihrer aktuellen Verwendung aufgefuehrt.
   Urheber: CVLTIV8R | Dauer: 8,02 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
   Quelle: https://freesound.org/people/CVLTIV8R/sounds/803037/
 
+
+
+Monster-Sounds (Version 0.26.0) in assets/audio/cries/
+==================================================================
+Rufe und Kampf-Sounds fuer die Elie-Monster: Abyssal Hierophant, Eldritch Horror, Die Gruftklage, Der Pestkriecher,
+Der Berserkerwolf, Der Glutkoloss, Der Blutrichter, Der Siechenprediger, Das Eisenbild, Die Bronzelast, Der Eiswinter,
+Der Abgrundhetzer und Die Karminschwinge. Alle Aufnahmen stammen von Freesound.org (CC0 1.0 Public Domain) und werden
+in js/cries.js zu Rufen (CRY) und Aktionsklaengen (<art>#<aktion>) geschichtet.
+
+- fs-wraith-moan.ogg | Schrei & Besiegt: Die Gruftklage; Schrei: Abyssal Hierophant
+  Titel: Ghost Scream (Freesound ID: 469141)
+  Urheber: onderwish | Dauer: 8,03 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/onderwish/sounds/469141/
+- fs-eerie-scream.ogg | Normaler Angriff & Magischer Angriff: Die Gruftklage
+  Titel: synthetic eerie scream 03 (Freesound ID: 676313)
+  Urheber: rubberduck9999 | Dauer: 3,83 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/rubberduck9999/sounds/676313/
+- fs-zombie-growl.ogg | Schrei & Angriffe: Der Pestkriecher; Schrei: Der Siechenprediger
+  Titel: Zombie Growl 2.wav (Freesound ID: 555415)
+  Urheber: tonsil5 | Dauer: 3,73 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/tonsil5/sounds/555415/
+- fs-zombie-death.ogg | Besiegt: Der Pestkriecher, Der Siechenprediger, Der Blutrichter
+  Titel: Rotten Zombie Death (Freesound ID: 151710)
+  Urheber: scorpion67890 | Dauer: 1,95 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/scorpion67890/sounds/151710/
+- fs-demon-growl.ogg | Schrei & Angriffe: Der Blutrichter, Der Siechenprediger, Der Abgrundhetzer; Schrei: Das Eisenbild
+  Titel: Demon Growl for Halloween Spooky Creepy Scary Monster Ghoul Ghost Sounds (Freesound ID: 444445)
+  Urheber: Voices_Of_Marz | Dauer: 4,54 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Voices_Of_Marz/sounds/444445/
+- fs-deep-roar.ogg | Schrei & Angriffe: Der Glutkoloss, Die Bronzelast, Der Eiswinter
+  Titel: NPX Deep Roar Echo 1.wav (Freesound ID: 345736)
+  Urheber: noahpardo | Dauer: 7,01 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/noahpardo/sounds/345736/
+- fs-steam-hiss.ogg | Schrei & Angriffe: Der Glutkoloss, Das Eisenbild, Die Bronzelast
+  Titel: R19-39-Steam Hiss.wav (Freesound ID: 479296)
+  Urheber: craigsmith | Dauer: 2,52 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/craigsmith/sounds/479296/
+- fs-ice-freeze.ogg | Schrei & Magischer Angriff: Der Eiswinter
+  Titel: Ice Spell Freeze (Freesound ID: 880760)
+  Urheber: Qvantor | Dauer: 2,43 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Qvantor/sounds/880760/
+- fs-ice-crack.ogg | Schrei & Angriffe: Der Eiswinter
+  Titel: Ice Crack 1 (Freesound ID: 262635)
+  Urheber: j_p_higgins | Dauer: 1,10 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/j_p_higgins/sounds/262635/
+- fs-ghost-wolf.ogg | Schrei & Angriffe: Der Berserkerwolf, Der Abgrundhetzer
+  Titel: Scary Ghost Wolf Howling.wav (Freesound ID: 267179)
+  Urheber: BrainClaim | Dauer: 8,44 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/BrainClaim/sounds/267179/
+- fs-crimson-roar.ogg | Schrei & Angriffe: Die Karminschwinge
+  Titel: Dragon Roar (Freesound ID: 203105)
+  Urheber: tambascot | Dauer: 5,26 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/tambascot/sounds/203105/
+- fs-cthulhu-roar.ogg | Schrei & Angriffe: Eldritch Horror; Schrei: Der Abgrundhetzer
+  Titel: Cthulhu Roar.wav (Freesound ID: 151709)
+  Urheber: scorpion67890 | Dauer: 4,35 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/scorpion67890/sounds/151709/
+- fs-tentacle-strike.ogg | Angriffe: Eldritch Horror; Schrei: Der Pestkriecher
+  Titel: DCA Wet Tentacle Strikes.aif (Freesound ID: 651505)
+  Urheber: darcyadam | Dauer: 6,64 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/darcyadam/sounds/651505/
+- fs-gore-splat.ogg | Angriffe & Treffer: Eldritch Horror, Der Pestkriecher, Der Siechenprediger
+  Titel: goreSplat.wav (Freesound ID: 414296)
+  Urheber: ThefitzyG | Dauer: 2,86 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/ThefitzyG/sounds/414296/
+- fs-metal-impact.ogg | Angriffe, Treffer & Besiegt: Der Glutkoloss, Der Blutrichter, Das Eisenbild, Die Bronzelast; Spezialangriff: Abyssal Hierophant
+  Titel: snd_ImpactHeavyMetal05.wav (Freesound ID: 381589)
+  Urheber: dorian.mastin | Dauer: 0,72 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/dorian.mastin/sounds/381589/
+- fs-slash.ogg | Angriffe: Der Blutrichter, Abyssal Hierophant
+  Titel: Slash1.ogg (Freesound ID: 574821)
+  Urheber: Wenpire | Dauer: 1,05 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Wenpire/sounds/574821/
+- fs-cannon-shot.ogg | Schrei & Magischer Angriff: Die Bronzelast
+  Titel: GUNArtl_69thFieldArtilleryGun01_InMotionAudio_FREESampleSunday.wav (Freesound ID: 702245)
+  Urheber: InMotionAudio | Dauer: 2,13 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/InMotionAudio/sounds/702245/
+- fs-servo.ogg | Schrei & Angriffe: Das Eisenbild
+  Titel: MOTRSrvo_Robotic Servo Short Arm Movement (Freesound ID: 875419)
+  Urheber: harrisonlace | Dauer: 1,07 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/harrisonlace/sounds/875419/
+- fs-dark-bell.ogg | Schrei & Magischer Angriff: Abyssal Hierophant
+  Titel: Dissonant Bell — Haunted Toll (Freesound ID: 884127)
+  Urheber: lucasmorgan1 | Dauer: 21,00 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/lucasmorgan1/sounds/884127/
+- fs-giant-stomp.ogg | Schrei: Der Glutkoloss; Angriffe: Der Eiswinter, Die Bronzelast
+  Titel: Giant Monster Stomp (Freesound ID: 719353)
+  Urheber: JoelEleven | Dauer: 2,23 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/JoelEleven/sounds/719353/
+- fs-steam-engine.ogg | Schrei & Besiegt: Die Bronzelast
+  Titel: steam engine loop.wav (Freesound ID: 487748)
+  Urheber: stib | Dauer: 8,47 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/stib/sounds/487748/
+- fs-demon-whisper.ogg | Schrei & Magischer Angriff: Abyssal Hierophant, Der Siechenprediger, Der Blutrichter
+  Titel: Demonic Whisper (Freesound ID: 438989)
+  Urheber: Magnesus | Dauer: 4,24 s | Lizenz: http://creativecommons.org/publicdomain/zero/1.0/
+  Quelle: https://freesound.org/people/Magnesus/sounds/438989/
+
 0.16.0: hauptmenue.mp3 ist aus hauptmenue.wav erzeugt (MP3 192 kbit/s) und wird fuer die Web-App genutzt, damit die Titelmusik schneller startet. Die WAV-Datei bleibt unveraendert.

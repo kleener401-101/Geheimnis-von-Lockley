@@ -133,6 +133,12 @@
   mv('schattenkuss', 'Schattenkuss', 'schatten', 'spec', 62, 100, 'Ein kalter Kuss raubt Lebenskraft und heilt den Anwender.', { effect: { drain: 0.5 } });
   mv('donnerhall', 'Donnerhall', 'blitz', 'spec', 86, 90, 'Ein berstender Donnerschlag. Bremst das Ziel oft aus.', { effect: { stat: 'spd', stages: -1, target: 'foe', chance: 25 } });
 
+  // 0.26.0: Eigene Attacken der neuen Elie-Minibosse (Abyssal Hierophant, Eldritch Horror)
+  mv('siechstab', 'Siechstab', 'gift', 'phys', 76, 95, 'Ein Stoß mit dem verseuchten Stab. Vergiftet das Ziel oft.', { effect: { status: 'poison', chance: 35 } });
+  mv('abgrundglocke', 'Abgrundglocke', 'schatten', 'spec', 78, 95, 'Eine Glocke aus schwarzem Erz läutet. Zermürbt die Verteidigung des Ziels.', { effect: { stat: 'def', stages: -1, target: 'foe', chance: 40 } });
+  mv('schlundpeitsche', 'Schlundpeitsche', 'schatten', 'phys', 80, 95, 'Tentakel aus dem Schlund peitschen auf den Gegner nieder.');
+  mv('abgrundsog', 'Abgrundsog', 'geist', 'spec', 82, 92, 'Ein Sog aus der Tiefe reißt Lebenskraft heraus und heilt den Anwender.', { effect: { drain: 0.4 } });
+
   // Drache
   mv('drachenklaue', 'Drachenklaue', 'drache', 'phys', 50, 100, 'Ein Klauenhieb mit der Kraft eines jungen Drachen.');
   mv('splitterodem', 'Splitterodem', 'drache', 'spec', 45, 100, 'Ein glühender Odem aus Rissfunken und Sternenstaub.');
@@ -293,6 +299,73 @@
     { hp: 24, atk: 9, spa: 10, def: 6, spd: 13 }, { hp: 4, atk: 2, spa: 2, def: 1, spd: 2 },
     [[1, 'schnabelhieb'], [1, 'federfluch'], [4, 'sturzflug'], [8, 'schattensturm']]);
 
+  // 0.26.0: Monster aus den Elie-Studio-Paketen (Gratis-Teile). Namen im Ton des Spiels, nicht die Katalognamen.
+  // Die beiden Wegweiser-Minibosse stehen in MINIBOSSES (Pinecliff: Abyssal Hierophant, Toadwick: Eldritch Horror).
+  sp('hierophant', 29, 'Abyssal Hierophant', 'schatten', 'boss', 'Pinecliff (Wegweiser-Boss)',
+    'Ein hagerer Priester des Abgrunds in blutrotem Ornat, mit elfenbeinerner Schnabelmaske und einem hohen Stab, an dem schwarze Wachsreste hängen. Wo er geht, verstummen die Glocken – bis er selbst die seinige hebt. Er spricht nicht mit Sterblichen, er spricht über sie.',
+    { hp: 34, atk: 12, spa: 16, def: 10, spd: 11 }, { hp: 5, atk: 2, spa: 3, def: 2, spd: 2 },
+    [[1, 'schnabelhieb'], [1, 'federfluch'], [8, 'siechstab'], [12, 'abgrundglocke'], [16, 'seelenraub']]);
+
+  sp('eldritch', 30, 'Eldritch Horror', 'schatten', 'boss', 'Toadwick (Wegweiser-Boss)',
+    'Ein kriechender Leib aus rotem Fleisch und violetten Tentakeln, übersät von Augen, die alle in dieselbe Richtung sehen. Zwischen den Rippen klafft ein Schlund, der Geräusche macht wie nasses Holz. Wer ihm zu lange zusieht, vergisst seinen eigenen Namen.',
+    { hp: 40, atk: 15, spa: 18, def: 11, spd: 10 }, { hp: 6, atk: 2, spa: 3, def: 2, spd: 2 },
+    [[1, 'schattenbiss'], [1, 'federfluch'], [14, 'schattensturm'], [18, 'schlundpeitsche'], [20, 'alptraum'], [22, 'abgrundsog'], [24, 'schattenfetzen']]);
+
+  sp('gruftklage', 31, 'Die Gruftklage', 'geist', 'rare', 'Whisper Trail (Flüsterwald)',
+    'Eine gesichtslose Gestalt in zerlumptem Leichentuch, die lautlos über dem Moos schwebt. Ihr Klagen klingt wie Wind in leeren Särgen. Wer sie hört, dreht sich um – und sieht nur Nebel, der sich bewegt.',
+    { hp: 27, atk: 9, spa: 14, def: 7, spd: 12 }, { hp: 4, atk: 1, spa: 3, def: 1, spd: 2 },
+    [[1, 'spuk'], [1, 'federfluch'], [4, 'irrlicht'], [7, 'seelenraub'], [9, 'alptraum']]);
+
+  sp('pestkriecher', 32, 'Der Pestkriecher', 'gift', 'rare', 'Sporeway (Pilzwald)',
+    'Ein gedrungener Leib aus bleichem Knochen und rotem Fleisch, der auf zu vielen dünnen Gliedern durch das Laub kriecht. Aus seinen Rückenwucherungen tropft eine Brühe, die den Boden schwärzt. Wo er verweilt, wächst nichts mehr.',
+    { hp: 34, atk: 14, spa: 9, def: 10, spd: 10 }, { hp: 6, atk: 2, spa: 1, def: 2, spd: 2 },
+    [[1, 'giftzahn'], [1, 'zungenschlag'], [6, 'giftblase'], [12, 'saeurestrahl'], [16, 'giftschock'], [22, 'giftatem']]);
+
+  sp('berserkerwolf', 33, 'Der Berserkerwolf', 'schatten', 'rare', 'Glowcap Pass (Flüsterwald)',
+    'Ein Wolf, größer als ein ausgewachsener Bär, mit Eisenplatten auf den Schultern und Narben, die nie verheilt sind. Seine Augen brennen bernsteinfarben aus dem dunklen Fell. Er kämpft nicht um Beute – er kämpft, weil er nicht anders kann.',
+    { hp: 31, atk: 16, spa: 8, def: 9, spd: 14 }, { hp: 5, atk: 3, spa: 1, def: 2, spd: 2 },
+    [[1, 'schattenbiss'], [1, 'heulen'], [6, 'finsterklaue'], [10, 'schattenfetzen'], [14, 'klingensturm'], [18, 'schattensturm']]);
+
+  sp('glutkoloss', 34, 'Der Glutkoloss', 'feuer', 'rare', 'Cinder Trail (Aschegrund)',
+    'Ein Koloss aus geschwärztem Eisen, in dessen Brustkorb ein Ofen glüht. Aus seinen Schulterrohren zischt Dampf, und jeder Schritt lässt Funken aus dem Boden springen. Er wurde gebaut, um Tore zu brechen – und hat vergessen, wann er aufhören soll.',
+    { hp: 44, atk: 16, spa: 12, def: 14, spd: 6 }, { hp: 7, atk: 2, spa: 2, def: 3, spd: 1 },
+    [[1, 'glutfunke'], [1, 'steinfaust'], [8, 'flammenwirbel'], [14, 'felswurf'], [18, 'feuersturm'], [22, 'erdbeben']]);
+
+  sp('blutrichter', 35, 'Der Blutrichter', 'stein', 'rare', 'Heather Rise (Aschegrund)',
+    'Ein geharnischter Henker mit breiter Axt und einem Helm, unter dem nichts Menschliches mehr sitzt. Auf seinen Schulterplatten wachsen Hörner aus dunklem Erz. Er richtet jeden, der ihm begegnet – das Urteil fällt er danach.',
+    { hp: 42, atk: 17, spa: 8, def: 14, spd: 7 }, { hp: 6, atk: 3, spa: 1, def: 3, spd: 1 },
+    [[1, 'schattenbiss'], [1, 'steinfaust'], [10, 'klingensturm'], [18, 'schattenfetzen'], [26, 'felswurf'], [30, 'erdbeben'], [38, 'schattensturm']]);
+
+  sp('siechenprediger', 36, 'Der Siechenprediger', 'gift', 'rare', 'Mireford (Stadt)',
+    'Ein aufgequollener Prediger mit krummen Hörnern und einem Gesicht, das unter der Kapuze wie Wachs zerläuft. In seinen Händen hält er ein Buch aus Haut, dessen Seiten flüstern. Er predigt von der Seuche, die alle gleich macht.',
+    { hp: 38, atk: 11, spa: 17, def: 11, spd: 11 }, { hp: 6, atk: 1, spa: 3, def: 2, spd: 2 },
+    [[1, 'giftblase'], [1, 'federfluch'], [12, 'giftpilz'], [20, 'giftatem'], [30, 'saeurestrahl'], [38, 'alptraum'], [44, 'sporennebel'], [51, 'giftschock']]);
+
+  sp('eisenbild', 37, 'Das Eisenbild', 'stein', 'rare', 'Mire Causeway (Moor)',
+    'Ein wandelnder Panzer mit blasser Totenmaske und einem Kessel voller Galle auf dem Rücken. Seine Gelenke ächzen wie altes Gebälk, und aus den Augenlöchern sickert trüber Dampf. Es war einst ein Schutzheiligtum – jetzt schleppt es nur noch seine Ketten mit sich.',
+    { hp: 44, atk: 16, spa: 13, def: 16, spd: 8 }, { hp: 6, atk: 2, spa: 2, def: 3, spd: 1 },
+    [[1, 'steinfaust'], [1, 'funkenschlag'], [12, 'felswurf'], [22, 'klingensturm'], [30, 'donnerkeil'], [40, 'erdbeben'], [47, 'donnerhall']]);
+
+  sp('bronzelast', 38, 'Die Bronzelast', 'stein', 'rare', 'Thornbury (Stadt)',
+    'Ein massiger Kriegskoloss aus brüniertem Erz, dessen linker Arm zu einem gewaltigen Geschütz umgebaut wurde. Rauch steigt aus seinem Nacken, und hinter dem Visier brennt ein einzelnes rotes Licht. Wo es steht, ist der Boden von Asche bedeckt.',
+    { hp: 50, atk: 18, spa: 15, def: 16, spd: 6 }, { hp: 7, atk: 2, spa: 2, def: 3, spd: 1 },
+    [[1, 'steinfaust'], [1, 'glutfunke'], [14, 'flammenwirbel'], [26, 'erdbeben'], [36, 'feuersturm'], [44, 'felswurf'], [50, 'klingensturm'], [55, 'donnerhall']]);
+
+  sp('eiswinter', 39, 'Der Eiswinter', 'eis', 'rare', 'Moor Ridge Way (Frostgrat)',
+    'Ein breiter Koloss aus blauem Eis und schwarzem Gestein, dessen Schultern von Kristallzacken gekrönt sind. Sein Atem gefriert die Luft zu Nadeln, und unter seiner Faust splittert der Fels. In der Stille des Frostgrats hört man ihn erst, wenn es zu spät ist.',
+    { hp: 48, atk: 17, spa: 15, def: 15, spd: 7 }, { hp: 7, atk: 2, spa: 2, def: 3, spd: 1 },
+    [[1, 'frostbiss'], [1, 'kaelteschauer'], [8, 'eissplitter'], [18, 'blizzard'], [28, 'steinfaust'], [38, 'felswurf'], [48, 'erdbeben'], [54, 'blizzard']]);
+
+  sp('abgrundhetzer', 40, 'Der Abgrundhetzer', 'schatten', 'rare', 'Greyfell (Stadt)',
+    'Ein gepanzerter Wolf mit violetten Flammen auf dem Rücken und Augen wie zwei kalte Sterne. Seine Klauen hinterlassen Risse in der Luft, die langsam wieder zuklappen. Er jagt nicht aus Hunger, sondern weil ihn etwas aus der Tiefe ruft.',
+    { hp: 44, atk: 18, spa: 12, def: 12, spd: 15 }, { hp: 6, atk: 3, spa: 2, def: 2, spd: 2 },
+    [[1, 'schattenbiss'], [1, 'heulen'], [12, 'finsterklaue'], [24, 'schattenfetzen'], [34, 'schattensturm'], [46, 'weltenriss'], [52, 'alptraum'], [60, 'seelenfrass']]);
+
+  sp('karminschwinge', 41, 'Die Karminschwinge', 'drache', 'rare', 'Blackwater Road (Küste)',
+    'Ein geschuppter Drache in der Farbe geronnenen Blutes, mit breiten Schwingen und einer Halskrause aus Knochenplatten. Sein Atem riecht nach heißem Eisen, und sein Kreischen lässt die Klippen widerhallen. Die Fischer von Blackwater werfen ihm Fische zu, damit er weiterzieht.',
+    { hp: 46, atk: 18, spa: 18, def: 13, spd: 13 }, { hp: 6, atk: 3, spa: 3, def: 2, spd: 2 },
+    [[1, 'drachenklaue'], [1, 'glutfunke'], [10, 'flammenwirbel'], [20, 'splitterodem'], [30, 'glanzklaue'], [38, 'feuersturm'], [45, 'kristallsturm']]);
+
   /* ===== STARTER & EVOLUTIONSBAUM ===== */
   sp('drache', 26, 'Glutwelpe', 'drache', 'common', 'Begleiter des Hüters',
     'Ein junger Drache mit schuppigem rotem Panzer und kleinen Flügeln, der noch nach Asche und warmem Stein riecht. Er hat dich gewählt, noch bevor du Lockley betreten hast, und weicht dir seither nicht von der Seite. Sein Feuer ist noch klein, doch sein Wille ist größer als seine Flügelspannweite.',
@@ -325,16 +398,16 @@
       win: ['Der Chor verstummt. Nur Asche fällt aus den Kehlen.', 'Die Straße nach Pinecliff liegt offen. Geh – bevor der Gesang wiederkommt.'],
       lose: ['Kehre zurück, wenn dein Blut heißer ist. Die Quelle wäscht die Schande ab.'],
       after: ['Der Chor schweigt. Pinecliff liegt im Norden.'] },
-    { id: 'mb_kiefernklamm', town: 'kiefernklamm', townName: 'Pinecliff', flag: 'miniboss_kiefernklamm', species: 'werwolf', name: 'Werwolf', level: 16, cap: 20, pos: [3, 14], nextArea: 'r3', nextName: 'Toadwick', rewardGold: 160,
-      intro: ['Der Mond steht schief heute Nacht. Riechst du es? Regen und altes Blut.', 'Ich war einst ein Jäger wie du. Dann kam die Nacht. Zeig mir, was du noch bist.'],
-      win: ['…das Tier schläft. Wehe, du weckst es je wieder.', 'Der Pass nach Toadwick ist offen. Lauf. Der Wald ist hungrig.'],
-      lose: ['Der Wald verzeiht keine Schwäche. Trink an der Quelle in Pinecliff und komm wieder.'],
-      after: ['Unter den Kiefern schläft das Tier. Der Glowcap Pass nach Toadwick ist offen.'] },
-    { id: 'mb_toadwick', town: 'toadwick', townName: 'Toadwick', flag: 'miniboss_toadwick', species: 'jester', name: 'Jester', level: 24, cap: 28, pos: [16, 19], nextArea: 'r8', nextName: 'Ashford', rewardGold: 240,
-      intro: ['Hihihi… Eine neue Maske für mein Spiel!', 'Das Lachen endet erst, wenn einer von uns liegt. Rate, wer.'],
-      win: ['…aus mit dem Lachen. Wie still es plötzlich ist.', 'Der Sporeway nach Ashford ist frei. Geh, bevor die Puppen klatschen.'],
-      lose: ['Hihihi! Die Pilze singen dich in den Schlaf. Wach an der Quelle in Toadwick wieder auf.'],
-      after: ['Die Bühne ist leer. Der Sporeway nach Ashford ist offen.'] },
+    { id: 'mb_kiefernklamm', town: 'kiefernklamm', townName: 'Pinecliff', flag: 'miniboss_kiefernklamm', species: 'hierophant', name: 'Abyssal Hierophant', level: 16, cap: 20, pos: [3, 14], nextArea: 'r3', nextName: 'Toadwick', rewardGold: 160, biome: 'mb_hierophant',
+      intro: ['Die Glocke läutet nicht für die Toten. Sie läutet für dich.', 'Knie nieder vor dem Abgrund, Jäger – oder werde zu seinem Altar.'],
+      win: ['Die Glocke zerspringt. Aus dem Stab tropft schwarzes Wachs.', 'Der Glowcap Pass nach Toadwick ist offen. Geh – der Abgrund sieht dir noch nach.'],
+      lose: ['Der Abgrund nimmt keine Unfertigen. Ruh dich an der Quelle in Pinecliff aus und komm wieder.'],
+      after: ['Der Hierophant schweigt. Der Glowcap Pass nach Toadwick ist offen.'] },
+    { id: 'mb_toadwick', town: 'toadwick', townName: 'Toadwick', flag: 'miniboss_toadwick', species: 'eldritch', name: 'Eldritch Horror', level: 24, cap: 28, pos: [16, 19], nextArea: 'r8', nextName: 'Ashford', rewardGold: 240, biome: 'mb_eldritch',
+      intro: ['Augen im Dunkeln. Mäuler im Fleisch. Wir haben dich geschmeckt, bevor du geboren warst.', 'Der Sporeway riecht nach Angst. Komm näher – wir haben Hunger auf mehr.'],
+      win: ['Die Tentakel sinken. Der Schlund schließt sich über sich selbst.', 'Der Sporeway nach Ashford ist frei. Geh, solange die Sterne noch richtig stehen.'],
+      lose: ['Der Schlund spuckt dich aus. Wach an der Quelle in Toadwick auf – und bete, dass er dich nicht wiederfindet.'],
+      after: ['Der Schlund ist verstummt. Der Sporeway nach Ashford ist offen.'] },
     { id: 'mb_ashford', town: 'ashford', townName: 'Ashford', flag: 'miniboss_ashford', species: 'chimare', name: 'Chimäre', level: 32, cap: 36, pos: [16, 19], nextArea: 'r7', nextName: 'Thornbury', rewardGold: 320,
       intro: ['Drei Mäuler. Ein Hunger. Rate, welches dich zuerst frisst.', 'Die Esse brennt für dich, Jäger. Komm näher.'],
       win: ['Zu Asche. Alle drei.', 'Der Cinder Trail nach Thornbury ist frei. Die Glut vergisst nicht.'],
