@@ -596,7 +596,7 @@
   // Ortsdaten: ox/oy = Lage des Orts auf der eigenen Stadtkarte (34x26), spawn = Startpunkt auf dieser Karte.
   // Die acht Städte füllen jede ihre eigene Karte (34x26) und haben ein eigenes Layout (siehe js/cities.js).
   NB.Data.TOWNS = {
-    nebelhain: { id: 'nebelhain', name: 'Ravenshollow', ox: 0, oy: 0, w: 34, h: 26, ground: 'grass', label: 'Düstere Kathedralenstadt am Wächterstein', spawn: { x: 15, y: 21, dir: 'up' } },
+    nebelhain: { id: 'nebelhain', name: 'Ravenshollow', ox: 0, oy: 0, w: 56, h: 42, ground: 'street', label: 'Düstere Hauptstadt am Wächterstein', spawn: { x: 3, y: 14, dir: 'right' } },
     kiefernklamm: { id: 'kiefernklamm', name: 'Pinecliff', ox: 0, oy: 0, w: 34, h: 26, ground: 'dark', label: 'Waldstadt an der alten Abtei', spawn: { x: 15, y: 21, dir: 'up' } },
     moorfurt: { id: 'moorfurt', name: 'Mireford', ox: 0, oy: 0, w: 34, h: 26, ground: 'dark', label: 'Hafenstadt an den Kanälen des Moors', spawn: { x: 4, y: 15, dir: 'right' } },
     graugrat: { id: 'graugrat', name: 'Greyfell', ox: 0, oy: 0, w: 34, h: 26, ground: 'snow', label: 'Bergstadt an der Eisenzitadelle', spawn: { x: 15, y: 21, dir: 'up' } },
@@ -869,7 +869,7 @@
   /* ===== SCHILDER & STORY ===== */
   // Schilder: area = Gebiet, x/y = Kachel auf dieser Gebietskarte
   NB.Data.SIGNS = [
-    { area: 'nebelhain', x: 14, y: 11, text: 'Ravenshollow – Kathedralenstadt am Wächterstein. Norden: Whisper Trail nach Pinecliff. Osten: Mire Causeway nach Mireford. Der Westweg ist verschüttet; aus Blackwater kommst du über die Blackwater Road hier an. Vorsicht in Friedhof, Efeuhof und Südbrache – dort lauern wilde Monster!' },
+    { area: 'nebelhain', x: 14, y: 12, text: 'Ravenshollow – düstere Hauptstadt am Wächterstein. Norden: Whisper Trail nach Pinecliff. Osten: Mire Causeway nach Mireford. Der Westweg ist verschüttet; aus Blackwater kommst du über die Blackwater Road hier an. In den Gassen der Stadt lauern keine wilden Monster – zieh hinaus auf die Routen!' },
     { area: 'kiefernklamm', x: 14, y: 16, text: 'Pinecliff – Waldstadt an der Abtei. Westen: Glowcap Pass nach Toadwick. Süden: Whisper Trail nach Ravenshollow. Monstergebiete: Dornenwinkel, Wurzelgrund, Klostergarten.' },
     { area: 'moorfurt', x: 18, y: 14, text: 'Mireford – Hafenstadt am Kanal. Norden: Moor Ridge Way nach Greyfell. Westen: Mire Causeway nach Ravenshollow. Monstergebiete: Schilfgürtel, Faulniederung, Lagerhausgassen.' },
     { area: 'graugrat', x: 14, y: 10, text: 'Greyfell – Bergstadt an der Eisenzitadelle. Norden: Schloss Duskcrown (Nebelschleier – acht Seelen öffnen ihn). Süden: Moor Ridge Way nach Mireford. Monstergebiete: Frostacker, Eishof, Zitadellenhof, Schneegarten.' },

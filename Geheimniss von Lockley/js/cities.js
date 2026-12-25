@@ -1,4 +1,4 @@
-/* Geheimnis von Lockley – die vier großen Städte (je 34x26 Kacheln, eigenes Layout mit Gassen und Monstergebieten) */
+/* Geheimnis von Lockley – die acht Städte: Ravenshollow als große Hauptstadt (56x42 Kacheln, komplett gepflastert), die übrigen sieben je 34x26 mit eigenem Layout */
 (function () {
   'use strict';
   const NB = (window.NB = window.NB || {});
@@ -38,57 +38,82 @@
      mit mindestens 3 Kacheln Abstand zueinander und frei von Häusern, Dächern, Ausgängen, Schild, Brunnen,
      Wegweiser-Boss und Startpunkt. So bleibt jeder Weg offen und man kann überall vorbeikommen. */
 
-  /* ===== RAVENSHOLLOW: Domstadt mit Kathedrale, großem Platz, Friedhof, Efeuhof und Ugin-Hain ===== */
+  /* ===== RAVENSHOLLOW: düstere Hauptstadt, 56x42 Kacheln, komplett gepflastert (kein Gras) =====
+     Kathedralenplatz mit Kathedrale St. Lockley, Nordvorplatz mit Wegweiser-Boss und Wächterturm, Kornhof am Markt,
+     Sägewerk im Südosten, Kapelle im Nordwesten, verwinkelte Gassen, Hinterhöfe und Sackgassen.
+     Ugin steht am Ende der dunklen Sackgasse im Südwesten (4,37) vor einer schwarzen Mauer.
+     houseArt ordnet jeder Hauskachel das passende Bild (eigene Häuser + ELIE-WORLDSMITH-Gebäude) und die Bildhöhe zu. */
   function ravenshollow() {
-    const g = base('.');
-    // Straßen: Nord-Süd-Achse und High Street
-    rect(g, 15, 0, 2, 26, '#');
-    rect(g, 2, 14, 32, 2, '#');
-    // Westweg verschüttet: Baumgruppe sperrt das Westende der High Street (die Blackwater Road endet hier).
-    for (const [wx, wy] of [[0, 12], [0, 13], [0, 14], [0, 15], [0, 16], [1, 13], [1, 14], [1, 15], [1, 16]]) put(g, wx, wy, 'T');
-    // Großer Kathedralplatz
-    rect(g, 11, 5, 14, 6, 'P');
-    fountain(g, 16, 6);
-    // Häuser im Norden
-    house(g, 2, 3, 4, '1'); house(g, 7, 3, 3, '2'); house(g, 12, 3, 3, '3');
-    // Kathedrale St. Lockley östlich des Platzes (Turmspitzen brauchen 7 freie Reihen darüber)
-    house(g, 25, 7, 8, '0');
-    // Verborgener Schacht nordöstlich des Kathedralplatzes: kleiner Hain mit Ugin (21,3)
-    plant(g, [[19, 1], [19, 2], [19, 3], [19, 4], [23, 1], [23, 2], [23, 3], [23, 4], [20, 1], [22, 1]], 'T');
-    // Alter Friedhof im Nordwesten (Monstergebiet)
-    rect(g, 2, 10, 7, 4, '.');
-    plant(g, [[2, 10], [3, 10], [4, 10], [2, 11], [3, 11], [4, 11], [2, 12], [3, 12], [4, 12], [2, 13], [3, 13], [4, 13],
-      [6, 10], [7, 10], [8, 10], [6, 11], [7, 11], [8, 11], [6, 12], [7, 12], [6, 13], [7, 13]], ',');
-    plant(g, [[5, 10]], 'T'); plant(g, [[5, 12]], 'R'); plant(g, [[8, 12]], 'T');
-    // Efeuhof unter der Kathedrale (Monstergebiet)
-    rect(g, 25, 10, 7, 3, '.');
-    plant(g, [[25, 10], [26, 10], [27, 10], [25, 11], [26, 11], [27, 11], [25, 12], [26, 12], [27, 12],
-      [29, 10], [30, 10], [31, 10], [29, 11], [30, 11], [31, 11], [29, 12], [30, 12], [31, 12]], ',');
-    plant(g, [[28, 10]], 'T'); plant(g, [[28, 12]], 'R');
-    // Gasse hinter der High Street (endet vor der Hecke am Osttor)
-    rect(g, 1, 16, 30, 1, '#');
-    // Südviertel: Reihenhäuser in drei Gruppen, davor die Gasse an den Haustüren
-    house(g, 2, 20, 4, '5'); house(g, 7, 20, 3, '6');
-    house(g, 18, 20, 4, '8'); house(g, 23, 20, 3, '9'); house(g, 27, 20, 4, 'a');
-    rect(g, 1, 23, 32, 1, '#');
-    // Südbrache (Monstergebiet): Westteil und Südzipfel
-    rect(g, 11, 17, 3, 3, '.');
-    plant(g, [[11, 17], [12, 17], [13, 17], [11, 18], [12, 18], [13, 18], [11, 19], [12, 19], [13, 19]], ',');
-    for (let x = 2; x <= 8; x++) put(g, x, 24, ',');
-    // Bäume als Wegbegleiter (nicht unter Dächern)
-    plant(g, [[1, 8], [8, 9], [9, 9], [6, 9], [12, 13], [23, 13], [1, 17], [16, 16]], 'T');
-    // Hecke beiderseits der Straße am Ostende: Der Nebelschleier am Osttor (Kacheln 32,14 und 32,15) sperrt den Weg wirklich ab.
-    plant(g, [[32, 10], [32, 11], [32, 12], [32, 13], [32, 16], [32, 17], [32, 18], [32, 19], [32, 20], [32, 21], [32, 22], [32, 23], [32, 24]], 'T');
+    const RW = 56, RH = 42;
+    const g = [];
+    for (let y = 0; y < RH; y++) { const row = []; for (let x = 0; x < RW; x++) row.push(x === 0 || y === 0 || x === RW - 1 || y === RH - 1 ? 'W' : '#'); g.push(row); }
+    const r = (x, y, w, h, ch) => {
+      for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) {
+        if (yy < 0 || xx < 0 || yy >= RH || xx >= RW) throw new Error('Ravenshollow rect außerhalb: ' + [x, y, w, h, ch]);
+        g[yy][xx] = ch;
+      }
+    };
+    const p = (x, y, ch) => { if (y < 0 || x < 0 || y >= RH || x >= RW) throw new Error('Ravenshollow put außerhalb: ' + [x, y]); g[y][x] = ch; };
+    const house = (x, y, cols, ch) => r(x, y, cols, 3, ch);
+    // Stadttore: Nordtor (15,0/16,0) zum Whisper Trail, Osttor (55,14/55,15) zum Mire Causeway
+    p(15, 0, '#'); p(16, 0, '#');
+    p(55, 14, '#'); p(55, 15, '#');
+    // Plätze und Straßen
+    r(14, 13, 29, 8, 'P');      // Kathedralplatz
+    r(12, 1, 8, 4, 'P');        // Nordvorplatz (Wegweiser-Boss)
+    r(18, 25, 16, 6, 'P');      // Marktplatz
+    r(27, 15, 2, 2, 'F');       // Nebelquelle
+    // Dunkle Mauer im Südwesten: bildet die Rückwand für Ugin (4,37) und sperrt die Gasse zur Sackgasse ab
+    r(1, 32, 6, 5, 'W');
+    for (const x of [2, 3, 5, 6]) p(x, 37, 'W');
+    // Häuser: Kapelle, Wächterturm, Kathedrale, Kornhof, Sägewerk, eigene Häuser (a-e)
+    house(3, 6, 6, '1');        // Kapelle St. Aldric (ELIE Wachturm, 96 px)
+    house(10, 6, 4, '2');
+    house(21, 7, 8, '3');       // Wächterturm am Nordtor (ELIE Wachturm, 128 px)
+    house(31, 10, 8, '0');      // Kathedrale St. Lockley (Wahrzeichen, 128x160)
+    house(44, 8, 6, '4');
+    house(51, 6, 4, '5');
+    house(45, 24, 6, '6');
+    house(51, 31, 4, '7');
+    house(43, 32, 8, '8');      // Sägewerk (ELIE, 128 px)
+    house(44, 38, 4, '9');
+    house(40, 38, 4, 'a');
+    house(35, 26, 8, 'b');      // Kornhof am Markt (ELIE, 128 px)
+    house(15, 36, 4, 'c');
+    house(20, 38, 6, 'd');
+    house(27, 35, 4, 'e');
+    house(34, 37, 6, 'f');
+    house(1, 25, 6, 'g');
+    house(9, 22, 6, 'h');
+    house(9, 28, 4, 'i');
+    house(9, 37, 6, 'j');
+    house(13, 28, 4, 'k');
     return {
       rows: rows(g),
-      theme: 'wiesen', floor: 'grass', plaza: 'plaza',
+      theme: 'wiesen', floor: 'street', plaza: 'plaza',
       landmarkName: 'Kathedrale St. Lockley',
-      monsterAreas: ['Alter Friedhof', 'Efeuhof', 'Südbrache'],
-      spawn: { x: 15, y: 21, dir: 'up' },
-      fountain: [16, 6], sign: [14, 11],
-      lamps: [[11, 5], [23, 5], [18, 5], [11, 8], [24, 8], [13, 7], [19, 9], [9, 14], [21, 14], [28, 15], [12, 15], [10, 16], [22, 16], [7, 23], [19, 23], [29, 23]],
-      spots: { elder: [14, 7], healer: [19, 7], merchant: [23, 8], quest1: [10, 18], quest2: [26, 17],
-        trainer1: [12, 23], trainer2: [28, 13], lore1: [10, 6], lore2: [9, 12] }
+      monsterAreas: [],
+      spawn: { x: 3, y: 14, dir: 'right' },
+      fountain: [27, 15], sign: [14, 12],
+      houseArt: {
+        '1': { style: 'ws_chapel', drawH: 96 }, '2': { style: 'nh_a', drawH: 96 },
+        '3': { style: 'ws_tower', drawH: 128 }, '4': { style: 'nh_c', drawH: 144 },
+        '5': { style: 'nh_a', drawH: 96 }, '6': { style: 'nh_c', drawH: 144 },
+        '7': { style: 'nh_b', drawH: 96 }, '8': { style: 'ws_sawmill', drawH: 128 },
+        '9': { style: 'nh_a', drawH: 96 }, 'a': { style: 'nh_a', drawH: 96 },
+        'b': { style: 'ws_farm', drawH: 128 }, 'c': { style: 'nh_a', drawH: 96 },
+        'd': { style: 'nh_d', drawH: 144 }, 'e': { style: 'nh_b', drawH: 96 },
+        'f': { style: 'nh_e', drawH: 144 }, 'g': { style: 'nh_d', drawH: 144 },
+        'h': { style: 'nh_c', drawH: 144 }, 'i': { style: 'nh_a', drawH: 96 },
+        'j': { style: 'nh_e', drawH: 144 }, 'k': { style: 'nh_b', drawH: 96 }
+      },
+      lamps: [[16, 13], [24, 13], [31, 13], [37, 13], [16, 20], [24, 20], [31, 20], [37, 20], [20, 16], [35, 16],
+        [15, 8], [14, 9], [19, 2], [29, 10], [47, 12], [47, 17], [52, 17], [4, 13], [6, 17], [7, 21], [7, 27],
+        [19, 25], [32, 25], [19, 30], [19, 34], [31, 33], [41, 36], [13, 27], [43, 22], [33, 22]],
+      spots: { elder: [29, 16], healer: [26, 16], merchant: [24, 27], quest1: [19, 32], quest2: [34, 18],
+        trainer1: [17, 8], trainer2: [49, 15], lore1: [36, 16], lore2: [9, 9] },
+      // Requisiten (Kachel, auf der das Requisit steht) – nur auf breiten Straßen und Plätzen
+      props: [['cart', 20, 28], ['woodPile', 41, 34], ['woodPile', 17, 25], ['statue', 21, 19], ['statue', 33, 19], ['brazier', 6, 39], ['anvil', 41, 30]]
     };
   }
 

@@ -1,0 +1,13 @@
+ELIE WORLDSMITH – gotische Gebaeude in Ravenshollow
+===================================================
+Zeichner: ELIE WORLDSMITH (elie automata) | https://elie-worldsmith.itch.io | https://eliegs.com
+Lizenz: kostenlos, Credit "elie automata" (Namensnennung noetig). Kein Weiterverkauf der Originale.
+
+Verwendete Pakete (Static_Rotations/south.png, 256x256 RGBA, jeweils per Nearest-Neighbor verkleinert):
+- 100 Free Gothic Watch Tower      -> ws_tower.png (128x128), ws_chapel.png (96x96)
+- 100 Free Medieval Gothic Farm    -> ws_farm.png  (128x128)
+- 100 Free Medieval Gothic Sawmill -> ws_sawmill.png (128x128)
+
+Eingesetzt in Ravenshollow: Wachturm am Nordtor, Kapelle St. Aldric, Kornhof am Markt, Saegewerk im Suedosten.
+Die weiteren in der Aufgabe genannten Pakete (Taverne, Baeckerei, Schmiede, Waffenkammer, Kornspeicher,
+Windmuehle, Marktplatz, Festung/Kaserne) waren ohne itch.io-Anmeldung nicht herunterladbar und sind nicht enthalten.

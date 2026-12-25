@@ -1042,6 +1042,7 @@
     { id: 'quests', label: 'Aufträge', sub: 'Hauptquest & Aufgaben', accent: 'crimson', icon: () => '<img src="assets/images/ui/ic_quest.png" alt="" draggable="false">' },
     { id: 'map', label: 'Karte', sub: 'Weltkarte von Lockley', accent: 'teal', icon: () => '<img src="assets/images/ui/ic_map.png" alt="" draggable="false">' },
     { id: 'music', label: 'Musik', sub: 'Lautstärke & Stumm', accent: 'violet', icon: () => '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="9" y="1" width="2" height="9"/><rect x="11" y="3" width="3" height="2"/><rect x="4" y="9" width="6" height="2"/><rect x="4" y="11" width="2" height="3"/><rect x="6" y="10" width="2" height="3"/><rect x="8" y="9" width="2" height="3"/></svg>' },
+    { id: 'credits', label: 'Credits', sub: 'Bild & Ton', accent: 'teal', icon: () => '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12"/><rect x="4" y="4" width="8" height="2" class="tile-ico-cut"/><rect x="4" y="7" width="8" height="1" class="tile-ico-cut"/><rect x="4" y="9" width="6" height="1" class="tile-ico-cut"/><rect x="4" y="11" width="4" height="1" class="tile-ico-cut"/></svg>' },
     { id: 'debug', label: 'Debug', sub: 'Items & Level setzen', accent: 'crimson', icon: () => '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="1" width="4" height="2"/><rect x="7" y="3" width="2" height="2"/><rect x="4" y="5" width="8" height="8"/><rect x="5" y="13" width="2" height="2"/><rect x="9" y="13" width="2" height="2"/><rect x="1" y="6" width="2" height="2"/><rect x="13" y="6" width="2" height="2"/><rect x="1" y="10" width="2" height="2"/><rect x="13" y="10" width="2" height="2"/><rect x="7" y="6" width="2" height="2" class="tile-ico-cut"/></svg>' }
   ];
   function openMenu(tab) {
@@ -1138,8 +1139,16 @@
     if (tab === 'quests') return questsHTML();
     if (tab === 'map') return mapHTML();
     if (tab === 'music') return musicHTML();
+    if (tab === 'credits') return creditsHTML();
     if (tab === 'debug') return debugHTML();
     return '';
+  }
+  function creditsHTML() {
+    return '<h3 class="sec-title">Credits <span class="sec-note">Bild &amp; Ton</span></h3>' +
+      '<div class="music-help" style="text-align:left;line-height:1.6">' +
+      '<p><b>ELIE WORLDSMITH (elie automata)</b> – gotische Gebäude für Ravenshollow: Wachturm, Bauernhof (Kornhof) und Sägewerk. 100 % gratis, Credit „elie automata“; die 256×256-Bilder wurden per Nearest-Neighbor auf 128×128 bzw. 96×96 verkleinert. Quelle: elie-worldsmith.itch.io</p>' +
+      '<p><b>Welt &amp; Klang:</b> Weitere Bild- und Tonquellen stehen im Projekt in README.md und assets/audio/music/CREDITS.txt.</p>' +
+      '</div>';
   }
   function musicHTML() {
     // Werte, Texte und aria-Zustände setzt updateMusicUI(), damit Titel- und Menü-Regler nie auseinanderlaufen.

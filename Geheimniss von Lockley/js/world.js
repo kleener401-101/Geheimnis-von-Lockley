@@ -7,13 +7,12 @@
   const World = (NB.World = { TILE, W: 0, H: 0, pxW: 0, pxH: 0 });
 
   // Städte, Stadtleute, Laternen und Brunnen stehen pro Stadt in js/cities.js (NB.Cities).
-  const UGIN_POS = { x: 21, y: 3 };              // kleiner Hain nordöstlich des Kathedralplatzes von Ravenshollow (Gebiet nebelhain)
-  const UGIN_REVEAL = 5;                         // Kacheln: Ugin taucht erst auf, wenn man sich nähert
-  const UGIN_SIZE = 72, BOSS_SIZE = 80, DRAGON_SIZE = 78; // Darstellungsgröße in der Welt (logische Pixel)
+  const UGIN_POS = { x: 4, y: 37 };              // dunkle Sackgasse im Südwesten von Ravenshollow (Gebiet nebelhain), Nische in der schwarzen Mauer
+  const UGIN_SIZE = 104, BOSS_SIZE = 80, DRAGON_SIZE = 78; // Darstellungsgröße in der Welt (logische Pixel); Ugin ist immer sichtbar und sehr groß
   const GATE_POS = { x: 15, y: 1 };              // Nebelschleier vor dem Nordtor von Greyfell (Kacheln 15,1 und 16,1)
   const GATE_TILES = [[15, 1], [16, 1]];
-  const OSTTOR_POS = { x: 31, y: 13 };           // Osttor von Ravenshollow (Kacheln 31,14 und 31,15): Nebelschleier bis zum Waldrissplitter
-  const OSTTOR_TILES = [[32, 14], [32, 15]];
+  const OSTTOR_POS = { x: 53, y: 13 };           // Osttor von Ravenshollow (Kacheln 54,14 und 54,15): Nebelschleier bis zum Waldrissplitter
+  const OSTTOR_TILES = [[54, 14], [54, 15]];
   const TIAMAT_POS = { x: 16, y: 6 };            // Dach von Schloss Duskcrown
   const TIAMAT_BLOCK = [[15, 6], [16, 6], [17, 6], [16, 5], [16, 7]];
   // Die drei geheimen Drachen: je eine Stadt, ein Kachelblock und ein Sieges-Flag
@@ -31,7 +30,7 @@
   /* ===== GEBIETE ===== */
   // Jede Karte ist eigenständig. Routen mischen ihr Biom langsam über die Strecke d0..d1 (in Kacheln ab der Startseite).
   const AREA_DEFS = {
-    nebelhain: { id: 'nebelhain', name: 'Ravenshollow', kind: 'town', town: 'nebelhain', theme: 'wiesen', w: 34, h: 26, seed: 5 },
+    nebelhain: { id: 'nebelhain', name: 'Ravenshollow', kind: 'town', town: 'nebelhain', theme: 'wiesen', w: 56, h: 42, seed: 5 },
     r1: { id: 'r1', name: 'Whisper Trail', kind: 'route', axis: 'v', ax: 'wiesen', bx: 'wald', w: 32, h: 64, d0: 32, d1: 56, seed: 11, densA: 0.04, densB: 0.34,
       plaza: [13, 29, 18, 32],
       tall: [[5, 45, 5, 3], [21, 45, 5, 5], [6, 30, 6, 5], [20, 28, 6, 5], [7, 17, 5, 5], [21, 18, 5, 5], [9, 8, 5, 4], [19, 9, 4, 4]],
@@ -431,14 +430,16 @@
     const streetTile = T[STREET_FOR[theme]] || STREET;
     const plazaTile = theme === 'schnee' ? T.SNOW_PLAZA : (theme === 'heide' ? T.HEATH_STREET : theme === 'asche' ? T.ASH_STREET : theme === 'pilz' ? T.MYCEL_STREET : T.PLAZA);
     const liquid = theme === 'asche' ? T.LAVA : T.WATER;
-    const chars = { '#': streetTile, 'P': plazaTile, '~': liquid, 'B': T.BRIDGE, ',': th.tall, '.': th.floor, 'T': th.tree || T.TREE, 'R': T.ROCK, 'C': th.cliff, 'F': plazaTile, 'M': T.MUSH };
+    const chars = { '#': streetTile, 'P': plazaTile, '~': liquid, 'B': T.BRIDGE, ',': th.tall, '.': th.floor, 'T': th.tree || T.TREE, 'R': T.ROCK, 'C': th.cliff, 'F': plazaTile, 'M': T.MUSH, 'W': T.CWALL };
+    const haMap = C.houseArt || null;
+    const isHouseCh = (ch) => ch === '0' || (haMap ? !!haMap[ch] : ((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f')));
     // 1) Kacheln aus dem Stadtplan setzen
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const ch = C.rows[y][x], i = y * w + x;
-      const isHouse = (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f');
+      const isHouse = isHouseCh(ch);
       const tile = isHouse ? T.BUILDING : (chars[ch] != null ? chars[ch] : th.floor);
-      // Unter Bäumen, Pilzen und Felsen liegt der Stadtboden (nicht das Objekt selbst), unter Häusern das Pflaster.
-      const floorOf = (tile === T.TREE || tile === T.SNOW_TREE || tile === T.ROCK || tile === T.MUSH) ? th.floor : (tile === T.BUILDING ? streetTile : tile);
+      // Unter Bäumen, Pilzen und Felsen liegt der Stadtboden (nicht das Objekt selbst), unter Häusern und Mauern das Pflaster.
+      const floorOf = (tile === T.TREE || tile === T.SNOW_TREE || tile === T.ROCK || tile === T.MUSH) ? th.floor : ((tile === T.BUILDING || tile === T.CWALL) ? streetTile : tile);
       a.grid[i] = tile; a.floor[i] = floorOf;
       if (ch === ',') a.zones[i] = th.zone;
     }
@@ -452,15 +453,21 @@
     };
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const ch = C.rows[y][x];
-      if (!((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'))) continue;
+      if (!isHouseCh(ch)) continue;
       if ((x > 0 && C.rows[y][x - 1] === ch) || (y > 0 && C.rows[y - 1][x] === ch)) continue;
       let cols = 0, rows = 0;
       while (x + cols < w && C.rows[y][x + cols] === ch) cols++;
       while (y + rows < h && C.rows[y + rows][x] === ch) rows++;
       const landmark = ch === '0';
-      const style = landmark ? 'lm_' + id : pickStyle(cols);
+      const ha = (!landmark && haMap) ? haMap[ch] : null;
+      const style = landmark ? 'lm_' + id : (ha ? ha.style : pickStyle(cols));
       if (!landmark) used[style] = (used[style] || 0) + 1;
-      a.houses.push({ x, y, px: x * TILE, py: y * TILE, cols, rows, style, town: id, sortY: (y + rows) * TILE, offY: landmark ? 112 : 48, landmark });
+      // Bildhöhe und Dachüberstand: eigene Häuser und ELIE-WORLDSMITH-Gebäude bringen ihre Höhe mit (drawH),
+      // damit die Bildfläche exakt über der Grundfläche steht und die Kollision nur auf der untersten Reihe liegt.
+      const drawH = landmark ? 160 : (ha ? ha.drawH : 96);
+      const offY = landmark ? 112 : Math.max(0, drawH - rows * TILE);
+      const roofRows = landmark ? 7 : (ha ? Math.max(1, Math.ceil((drawH - rows * TILE) / TILE)) : 3);
+      a.houses.push({ x, y, px: x * TILE, py: y * TILE, cols, rows, style, town: id, sortY: (y + rows) * TILE, offY, roofRows, landmark });
     }
     // 2b) Haus-Hitbox: Nur die unterste Reihe (Sockel/Front) eines Hauses blockiert. Die Fassaden- und Dachreihen
     // darüber sind begehbar – die Tiefensortierung blendet die Spielfigur dort hinter dem Haus aus.
@@ -468,7 +475,7 @@
     a.solid = new Uint8Array(w * h);
     a.houseBase = new Uint8Array(w * h);
     for (const hh of a.houses) {
-      const roofRows = hh.landmark ? 7 : 3;
+      const roofRows = hh.roofRows || (hh.landmark ? 7 : 3);
       for (let yy = Math.max(0, hh.y - roofRows); yy < hh.y + hh.rows; yy++) for (let xx = hh.x; xx < hh.x + hh.cols; xx++) if (xx >= 0 && xx < w) a.solid[yy * w + xx] = 1;
       const baseY = hh.y + hh.rows - 1;
       for (let xx = hh.x; xx < hh.x + hh.cols; xx++) if (xx >= 0 && xx < w && baseY >= 0 && baseY < h) a.houseBase[baseY * w + xx] = 1;
@@ -498,6 +505,20 @@
       if (key === 'lavaVent') a.lights.push({ x: ax * TILE + 8, y: ay * TILE + 8, r: 58, a: 0.34, ph: hash(ax, ay) * 6 });
       else if (key === 'crystals' || key === 'obelisk' || key === 'standingStone' || key === 'mushroomTree') a.lights.push({ x: ax * TILE + 8, y: ay * TILE + 6, r: 46, a: 0.22, cool: true, ph: hash(ax, ay) * 6 });
       else if (key === 'scarecrow') a.lights.push({ x: ax * TILE + 12, y: ay * TILE + 4, r: 44, a: 0.26, ph: hash(ax, ay) * 6 });
+    }
+    // 5b) Stadt-eigene Requisiten (z. B. Ravenshollow: Karren, Holzstapel, Statuen, Kohlenbecken) auf freien Kacheln
+    for (const [key, ax, ay] of (C.props || [])) {
+      if (!inA(a, ax, ay) || (a.solid && a.solid[ay * w + ax]) || a.block.has(ax + ',' + ay)) continue;
+      const gAt = a.grid[ay * w + ax];
+      if (gAt === T.BUILDING || gAt === T.CWALL || gAt === T.WATER || gAt === T.LAVA) continue;
+      a.props.push({ type: 'prop', key, x: ax, y: ay, px: ax * TILE, py: ay * TILE, sortY: (ay + 1) * TILE });
+      a.block.add(ax + ',' + ay);
+      if (key === 'brazier') a.lights.push({ x: ax * TILE + 8, y: ay * TILE + 8, r: 50, a: 0.3, ph: hash(ax, ay) * 6 });
+    }
+    // 6) Ravenshollow: kaltes, dunkles Licht am Ugin-Schacht in der schwarzen Sackgasse
+    if (id === 'nebelhain') {
+      a.lights.push({ x: UGIN_POS.x * TILE + 8, y: UGIN_POS.y * TILE + 10, r: 112, a: 0.42, cool: true, ph: 1.7 });
+      a.lights.push({ x: UGIN_POS.x * TILE + 8, y: UGIN_POS.y * TILE + 2, r: 64, a: 0.3, cool: true, ph: 3.2 });
     }
   }
 
@@ -622,7 +643,7 @@
   World.tileAt = (x, y) => aGet(cur, x, y);
   World.inBounds = (x, y) => inA(cur, x, y);
   World.TALL_IDS = TALL_IDS;
-  World.GATE_POS = GATE_POS; World.GATE_TILES = GATE_TILES; World.OSTTOR_POS = OSTTOR_POS; World.OSTTOR_TILES = OSTTOR_TILES; World.UGIN_POS = UGIN_POS; World.UGIN_REVEAL = UGIN_REVEAL;
+  World.GATE_POS = GATE_POS; World.GATE_TILES = GATE_TILES; World.OSTTOR_POS = OSTTOR_POS; World.OSTTOR_TILES = OSTTOR_TILES; World.UGIN_POS = UGIN_POS;
   World.TIAMAT_POS = TIAMAT_POS; World.TIAMAT_BLOCK = TIAMAT_BLOCK; World.DRAGONS = DRAGONS; World.CASTLE_IDS = CASTLE_IDS;
   World.dragonInTown = (townId) => { for (const k of Object.keys(DRAGONS)) if (DRAGONS[k].town === townId) return DRAGONS[k]; return null; };
   World.townAt = (x, y) => townRectAt(cur, x, y);
@@ -802,8 +823,6 @@
     ctx.imageSmoothingEnabled = false;
     ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0); // HD + Handy-Zoom in logischen Pixeln
     const flags = (state && state.flags) || {};
-    const ptx = Math.floor((player.px + 8) / TILE), pty = Math.floor((player.py + 8) / TILE);
-    const uginNear = a.id === 'nebelhain' && Math.max(Math.abs(ptx - UGIN_POS.x), Math.abs(pty - UGIN_POS.y)) <= UGIN_REVEAL;
     const x0 = Math.max(0, Math.floor(cam.x / TILE)), y0 = Math.max(0, Math.floor(cam.y / TILE));
     const x1 = Math.min(w - 1, Math.floor((cam.x + VIEW_W) / TILE)), y1 = Math.min(h - 1, Math.floor((cam.y + VIEW_H) / TILE));
     const animWave = Math.floor(t / 380), waterWave = Math.floor(t / 480);
@@ -928,7 +947,7 @@
     }
     for (const n of npcs) items.push({ y: n.sortY, kind: 'npc', n });
     if (a.id === 'schloss_dach' && !flags.bossDefeated) items.push({ y: (TIAMAT_POS.y + 1) * TILE, kind: 'boss' });
-    if (a.id === 'nebelhain' && !flags.uginDefeated && uginNear) items.push({ y: (UGIN_POS.y + 1) * TILE, kind: 'ugin' });
+    if (a.id === 'nebelhain' && !flags.uginDefeated) items.push({ y: (UGIN_POS.y + 1) * TILE, kind: 'ugin' });
     const townDragon = a.town ? World.dragonInTown(a.town.id) : null;
     if (townDragon && !flags[townDragon.flag]) items.push({ y: (townDragon.y + 1) * TILE, kind: 'dragon', dr: townDragon });
     items.push({ y: player.py + 16, kind: 'player' });
@@ -1049,8 +1068,15 @@
         const sx = UGIN_POS.x * TILE + 8 - half - cam.x, sy = Math.max(2, groundY - UGIN_SIZE);
         if (sx > -UGIN_SIZE - 24 && sy > -UGIN_SIZE - 24 && sx < VIEW_W + 16 && sy < VIEW_H + 16) {
           const pulse = Math.floor(t / 260) % 2, f = Math.floor(t / 120) % 9;
-          drawShadow(ctx, sx + half, groundY + 1, 20, 4);
-          ctx.fillStyle = pulse ? '#16211e' : '#1c2a26'; ctx.beginPath(); ctx.ellipse(sx + half, groundY - 2, 26, 7, 0, 0, Math.PI * 2); ctx.fill();
+          // Steinsockel: zwei dunkle Stufen mit kaltem Runenschimmer, auf denen Ugin über der Gasse aufragt
+          const px0 = Math.round(sx + 8), pw0 = UGIN_SIZE - 16;
+          drawShadow(ctx, sx + half, groundY + 1, 28, 5);
+          ctx.fillStyle = '#10121c'; ctx.fillRect(px0 - 2, Math.round(groundY - 7), pw0 + 4, 9);
+          ctx.fillStyle = '#20263a'; ctx.fillRect(px0, Math.round(groundY - 11), pw0, 7);
+          ctx.fillStyle = '#39425e'; ctx.fillRect(px0, Math.round(groundY - 11), pw0, 1);
+          ctx.fillStyle = pulse ? '#3d5a8c' : '#4a6aa4'; ctx.fillRect(Math.round(sx + half - 12), Math.round(groundY - 5), 24, 1);
+          ctx.fillStyle = pulse ? '#6fa8ff' : '#8fc4ff';
+          for (let k = 0; k < 5; k++) ctx.fillRect(Math.round(sx + half - 14 + k * 7), Math.round(groundY - 5), 2, 1);
           NB.Art.drawSpecies(ctx, 'ugin', f, sx, sy, UGIN_SIZE);
         }
       } else if (it.kind === 'boss') {
@@ -1137,11 +1163,11 @@
   const WM_POS = {
     toadwick: [4, 6], r3: [40, 6], kiefernklamm: [110, 96],
     ashford: [4, 100], r7: [5, 128], thornbury: [4, 194], r6: [5, 222], blackwater: [4, 288],
-    r8: [5, 34], r1: [111, 124], r5: [40, 288], nebelhain: [106, 288], r2: [142, 288], moorfurt: [208, 288], r4: [209, 222], graugrat: [208, 194], schloss: [208, 164]
+    r8: [5, 34], r1: [111, 124], r5: [40, 288], nebelhain: [106, 288], r2: [164, 288], moorfurt: [230, 288], r4: [231, 222], graugrat: [230, 194], schloss: [230, 164]
   };
   // Reihenfolge = Reiseroute des Abenteuers (so liest sich auch die Gebietsliste auf der Karte)
   const WM_ORDER = ['nebelhain', 'r1', 'kiefernklamm', 'r3', 'toadwick', 'r8', 'ashford', 'r7', 'thornbury', 'r6', 'blackwater', 'r5', 'r2', 'moorfurt', 'r4', 'graugrat', 'schloss'];
-  const WM_W = 270, WM_H = 330, WM_S = 10;     // Weltkarte: 270 x 330 Kacheln, 10 Bildpunkte pro Kachel
+  const WM_W = 276, WM_H = 330, WM_S = 10;     // Weltkarte: 276 x 330 Kacheln, 10 Bildpunkte pro Kachel (Ravenshollow 56x42 ist die größte Stadt)
   const WM_LAYOUT = {};
   for (const id of WM_ORDER) { const def = AREA_DEFS[id], p = WM_POS[id]; WM_LAYOUT[id] = { x: p[0], y: p[1], w: def.w, h: def.h }; }
   const WM_KIND_LABEL = { town: 'Stadt', route: 'Route', castle: 'Schloss' };

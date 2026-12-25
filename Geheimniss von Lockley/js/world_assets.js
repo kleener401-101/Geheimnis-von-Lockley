@@ -635,6 +635,24 @@
       }));
     }
 
+    // Ravenshollow: eigene Häuser (a-e) und die gotischen Gebäude von ELIE WORLDSMITH als eigene Stile.
+    // Die ELIE-Bilder (256x256) wurden per Nearest-Neighbor auf 128x128 (Wachturm, Kornhof, Sägewerk) bzw. 96x96 (Kapelle) verkleinert.
+    const CUSTOM_HOUSES = {
+      nh_a: 'houses/nebelhain_a.png', nh_b: 'houses/nebelhain_b.png', nh_c: 'houses/nebelhain_c.png', nh_d: 'houses/nebelhain_d.png', nh_e: 'houses/nebelhain_e.png',
+      ws_tower: 'houses/worldsmith/ws_tower.png', ws_chapel: 'houses/worldsmith/ws_chapel.png', ws_farm: 'houses/worldsmith/ws_farm.png', ws_sawmill: 'houses/worldsmith/ws_sawmill.png'
+    };
+    const CUSTOM_ROOFS = {
+      nh_a: ['#4a5a82', '#2a3550'], nh_b: ['#4a5a82', '#2a3550'], nh_c: ['#3c4a72', '#222c48'], nh_d: ['#3c4a72', '#222c48'], nh_e: ['#3c4a72', '#222c48'],
+      ws_tower: ['#8a4a58', '#582a3a'], ws_chapel: ['#8a4a58', '#582a3a'], ws_farm: ['#8a4a58', '#582a3a'], ws_sawmill: ['#8a4a58', '#582a3a']
+    };
+    for (const key of Object.keys(CUSTOM_HOUSES)) {
+      tasks.push(loadImg(BASE + CUSTOM_HOUSES[key]).then((img) => {
+        if (!img) return;
+        Art.objects.houses[key] = img;
+        if (Art.VIC && Art.VIC.roofCols) Art.VIC.roofCols[key] = CUSTOM_ROOFS[key];
+      }));
+    }
+
     // NPC-Sprites (PixelLab): ein Bild pro NPC in seiner Blickrichtung
     const npcDefs = (NB.Data && NB.Data.NPCS) || {};
     for (const id of Object.keys(npcDefs)) {
