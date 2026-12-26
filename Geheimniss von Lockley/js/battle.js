@@ -10,6 +10,10 @@
   let G = null, state = null, battle = null, view = null, raf = 0, lastTs = 0;
   let keyHandler = null, skipResolve = null, cmdActive = false;
   let L = null, resizeBound = false, loopN = 0, starting = false;
+  // 0.29.0: Eigene Angriffsanimationen je Attacke (z. B. Abyssal Hierophant). Art und Schrei richten sich weiter nach der Attackenart.
+  const MOVE_ANIM = {
+    hierophant: { federfluch: 'umbraltriad', abgrundglocke: 'forbiddenrevelation', seelenraub: 'voidgate' }
+  };
 
   /* ---------- Werte & Regeln ---------- */
   function speciesOf(id) { return D.SPECIES[id]; }
@@ -719,13 +723,14 @@
     // Animationsart der Attacke: normaler Angriff, Spezialangriff physisch oder magisch. Bild-Monster spielen ihre eigene Animation,
     // der Sprung dauert so lange wie sie; ohne eigene Animation bleibt es bei 250 ms.
     const kind = mv.basic ? 'atk' : mv.cat === 'phys' ? 'phys' : mv.cat === 'spec' ? 'magic' : 'atk';
-    const atkAnim = Art.attackAnim(attacker.species, side === 'ally', kind);
+    const animKind = (MOVE_ANIM[attacker.species] && MOVE_ANIM[attacker.species][mv.id]) || kind;
+    const atkAnim = Art.attackAnim(attacker.species, side === 'ally', animKind);
     const proc = !atkAnim && side === 'foe' && Art.procAttack ? Art.procAttack(attacker.species, kind) : null;
     const lungeMs = atkAnim ? atkAnim.ms : proc ? proc.ms : 250;
     playEventSfx(attacker.species, kind);
     if (!atkAnim && proc) { view.atkKindFoe = kind; view.atkProcMs = proc.ms; view.atkFoe = proc.ms; await tween(proc.ms, () => {}); view.lungeFoe = 0; view.atkFoe = 0; view.atkProcMs = 0; }
-    else if (side === 'ally') { view.atkKindAlly = kind; if (atkAnim) view.atkAlly = lungeMs; await tween(lungeMs, (p) => { view.lungeAlly = Math.sin(p * Math.PI); }); view.lungeAlly = 0; view.atkAlly = 0; }
-    else { view.atkKindFoe = kind; if (atkAnim) view.atkFoe = lungeMs; await tween(lungeMs, (p) => { view.lungeFoe = Math.sin(p * Math.PI); }); view.lungeFoe = 0; view.atkFoe = 0; }
+    else if (side === 'ally') { view.atkKindAlly = animKind; if (atkAnim) view.atkAlly = lungeMs; await tween(lungeMs, (p) => { view.lungeAlly = Math.sin(p * Math.PI); }); view.lungeAlly = 0; view.atkAlly = 0; }
+    else { view.atkKindFoe = animKind; if (atkAnim) view.atkFoe = lungeMs; await tween(lungeMs, (p) => { view.lungeFoe = Math.sin(p * Math.PI); }); view.lungeFoe = 0; view.atkFoe = 0; }
     defender.hp = Math.max(0, defender.hp - r.dmg);
     playEventSfx(defender.species, 'hit');
     setHitTimer(dSide, Art.hitMs(defender.species, dSide === 'ally') || 380);

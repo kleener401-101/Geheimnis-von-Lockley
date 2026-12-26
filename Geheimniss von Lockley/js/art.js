@@ -112,7 +112,18 @@
     kapellenchor: imgDef('kapellenchor', { idleFrames: { south: 1, north: 1 }, atkFrames: { south: 5, north: 5 } }),
     // 0.26.0: Elie-Studio-Pakete (Gratis-Teile). Idle aus dem Paket, Laufen wo enthalten; fehlende Angriffsbilder
     // ersetzt die Prozedur-Animation in js/battle.js (Verschieben, Skalieren, Abdunkeln, VFX).
-    hierophant: imgDef('hierophant', { atk: null, anims: { walk: { south: 8, north: 8, east: 8, west: 8 } } }),
+    // 0.29.0: Abyssal Hierophant nutzt das vollstaendige Paket (lila Robe und Schulter-Tentakel) mit eigenen Bildern
+    // fuer Angriff (Abyssal Bolt), Void Gate, Umbral Triad, Forbidden Revelation und Tod (Death -> faint).
+    hierophant: imgDef('hierophant', {
+      idleFrames: { south: 15, north: 15 },
+      atk: (v, i) => 'abyssalbolt-' + v + '-' + i + '.png',
+      atkFrames: { south: 16, north: 16 },
+      anims: {
+        voidgate: { south: 19, north: 24 }, umbraltriad: { south: 16, north: 16 }, forbiddenrevelation: { south: 20, north: 24 },
+        faint: { south: 16, north: 16 },
+        walk: { south: 9, north: 15, east: 15, west: 15 }
+      }
+    }),
     eldritch: imgDef('eldritch', { atk: null }),
     gruftklage: imgDef('gruftklage', { atk: null, hover: true }),
     pestkriecher: imgDef('pestkriecher', { atk: null, anims: { walk: { south: 8, north: 8, east: 8, west: 8 } } }),
@@ -167,7 +178,7 @@
   }
   Art.IMG_ATTACK_FRAME_MS = 48;
   // Bilddauer der Zusatzanimationen in ms (Ruhe 140 ms, Angriffe 48 ms)
-  const ANIM_FRAME_MS = { hit: 85, faint: 110, evolve: 125, walk: 95 };
+  const ANIM_FRAME_MS = { hit: 85, faint: 110, evolve: 125, walk: 95, voidgate: 48, umbraltriad: 48, forbiddenrevelation: 48 };
   function animMs(anim) { return anim === 'idle' ? 140 : (anim === 'atk' || anim === 'phys' || anim === 'magic') ? Art.IMG_ATTACK_FRAME_MS : (ANIM_FRAME_MS[anim] || 100); }
   // Informationen zu einer Animation in einer Ansicht ('south' = Vorderseite, 'north' = Rückseite): { frames, ms, list } oder null.
   Art.animInfo = function (id, view, anim) {

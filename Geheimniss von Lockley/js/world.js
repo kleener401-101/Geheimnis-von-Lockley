@@ -1247,8 +1247,10 @@
               ctx.save(); ctx.strokeStyle = 'rgba(255,110,120,' + (0.55 + 0.35 * pulse).toFixed(2) + ')'; ctx.lineWidth = 1.5;
               ctx.beginPath(); ctx.ellipse(sx + 8, sy + 19, 14 + pulse * 2, 5 + pulse, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
               drawShadow(ctx, sx + 8, sy + 19, 13, 3.5);
-              const f = Math.floor(t / 140) % 9;
-              NB.Art.drawSpecies(ctx, mb.species, f, sx + 8 - 25, sy + 19 - 48, 50);
+              // 0.29.0: Bildzahl aus der Ruheanimation der Art (Hierophant: 15 Bilder statt 9) und Fußpunkt der Art auf den Ring setzen.
+              const f = NB.Art.animIndex(mb.species, t, 0), msize = 50;
+              const fa = NB.Art.spriteAnchor(mb.species, false);
+              NB.Art.drawSpeciesAnim(ctx, mb.species, 'idle', f, sx + 8 - msize / 2, sy + 19 - fa.y * msize, msize, false);
               // 0.16.0: kein Schild, Banner oder Ausrufezeichen mehr über dem Kopf – der Miniboss steht nur als Monster da.
             }
           }
