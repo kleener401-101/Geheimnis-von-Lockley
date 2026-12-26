@@ -2190,7 +2190,7 @@
   SCENES.mb_toadwick.hd = true;
 
   // 0.26.0: Eigener Kampfhintergrund für den Abyssal Hierophant (Pinecliff). Versunkene Abtei unter rotem Mond,
-  // gotische Bögen, schwingende Glocke, Kerzen im Wasser – Farben wie das Monster (Elfenbein, Karmin, Violett).
+  // gotische Bögen, schwingende Glocke, Kerzen im Wasser – Farben wie das Monster (Violett, Purpur, Gold).
   SCENES.mb_hierophant = function (x) {
     const HZ = 306;
     gradDither(x, 0, 0, DW, HZ, ['#07050e', '#100a1e', '#1a0f30', '#2a1242', '#40163e', '#551a3a'], false);

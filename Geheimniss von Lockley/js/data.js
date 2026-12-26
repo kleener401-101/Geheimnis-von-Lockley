@@ -302,7 +302,7 @@
   // 0.26.0: Monster aus den Elie-Studio-Paketen (Gratis-Teile). Namen im Ton des Spiels, nicht die Katalognamen.
   // Die beiden Wegweiser-Minibosse stehen in MINIBOSSES (Pinecliff: Abyssal Hierophant, Toadwick: Eldritch Horror).
   sp('hierophant', 29, 'Abyssal Hierophant', 'schatten', 'boss', 'Pinecliff (Wegweiser-Boss)',
-    'Ein hagerer Priester des Abgrunds in blutrotem Ornat, mit elfenbeinerner Schnabelmaske und einem hohen Stab, an dem schwarze Wachsreste hängen. Wo er geht, verstummen die Glocken – bis er selbst die seinige hebt. Er spricht nicht mit Sterblichen, er spricht über sie.',
+    'Ein hagerer Priester des Abgrunds in einer lila Robe, aus deren Schultern lila Tentakel kriechen. Er führt einen hohen Stab, gekrönt von einer glühenden Kugel. Wo er geht, verstummen die Glocken – bis er selbst die seinige hebt. Er spricht nicht mit Sterblichen, er spricht über sie.',
     { hp: 34, atk: 12, spa: 16, def: 10, spd: 11 }, { hp: 5, atk: 2, spa: 3, def: 2, spd: 2 },
     [[1, 'schnabelhieb'], [1, 'federfluch'], [8, 'siechstab'], [12, 'abgrundglocke'], [16, 'seelenraub']]);
 
@@ -400,7 +400,7 @@
       after: ['Der Chor schweigt. Pinecliff liegt im Norden.'] },
     { id: 'mb_kiefernklamm', town: 'kiefernklamm', townName: 'Pinecliff', flag: 'miniboss_kiefernklamm', species: 'hierophant', name: 'Abyssal Hierophant', level: 16, cap: 20, pos: [3, 14], nextArea: 'r3', nextName: 'Toadwick', rewardGold: 160, biome: 'mb_hierophant',
       intro: ['Die Glocke läutet nicht für die Toten. Sie läutet für dich.', 'Knie nieder vor dem Abgrund, Jäger – oder werde zu seinem Altar.'],
-      win: ['Die Glocke zerspringt. Aus dem Stab tropft schwarzes Wachs.', 'Der Glowcap Pass nach Toadwick ist offen. Geh – der Abgrund sieht dir noch nach.'],
+      win: ['Die Glocke zerspringt. Die Kugel auf seinem Stab erlischt.', 'Der Glowcap Pass nach Toadwick ist offen. Geh – der Abgrund sieht dir noch nach.'],
       lose: ['Der Abgrund nimmt keine Unfertigen. Ruh dich an der Quelle in Pinecliff aus und komm wieder.'],
       after: ['Der Hierophant schweigt. Der Glowcap Pass nach Toadwick ist offen.'] },
     { id: 'mb_toadwick', town: 'toadwick', townName: 'Toadwick', flag: 'miniboss_toadwick', species: 'eldritch', name: 'Eldritch Horror', level: 24, cap: 28, pos: [16, 19], nextArea: 'r8', nextName: 'Ashford', rewardGold: 240, biome: 'mb_eldritch',

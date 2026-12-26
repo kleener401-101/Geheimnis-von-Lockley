@@ -519,7 +519,7 @@
       '</ul></section>' +
       '<section class="credits-sec"><h3>Grafik</h3><ul class="credits-list">' +
         '<li><span class="credits-work">PixelLab</span><span class="credits-by">Generierte Monster, Charaktere und Items.</span></li>' +
-        '<li><span class="credits-work">elie automata</span><span class="credits-by">Monster-Pakete: Abyssal Hierophant, Eldritch Horror, Voidstalker / Sanctuary Plague Inquisitor, Grave Wraith, Plague Aberration, Mutated Executioner, Furnace Juggernaut, Wasted Land Pack, Blizzard Crystal Behemoth, Abyssal Dreadwolf, Crimson Dragon, Werewolf Berserker. Pflicht-Credit laut Paketlizenzen (&bdquo;elie automata&ldquo;). Quelle: <a class="credits-src" href="https://elie-automata.itch.io" target="_blank" rel="noopener">elie-automata.itch.io &#8599;</a></span></li>' +
+        '<li><span class="credits-work">elie automata</span><span class="credits-by">Monster-Pakete: Abyssal Hierophant, Eldritch Horror, Grave Wraith, Plague Aberration, Mutated Executioner, Furnace Juggernaut, Wasted Land Pack, Blizzard Crystal Behemoth, Abyssal Dreadwolf, Crimson Dragon, Werewolf Berserker. Pflicht-Credit laut Paketlizenzen (&bdquo;elie automata&ldquo;). Quelle: <a class="credits-src" href="https://elie-automata.itch.io" target="_blank" rel="noopener">elie-automata.itch.io &#8599;</a></span></li>' +
       '</ul></section>' +
       '<section class="credits-sec"><h3>Schrift</h3><ul class="credits-list">' +
         '<li><span class="credits-work">Spectral</span><span class="credits-by">Production Type &middot; SIL Open Font License 1.1 &middot; Lizenztext: <a class="credits-src" href="assets/fonts/spectral/OFL.txt" target="_blank" rel="noopener">OFL.txt &#8599;</a></span></li>' +
