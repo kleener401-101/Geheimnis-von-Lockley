@@ -554,7 +554,7 @@
     state.flags.heroChosen = true;
     const sp0 = World.townSpawn('nebelhain'); state.area = sp0.area; state.player = { x: sp0.x, y: sp0.y, dir: sp0.dir };
     syncMainStage(); enterWorld();
-    dialog(['Die Nacht des Kometen hat Spuren hinterlassen. Mit deinem jungen Drachen an der Seite erreichst du Ravenshollow.', 'Älteste Rhea wartet an der Quelle auf dem Platz. Sprich mit ihr – und halte Ausschau nach den Zeichen deiner Drachenlinie: Ab Level 10 kann sich dein Starter entwickeln.'], { name: 'Ravenshollow' });
+    dialog(['Ravenshollow. Die Laternen brennen, als hätten sie Angst, dass jemand sie löscht.', 'An der Quelle auf dem Platz sitzt Älteste Rhea. Sprich mit ihr. Sie zählt die Steine nicht ohne Grund.'], { name: 'Ravenshollow' });
   }
 
   /* ---------- Welt-Laufzeit ---------- */
@@ -785,16 +785,16 @@
       await dialog(D.STORY.elderIntro, { name: def.name });
       state.flags.elderTalked = true; state.gold += 150; addItem('manaflasche', 3); syncMainStage(); saveGame(); updateHud();
       toast('+150 Gold · +3 Kleine Manaflaschen');
-      await dialog(['Die Jagd beginnt in den Gassen von Ravenshollow. Geh nach Norden: Im Flüsterwald und in Pinecliff wartet die erste Bestie.', 'Acht Seelen braucht das Tor vor Schloss Duskcrown, jede Bestie trägt eine. Halte deinen Drachen nah – Manaflaschen füllen seine Kraft im Kampf, und ab Level 10 kann er sich wandeln.'], { name: def.name });
+      await dialog(['Geh nach Norden. Wo die Gasse von Ravenshollow endet, singt der Kapellenchor – die erste Bestie. Dahinter liegt Pinecliff.', 'Acht Seelen braucht das Tor vor Schloss Duskcrown, und jede Bestie trägt eine. Halte deinen Drachen nah: Manaflaschen füllen seine Kraft im Kampf, und ab Level 10 kann er sich wandeln.'], { name: def.name });
       return;
     }
     let lines = (def.idle || []).slice();
     if (!state.flags.bossDefeated) {
       const missing = missingSouls();
-      if (!missing.length && !state.flags.nebelschleierOpen) lines = ['Acht Seelen trägst du bei dir. Sie flüstern im Schlaf.', 'Geh nach Greyfell und öffne den Nebelschleier am Nordtor. Was dahinter wartet, will vielleicht nicht geweckt werden.'];
-      else if (state.flags.nebelschleierOpen) lines = ['Der Schleier ist gefallen. Steig hinauf zu Tiamat – und ruh dich vorher an der Nebelquelle aus.'];
-      else { const mb = nextSoul(missing); lines = ['Es fehlen noch ' + missing.length + ' Seelen. Die nächste trägt ' + mb.name + ' in ' + mb.townName + ' (Lv ' + mb.level + ').', 'Die Bestien sind nicht dein Feind. Sie sind nur, was von den Menschen übrig blieb, als die Nacht kam.']; }
-    } else lines = ['Die Nacht ist still geworden. Doch Stille ist kein Frieden, Jäger.'];
+      if (!missing.length && !state.flags.nebelschleierOpen) lines = ['Acht Seelen trägst du bei dir. Sie flüstern im Schlaf. Manchmal antwortest du.', 'Geh nach Greyfell. Am Nordtor wartet der Nebelschleier. Öffne ihn – und hoffe, dass er dich nicht auch öffnet.'];
+      else if (state.flags.nebelschleierOpen) lines = ['Der Schleier ist gefallen. Steig durch Schloss Duskcrown hinauf zu Tiamat. Ruh dich vorher an der Nebelquelle aus – die Toten oben gönnen dir keine Pause.'];
+      else { const mb = nextSoul(missing); lines = ['Es fehlen noch ' + missing.length + ' Seelen. Die nächste trägt ' + mb.name + ' in ' + mb.townName + ' (Lv ' + mb.level + ').', 'Die Bestien sind nicht dein Feind. Sie tragen nur, was übrig blieb, als die Nacht sie ansah.']; }
+    } else lines = ['Die Nacht ist still geworden. Stille ist kein Frieden, Jäger. Frag nicht, was jetzt träumt.'];
     await dialog(lines, { name: def.name });
   }
 
@@ -804,13 +804,13 @@
       await dialog(D.STORY.ilseReveal, { name: def.name });
       state.flags.ilseTalked = true; state.gold += 100; addItem('grosse_manaflasche', 2); syncMainStage(); saveGame(); updateHud();
       toast('+100 Gold · +2 Große Manaflaschen');
-      await dialog(['Nimm das für deine Reise. Und wenn du den Gipfel betrittst, zähle die Runen. Odin zählt mit.'], { name: def.name });
+      await dialog(['Nimm das für die Reise. Und wenn du den Gipfel betrittst, zähle die Runen. Odin zählt mit.'], { name: def.name });
       return;
     }
     let line = (def.idle || ['Schloss Duskcrown liegt im Norden von Greyfell.'])[0];
     { const missing = missingSouls();
-      if (!state.flags.nebelschleierOpen) line = missing.length ? 'Es fehlen noch ' + missing.length + ' Seelen. Die nächste trägt ' + missing[0].name + ' in ' + missing[0].townName + '.' : 'Acht Seelen – das Tor wird dir nicht länger schweigen. Öffne den Schleier am Nordtor von Greyfell und nimm genug Tränke mit.';
-      else if (!state.flags.bossDefeated) line = 'Tiamat wartet auf dem Dach von Schloss Duskcrown. Ihre fünf Köpfe sind verwundbar – aber ihr Hunger ist gewaltig. Viel Glück, Jäger.'; }
+      if (!state.flags.nebelschleierOpen) line = missing.length ? 'Es fehlen noch ' + missing.length + ' Seelen. Die nächste trägt ' + missing[0].name + ' in ' + missing[0].townName + '.' : 'Acht Seelen – das Tor wird nicht länger schweigen. Öffne den Schleier am Nordtor von Greyfell und nimm genug Tränke mit. Der Weg nach oben ist lang.';
+      else if (!state.flags.bossDefeated) line = 'Tiamat wartet auf dem Dach von Schloss Duskcrown. Ihre fünf Köpfe sind verwundbar – ihr Hunger nicht. Viel Glück, Jäger. Du wirst es brauchen.'; }
     await dialog([line], { name: def.name });
   }
 
@@ -1076,7 +1076,7 @@
   /* ---------- Abspann ---------- */
   function endingSlides() {
     const s = D.STORY;
-    return [{ title: s.endingTitle, text: 'Die acht Seelen sind still.' }].concat(s.ending.map((t) => ({ title: '', text: t })), [{ title: 'Was bleibt', text: s.endingThanks }]);
+    return [{ title: s.endingTitle, text: 'Die acht Seelen sind still. Zum ersten Mal.' }].concat(s.ending.map((t) => ({ title: '', text: t })), [{ title: 'Was bleibt', text: s.endingThanks }]);
   }
   function showEnding() { uiMode = 'ending'; endingIdx = 0; showScreen('ending'); playMusic('menu'); renderEnding(); }
   function renderEnding() {

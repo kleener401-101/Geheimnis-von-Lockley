@@ -593,10 +593,10 @@
   };
 
   NB.Data.MAIN = [
-    { title: 'Der Ruf des Nebelbands', desc: 'Sprich in Ravenshollow mit Ältester Rhea an der Nebelquelle.' },
-    { title: 'Die Jagd nach den acht Seelen', desc: 'Besiege die acht Wegweiser-Bestien und nimm ihre Seelen. Mit allen acht Seelen öffnet sich der Nebelschleier vor Schloss Duskcrown.' },
-    { title: 'Der Herr von Schloss Duskcrown', desc: 'Der Schleier ist offen. Steig durch Schloss Duskcrown bis aufs Dach und stelle dich Tiamat.' },
-    { title: 'Die Nacht weicht', desc: 'Tiamat ist gefallen, die acht Seelen schweigen. Erkunde die Grafschaft und suche die letzten Geheimnisse.' }
+    { title: 'Die Alte an der Quelle', desc: 'Sprich in Ravenshollow mit Ältester Rhea an der Nebelquelle.' },
+    { title: 'Was das Tor verlangt', desc: 'Besiege die acht Wegweiser-Bestien und nimm ihnen die Seelen. Erst mit allen acht Seelen öffnet sich der Nebelschleier vor Schloss Duskcrown.' },
+    { title: 'Was auf dem Dach wartet', desc: 'Der Nebelschleier ist offen. Steig durch Schloss Duskcrown bis aufs Dach und stelle dich Tiamat.' },
+    { title: 'Die Stille danach', desc: 'Tiamat ist gefallen, die acht Seelen schweigen. Erkunde die Grafschaft und suche die letzten Geheimnisse.' }
   ];
 
   /* ===== ZONES & TOWNS ===== */
@@ -727,7 +727,7 @@
   function npc(id, def) { N[id] = Object.assign({ id }, def); }
 
   npc('elder_rhea', { name: 'Älteste Rhea', role: 'elder', town: 'nebelhain', spot: 'elder', look: 'elder', facing: 'left',
-    idle: ['Das Nebelband hat dich gewählt. Ich spüre es stärker als je zuvor.', 'Acht Bestien tragen acht Seelen. Erst wenn alle acht beisammen sind, schweigt das Tor vor Schloss Duskcrown.', 'Die Wesen draußen sind keine Fremden. Es sind unsere eigenen, die der Nacht zu lange zugehört haben.'] });
+    idle: ['Das Nebelband hat dich nicht gewählt. Es hat dich nur durchgelassen.', 'Acht Bestien tragen acht Seelen. Erst wenn alle acht beisammen sind, schweigt das Tor vor Schloss Duskcrown.', 'Die Wesen draußen waren nicht immer draußen. Manche kennen noch die Namen, die wir ihnen gegeben haben.'] });
   npc('healer_lia', { name: 'Quellhüterin Lia', role: 'healer', town: 'nebelhain', spot: 'healer', look: 'healer', facing: 'right',
     welcome: 'Die Nebelquelle heilt alle Wunden. Lass deine Gefährten ins Wasser treten – es kostet dich nichts.' });
   npc('merchant_wilma', { name: 'Krämerin Wilma', role: 'merchant', town: 'nebelhain', spot: 'merchant', look: 'merchant', facing: 'left',
@@ -760,7 +760,7 @@
     lines: ['Nachts gleiten die Reaper über das Moor. Wer ihnen folgt, findet angeblich Türen in andere Welten.', 'Einmal bin ich einem gefolgt. Ich kam an einem See wieder heraus, in dem zwei Monde standen. Seitdem angle ich nur noch im Schein meiner Laterne.'] });
 
   npc('professorin_ilse', { name: 'Gelehrte Ilse', role: 'professor', town: 'graugrat', spot: 'elder', look: 'professor', facing: 'left',
-    idle: ['Unter Schloss Duskcrown schlägt etwas, das nicht schlafen will. Der Nebelschleier vor dem Tor öffnet sich nur dem, der alle acht Seelen trägt.', 'Die Bestien draußen waren einmal Menschen. Die Nacht hat sie nur erinnert, was sie immer schon waren.'] });
+    idle: ['Unter Schloss Duskcrown liegt etwas, das nur so tut, als schliefe es. Der Nebelschleier vor dem Tor öffnet sich nur dem, der alle acht Seelen trägt.', 'Die Bestien draußen waren einmal Menschen. Frag nicht, woran die Nacht sie erinnert hat.'] });
   npc('bergsteiger_ole', { name: 'Bergsteiger Ole', role: 'quest', town: 'graugrat', spot: 'quest1', look: 'mountaineer', facing: 'left', quest: 'q_frost', idle: ['Meine Karawane ist wieder unterwegs. Ohne dich wäre sie immer noch im Schnee festgesteckt.'] });
   npc('forscherin_mira', { name: 'Forscherin Mira', role: 'quest', town: 'graugrat', spot: 'quest2', look: 'researcher', facing: 'right', quest: 'q_drache', idle: ['Ein Archangel in meinem Labor war zu viel. Bei dir ist er bestimmt glücklicher.'] });
   npc('healer_senna', { name: 'Quellhüterin Senna', role: 'healer', town: 'graugrat', spot: 'healer', look: 'healer_ice', facing: 'right',
@@ -974,13 +974,13 @@
     after: ['Toadwick liegt im Norden. Zwischen den Riesenpilzen dort glitzert manchmal Sternenstaub – aber nicht von den Pilzen.'] });
 
   N.waldhueterin_frey = { id: 'waldhueterin_frey', name: 'Waldhüterin Frey', role: 'guardian', town: 'kiefernklamm', spot: 'guardian', look: 'guardian_green', facing: 'down',
-    lines: ['Der Wald träumt von einem Jäger, der nie zurückkam. Sei nicht dieser Jäger.', 'Die Bestie auf der Lichtung trägt eine Seele. Nimm sie ihr – oder lass sie dich nehmen.'] };
+    lines: ['Der Wald träumt von einem Jäger, der nie zurückkam. Ich habe seinen Atem gehört. Sei nicht dieser Jäger.', 'Die Bestie auf der Lichtung trägt eine Seele. Nimm sie ihr – oder lass sie dich nehmen. Sie ist geduldig.'] };
 
   N.hafenmeisterin_runa = { id: 'hafenmeisterin_runa', name: 'Hafenmeisterin Runa', role: 'guardian', town: 'moorfurt', spot: 'guardian', look: 'guardian_blue', facing: 'down',
-    lines: ['Das Wasser trägt viele Namen ans Ufer. Deinen habe ich noch nicht gehört.', 'Im Schilf wartet der Schnitter. Bring seine Seele, ehe er deine wiegt.'] };
+    lines: ['Das Wasser wirft jeden Morgen Namen ans Ufer. Deinen habe ich noch nicht gelesen. Vielleicht kommt er noch.', 'Im Schilf wartet der Schnitter, den sie Reaper nennen. Bring seine Seele, ehe er die deine wiegt.'] };
 
   N.gipfelwaechterin_sigrun = { id: 'gipfelwaechterin_sigrun', name: 'Gipfelwächterin Sigrun', role: 'guardian', town: 'graugrat', spot: 'guardian', look: 'guardian_ice', facing: 'down',
-    lines: ['Am Gipfel schweigt der Schnee. Nur die Toten reden – hör nicht hin.', 'Odin steht auf der Straße. Sein Auge sieht mehr als dein Mut.'] };
+    lines: ['Am Gipfel schweigt der Schnee. Nur die Toten reden. Hör nicht hin – sie kennen deinen Namen.', 'Odin steht am Weg zum Schloss. Sein Auge sieht mehr als dein Mut. Nimm ihm seine Seele ab, ehe er dich mustert.'] };
 
   /* ===== SCHILDER & STORY ===== */
   // Schilder: area = Gebiet, x/y = Kachel auf dieser Gebietskarte
@@ -1004,46 +1004,46 @@
 NB.Data.STORY = {
     title: 'Geheimnis von Lockley',
     subtitle: 'Die Jäger der Nacht',
-    tagline: 'Acht Seelen. Ein Tor. Eine Jagd, die niemals ganz endet.',
+    tagline: 'Acht Seelen. Ein Tor. Eine Nacht ohne Morgen.',
     intro: [
-      { head: 'Lockley unter ewiger Nacht', text: 'Lockley ist eine abgelegene Grafschaft im Norden Englands – eine fiktive Region aus Nebel, gotischen Kathedralen, Kopfsteinpflaster und schmiedeeisernen Toren. Seit hundert Jahren geht über ihr die Sonne nicht mehr auf. Als das Licht erlosch, legte sich ein Schleier aus Nebel über das Land. Die Alten nennen ihn das Band. Sie sagen, er halte etwas unter der Grafschaft verschlossen. Sie sagen auch, dass es nicht mehr lange hält.' },
-      { head: 'Die Nacht der Jagd', text: 'In der Nacht des Kometen reißt der Himmel über dem Wächterstein bei Ravenshollow auf. Mit dem Licht stürzen Wesen herab, die niemand in England je gesehen hat: Bestien mit zu vielen Zähnen, mit Stimmen wie Glocken, mit Augen wie Kerzen. Die Glocken von Ravenshollow läuten die Jagd ein. Niemand fragt, wer wen jagt.' },
-      { head: 'Der Funke des alten Blutes', text: 'Zwischen den Trümmern des Wächtersteins glimmt ein Splitter aus blauem Licht. Als deine Hand ihn berührt, spürst du es: Das Nebelband hat gewählt. Die Bestien weichen dir nicht zurück – sie wittern den alten Funken in deinem Blut und senken die Köpfe. Ein Jäger bist du nun. Ob du es wolltest oder nicht.' },
-      { head: 'Acht Seelen für das Tor', text: 'Älteste Rhea in den Gassen von Ravenshollow kennt die Legende. Acht Wegweiser-Bestien streifen durch die Städte der Grafschaft, und jede trägt eine Seele. Bring alle acht zum Nordtor von Greyfell – dann weicht der Nebelschleier vor Schloss Duskcrown. Was dahinter wartet, sollte vielleicht für immer verschlossen bleiben.' }
+      { head: 'Kein Morgen', text: 'Über Lockley ist keine Sonne mehr aufgegangen. Niemand weiß, wie lange. Der Nebel steht in den Gassen wie ein Gast, den niemand gerufen hat.' },
+      { head: 'Der zerbrochene Stein', text: 'In dieser Nacht zerbrach der Wächterstein bei Ravenshollow. Etwas fiel herab, das nicht vom Himmel kam. Die Glocken läuteten, bis ihnen die Stimmen rissen.' },
+      { head: 'Sie senken die Köpfe', text: 'Die Dinge auf den Feldern tragen zu viele Augen und zu viele Zähne. Sie weichen dir nicht. Sie senken die Köpfe, als kennten sie dich. Du kennst sie nicht.' },
+      { head: 'Die Alte an der Quelle', text: 'In Ravenshollow brennen die Laternen wie Kerzen für Tote. An der Quelle sitzt eine Alte und zählt Steine. Sie weiß, warum du gekommen bist. Du noch nicht.' }
     ],
     elderIntro: [
-      'Setz dich, Jäger. Die Nacht hat dich ausgespien, und die Nacht nimmt sich, was sie gibt.',
-      'Vor hundert Jahren erlosch die Sonne. Das Nebelband hielt den Schlund verschlossen, den die Alten unter Lockley vergruben. Nun wird das Band dünn wie Spinnweben.',
-      'Acht Wegweiser-Bestien streifen durch die Städte. Jede trägt eine Seele. Bring alle acht zum Nordtor von Greyfell – erst dann schweigt der Nebelschleier vor Schloss Duskcrown.',
-      'Nimm dieses Gold und diese Manaflaschen. Dein Drache ist kein Haustier; er ist ein hungriges Ding, das dich noch nicht kennt. Halte ihn nah. Ab Stufe 10 kann er sich wandeln.'
+      'Komm her, Jäger. Die Nacht hat dich ausgespien. Sie tut das manchmal – und nimmt sich zurück, was sie gibt.',
+      'Früher war hier ein Himmel. Dann wurde er zugedeckt. Der Nebel ist kein Wetter; er ist ein Verband. Und der Verband geht auf.',
+      'Draußen streifen acht Bestien. Wegweiser nennen wir sie, weil wir nicht wissen, wohin sie weisen. Jede trägt eine Seele. Bring alle acht zum Nordtor von Greyfell – erst dann hebt sich der Schleier vor Schloss Duskcrown.',
+      'Hier. Gold, damit die Lebenden dich nicht ärger hungrig ansehen. Manaflaschen für deinen Drachen. Ein hungriges Ding ist er, kein Haustier. Halte ihn nah. Ab Level 10 kann er sich wandeln.'
     ],
     ilseReveal: [
-      'Ah. Der neue Funke. Ich habe die Zeichen gelesen: Der Komet riss ein Loch in den Himmel, und in das Loch starrte etwas zurück.',
-      'Tiamat. Fünf Köpfe, fünf Hunger. Man sagt, sie war einst ein Kind dieser Grafschaft, das zu viel vom alten Blut trank.',
-      'Acht Seelen tragen die Wegweiser. Sieben schweigen, wenn sieben gefallen sind. Zähl nach, Jäger – fehlt eine, bleibt das Tor blind.',
-      'Jenseits des Schleiers wartet Schloss Duskcrown. Sieh zu, dass du weißt, was du tust, wenn du sie weckst.'
+      'Ah. Dich hat der Nebel also durchgelassen. Ich habe die Zeichen gelesen: Ein Loch im Himmel, und in dem Loch etwas, das zurückstarrte.',
+      'Tiamat nennen die Bücher sie. Fünf Köpfe, fünf Hunger. Andere Bücher sagen, sie war einmal ein Kind dieser Grafschaft. Ich traue keinem der Bücher.',
+      'Acht Seelen tragen die Wegweiser. Fehlt eine, bleibt der Schleier blind und das Tor taub. Zähl nach, Jäger. Zähl lieber zweimal.',
+      'Hinter dem Schleier liegt Schloss Duskcrown, und über seinen Dächern wartet Tiamat. Was du dort weckst, schläft danach nicht mehr.'
     ],
     riftOpen: [
-      'Acht Seelen atmen in deiner Tasche. Sie flüstern durcheinander, wie eine Gemeinde im Gebet.',
-      'Der Nebelschleier reißt wie feuchtes Tuch. Vor dir stehen die Tore von Schloss Duskcrown, und hinter ihnen führt eine Treppe in den Himmel.',
-      'Fünf Stimmen sprechen aus der Tiefe. „Endlich. Ein Jäger. Ich habe lange auf dich gehungert.“'
+      'Acht Seelen atmen in deiner Tasche. Im Schlaf haben sie dich schon beim Namen genannt.',
+      'Der Nebelschleier reißt wie feuchtes Tuch. Die Tore von Schloss Duskcrown stehen offen. Dahinter führt eine Treppe hinauf – oder hinab, das lässt sich von hier nicht sagen.',
+      'Fünf Stimmen sprechen aus der Tiefe, alle zugleich und keine richtig. „Endlich. Ein Jäger. Ich habe lange auf dich gehungert.“'
     ],
     bossIntro: [
-      'Fünf Köpfe neigen sich aus dem Dunkel, jeder mit anderen Augen. Sie sehen dich nicht an. Sie riechen dich.',
-      '„Ein Jäger mit dem alten Funken im Herzen. Weißt du, was das Nebelband ist? Ein Deckel. Und ich habe Hunger.“',
-      '„Ich habe Welt um Welt verspeist, und keine hat mich satt gemacht. Also nehme ich mir deine. Zeig mir, ob dein Band hält!“'
+      'Aus dem Dunkel über dem Dach recken sich fünf Hälse. Jeder Kopf trägt ein anderes Auge. Alle sind auf dich gerichtet, und keines blinzelt.',
+      '„Der Nebel hat dich also durchgelassen“, sagt eine Stimme aus fünf Kehlen. „Er hält nicht mehr, was er verspricht. Gut. Ich bin hungrig.“',
+      '„Ich habe Welten gegessen, und keine hat geschmeckt“, sagt eine andere. „Vielleicht schmeckst du. Vielleicht auch nicht. Zeig mir, was du mitbringst.“'
     ],
     bossDefeat: [
-      'Tiamat erstarrt in der Luft. Ihre fünf Köpfe sinken einer nach dem anderen, und der Kranz zerbrochener Welten um sie zerbricht in tausend Scherben.',
-      '„Ich wollte nur… satt sein…“, flüstert es aus fünf Kehlen zugleich, eh es in Asche und Sternenstaub zerfällt.',
-      'Die acht Seelen in deiner Tasche werden still. Über Lockley reißt der Himmel auf – kein Morgenrot, nur ein schmales, blasses Grau.'
+      'Tiamat erstarrt mitten im Schlag. Ein Kopf sinkt, dann der zweite. Der letzte blickt dich noch an, als fiele ihm etwas ein.',
+      '„Vielleicht war ich auch einmal ein Kind“, sagt eine der Kehlen, dann keine mehr. Was zurückbleibt, ist Asche und Sternenstaub. Sonst nichts.',
+      'Die acht Seelen in deiner Tasche werden still. Zum ersten Mal, seit du sie trägst. Über Lockley reißt der Himmel auf – kein Morgenrot, nur ein schmales, blasses Grau.'
     ],
-    endingTitle: 'Die fünf Köpfe schweigen',
+    endingTitle: 'Ein schmales Grau',
     ending: [
-      'Das Tor ist zu, der Schleier hängt in Fetzen. Zum ersten Mal seit hundert Jahren weicht die ewige Nacht: Über Lockley blaut der Himmel auf, blass und schmal wie eine alte Narbe.',
-      'Die Bestien aus den fremden Welten sind geblieben. Sie nisten in den Wäldern, spielen im Moor und tanzen auf dem Gipfel. Vielleicht waren sie nie Fremde – nur Reisende, die einen Ort zum Ankommen brauchten.',
-      'Die Menschen werden sagen, ein Jäger mit einem Funken im Herzen habe die Grafschaft gerettet. Du wirst lächeln, dich an das erste Wesen erinnern, das dir vertraut hat – und manchmal fragen, ob der Deckel nicht gerade deshalb so fest lag, weil etwas darunter nicht schlafen wollte.'
+      'Der Schleier hängt in Fetzen. Über Lockley tut sich der Himmel auf: kein Morgen, nur ein schmales, blasses Grau, das nicht wärmer wird. Die Glocken schweigen. Auch die, die längst zerbrochen sind.',
+      'Die Bestien sind geblieben. Sie nisten in den Wäldern, rufen im Moor, tanzen auf dem Gipfel, als hätten sie immer dort gewohnt. Vielleicht haben sie das. Die Alten sagen jetzt, sie seien schon immer hier gewesen. Die Alten sagen viel.',
+      'Die Menschen werden sagen, ein Jäger habe die Nacht beendet. Sie werden sich die Geschichte zurechtlegen, wie man ein Tuch über etwas legt, das nicht angesehen werden will. Du wirst lächeln, und dein Drache wird die Ohren anlegen, wenn der Nebel steigt. Manchmal fragst du dich, ob das Tor nicht von innen vernagelt war.'
     ],
-    endingThanks: 'Lockley atmet auf. Die Jagd endet nie ganz – erkunde die Grafschaft, entwickle deinen Drachen weiter und suche die letzten Geheimnisse.'
+    endingThanks: 'Lockley atmet auf. Die Jagd endet nicht. Erkunde die Grafschaft, entwickle deinen Drachen weiter – und suche die Geheimnisse, die die Nacht zurückgelassen hat.'
   };
 })();
